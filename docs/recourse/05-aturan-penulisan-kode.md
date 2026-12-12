@@ -214,6 +214,7 @@ Sebuah issue kode selesai bila semua ini benar:
 - [ ] Dokumen `02`, `03`, atau `04` ikut diperbarui bila perilaku yang dijelaskannya berubah
 - [ ] Tidak ada rahasia, data pribadi, `console.log` sisa, atau kode yang tidak dipakai
 - [ ] Pemakaian AI hari itu tercatat di `catatan-pemakaian-ai.md`
+- [ ] Catatan issue ditulis di `docs/progres-pengerjaan.md` bagian 3, dan bagian 1 berkas itu ditulis ulang
 - [ ] Penulis bisa menjelaskan setiap baris tanpa membuka catatan
 
 ## 16. Aturan menulis teks

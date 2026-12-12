@@ -61,7 +61,7 @@ Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persi
 | [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
 | [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 7 |
 
-Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33.
+Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33. Posisi pengerjaan terakhir, beserta keputusan, jebakan, dan sisa pekerjaan tiap issue yang ditutup, dicatat di [progres-pengerjaan.md](progres-pengerjaan.md).
 
 ### Dokumen lomba
 
@@ -140,3 +140,4 @@ Bila fase 1 menemukan sesuatu yang berbeda, perbaiki dokumen teknisnya, lalu ses
 3. Centang langkah di berkas rencana, supaya semua orang tahu posisi terakhir.
 4. Di akhir fase, jalankan daftar "Selesai fase N bila". Fase berikutnya tidak dimulai sebelum daftar itu tercentang atau tim sepakat memotong.
 5. Catat pemakaian alat AI hari itu di `lomba/catatan-pemakaian-ai.md`.
+6. Saat issue selesai, tulis catatannya di `progres-pengerjaan.md` dan perbarui bagian 1 berkas itu.

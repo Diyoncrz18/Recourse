@@ -52,6 +52,7 @@ Satu baris per sesi kerja. Kolom "Peran AI" memakai kata dari guidebook bila coc
 | 13 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menulis ulang bagian 9 `docs/recourse/01-keputusan-teknis.md` (huruf, token warna, status, pola) sesuai pilihan tim memakai huruf dan warna situs contoh | [ISI: ditinjau anggota frontend] | Commit perubahan dokumen |
 | 13 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menyusun `docs/2026-12-13-rencana-issue-github.md`: 52 issue berurutan dari empat rencana fase, label, milestone, dan garis potong | [ISI: ditinjau tim] | Rencana issue. Atas permintaan tim, 52 issue, 5 milestone, dan 10 label dibuat di GitHub lewat skrip `gh api` |
 | 13 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menyusun `docs/recourse/05-aturan-penulisan-kode.md` (pola aksi, penamaan, uji, commit, PR, definisi selesai), `AGENTS.md`, dan `CLAUDE.md`, lalu memindahkan bagian 7 `01-keputusan-teknis.md` ke dokumen itu | [ISI: ditinjau tim] | Aturan penulisan kode dan berkas petunjuk agen |
+| 13 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menyusun `docs/progres-pengerjaan.md` (posisi sekarang dan format catatan per issue) dan mewajibkan agen membacanya di awal sesi serta menulisnya setiap issue selesai | [ISI: ditinjau tim] | Ingatan bersama antarsesi |
 | | | | | | | |
 
 Catatan untuk baris 9 Desember: nama model yang persis bisa dilihat di aplikasi yang dipakai. Tulis apa yang tertera di sana.

@@ -7,17 +7,18 @@ Recourse adalah agen AI yang mengejar dana seller marketplace sampai kembali, de
 Sebelum menulis, mengubah, atau menyarankan kode, kerjakan langkah ini berurutan:
 
 1. **Baca `docs/00-indeks-dokumen.md`.** Langkah ini selesai bila kamu tahu dokumen mana yang mengatur permintaan ini.
-2. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue terbuka bernomor terkecil yang semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3). Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui.
-3. **Baca task rencana fase** yang ditautkan issue itu sampai habis, termasuk Interfaces, uji, dan semua langkahnya.
-4. **Baca `docs/recourse/05-aturan-penulisan-kode.md`.** Semua aturan menulis kode, uji, commit, dan PR ada di sana, termasuk pola aksi.
-5. **Baca dokumen teknis yang disentuh tugas ini**:
+2. **Baca `docs/progres-pengerjaan.md`**: bagian 1 dan tiga catatan teratas di bagian 3. Langkah ini selesai bila kamu tahu issue terakhir yang ditutup, sisa pekerjaan yang ditinggalkannya, dan jebakan yang sudah dicatat.
+3. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue terbuka bernomor terkecil yang semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3). Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui.
+4. **Baca task rencana fase** yang ditautkan issue itu sampai habis, termasuk Interfaces, uji, dan semua langkahnya.
+5. **Baca `docs/recourse/05-aturan-penulisan-kode.md`.** Semua aturan menulis kode, uji, commit, dan PR ada di sana, termasuk pola aksi.
+6. **Baca dokumen teknis yang disentuh tugas ini**:
    - tabel, kolom, status, data benih: `docs/recourse/02-model-data.md`
    - endpoint, kode galat, webhook: `docs/recourse/03-kontrak-api.md`
    - loop agen, alat, gerbang, mandat, prompt: `docs/recourse/04-spesifikasi-agen.md`
    - struktur folder, halaman, warna, huruf: `docs/recourse/01-keputusan-teknis.md` bagian 5, 8, dan 9
-6. **Untuk API Next.js**, baca `node_modules/next/dist/docs/` yang sesuai versi terpasang. Next.js 16 berbeda dari versi lama yang mungkin kamu ingat.
+7. **Untuk API Next.js**, baca `node_modules/next/dist/docs/` yang sesuai versi terpasang. Next.js 16 berbeda dari versi lama yang mungkin kamu ingat.
 
-Pekerjaan yang hanya menyentuh dokumen cukup langkah 1, ditambah aturan menulis di `05` bagian 16.
+Pekerjaan yang hanya menyentuh dokumen cukup langkah 1 dan 2, ditambah aturan menulis di `05` bagian 16.
 
 ## Aturan lomba
 
@@ -29,6 +30,10 @@ Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refact
 ## Selesai
 
 Pekerjaan kode selesai bila daftar "Definisi selesai" di `05` bagian 15 terpenuhi. Laporkan perintah yang dijalankan beserta hasilnya, dan sebut apa yang belum dicek.
+
+**Setiap issue yang selesai wajib dicatat** di `docs/progres-pengerjaan.md` sebelum kamu melaporkannya selesai: satu catatan baru di bagian 3 dan bagian 1 yang ditulis ulang, dengan format di bagian 2 berkas itu. Sesi berikutnya hanya tahu apa yang kamu tulis di sana, jadi isi dengan yang tidak terlihat dari git: keputusan, beda dari rencana, jebakan, dan sisa pekerjaan.
+
+Bila sesi berhenti di tengah issue, centang langkah rencana fase yang sudah selesai, supaya sesi berikutnya bisa melanjutkan dari langkah pertama yang belum tercentang.
 
 ## Batas tindakan
 
