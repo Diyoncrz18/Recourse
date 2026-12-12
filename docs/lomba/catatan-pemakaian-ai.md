@@ -1,0 +1,112 @@
+# Catatan Pemakaian AI
+
+Untuk: ketua tim dan seluruh anggota. Diperbarui setiap kali alat AI dipakai, sampai final.
+Guna: bahan deklarasi di Surat Pernyataan Orisinalitas, proposal, README, dan pitch deck.
+
+## 1. Kenapa catatan ini ada
+
+Guidebook Tech League 2026 mengizinkan alat AI "untuk keperluan brainstorming, dokumentasi, debugging, dan refactoring (wajib dideklarasikan pada Surat Pernyataan Orisinalitas)". Pemakaian AI tanpa deklarasi termasuk pelanggaran besar yang berujung diskualifikasi. Guidebook juga melarang melibatkan pihak di luar anggota tim "untuk mengerjakan logika inti, rancangan antarmuka utama, atau arsitektur sistem", dan rubrik final menilai kepemilikan kode sumber.
+
+Deklarasi yang ditulis dari ingatan pada 5 Januari hampir pasti tidak lengkap. Catatan yang diisi sambil jalan tidak.
+
+## 2. Aturan tim sampai panitia menjawab
+
+1. Setiap pemakaian alat AI dicatat di bagian 4, hari itu juga, oleh orang yang memakainya.
+2. Kode di daftar berikut ditulis anggota tim sendiri: loop agen, pelaksana alat, gerbang, mandat, detektor, validator teks, dan sinkronisasi (tugas bertanda **[inti]** di rencana tiap fase). AI boleh dipakai untuk menjelaskan, mencari galat, dan meninjau.
+3. Tidak ada kode yang masuk repo tanpa dibaca dan dimengerti orang yang meng-commit. Ukurannya: ia bisa menjelaskan tiap baris kepada juri tanpa melihat catatan.
+4. Pesan commit tidak memuat trailer alat AI. Pemakaian AI dinyatakan di catatan ini dan di deklarasi, bukan disembunyikan.
+5. Agen AI di dalam produk (panggilan ke Gemini saat aplikasi berjalan) adalah fitur, bukan alat bantu pengerjaan. Ia tetap disebut di deklarasi supaya tidak ada yang merasa disembunyikan.
+
+Butir 2 dilonggarkan hanya bila panitia menjawab secara tertulis bahwa AI boleh ikut menulis kode inti. Simpan jawaban itu.
+
+## 3. Pertanyaan untuk panitia
+
+Kirim lewat kanal resmi (narahubung di guidebook) secepatnya. Simpan tangkapan layar jawabannya.
+
+> Selamat siang, Kak. Kami tim [NAMA TIM], peserta Software Development Tech League 2026. Mohon penegasan soal pemakaian alat AI:
+>
+> 1. Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Apakah AI coding assistant juga boleh dipakai untuk menulis sebagian kode aplikasi, selama dideklarasikan dan tim memahami serta bisa menjelaskan kodenya?
+> 2. Bila boleh, apakah ada batasnya untuk logika inti dan arsitektur sistem?
+> 3. Dokumen perancangan dan rencana kerja kami disusun dengan bantuan AI lalu kami tinjau dan sunting. Apakah cukup dideklarasikan di Surat Pernyataan Orisinalitas, atau perlu juga ditulis di proposal?
+> 4. Seberapa rinci deklarasi yang diharapkan: nama alat saja, atau juga bagian mana yang dibantu?
+>
+> Terima kasih, Kak.
+
+| Tanggal dikirim | Lewat | Jawaban | Tanggal jawaban |
+|---|---|---|---|
+| | | | |
+
+## 4. Log pemakaian
+
+Satu baris per sesi kerja. Kolom "Peran AI" memakai kata dari guidebook bila cocok: brainstorming, dokumentasi, debugging, refactoring. Bila tidak cocok, tulis apa adanya.
+
+| Tanggal | Anggota | Alat dan model | Peran AI | Yang dihasilkan AI | Yang dikerjakan tim sesudahnya | Berkas |
+|---|---|---|---|---|---|---|
+| 9 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Brainstorming | Analisis guidebook dan enam calon ide (A sampai F) beserta perbandingannya | [ISI: memilih ide, alasan tim sendiri]. PDF brainstorming dihapus 12 Des sesudah Ide A ditetapkan | PDF brainstorming (sudah dihapus) |
+| 9 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Brainstorming, dokumentasi | Rancangan Ide A (nama awal "Pulih", kini Recourse) dan Ide D "Lintas", masing-masing dalam Markdown dan PDF, serta dua gambar alur proses | [ISI: ditinjau, bagian yang diubah]. Rancangan Ide D dihapus 11 Des sesudah tim menetapkan Ide A | `docs/2026-12-09-ide-a-rancangan.md` dan PDF-nya |
+| 9 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Empat dokumen teknis: keputusan teknis, model data, kontrak API, spesifikasi agen | [ISI: ditinjau, keputusan yang diubah tim] | `docs/recourse/01` sampai `04` |
+| 9 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Empat rencana pengerjaan per fase, berisi daftar tugas, tanda tangan fungsi, dan uji. Isi fungsi tidak ditulis AI | [ISI: ditinjau, tugas yang diubah] | `docs/superpowers/plans/` |
+| 9 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Dokumentasi | Panduan wawancara, kerangka proposal, daftar periksa pengumpulan, dan catatan ini | [ISI] | `docs/lomba/` |
+| 13 Des 2026 | [ISI: nama] | Claude (Anthropic) lewat Claude Code | Penyiapan proyek | Menjalankan `create-next-app` (kode templat Next.js, bukan tulisan AI), memasang dependensi dengan versi terkunci, menulis `vitest.config.ts`, `.env.example`, dan README sementara, lalu initial commit dan push. Belum ada logika aplikasi | [ISI: ditinjau] | Repo `recourse/`, commit `0ff2aa3` |
+| | | | | | | |
+
+Catatan untuk baris 9 Desember: nama model yang persis bisa dilihat di aplikasi yang dipakai. Tulis apa yang tertera di sana.
+
+Contoh baris untuk minggu-minggu berikutnya:
+
+| Tanggal | Anggota | Alat dan model | Peran AI | Yang dihasilkan AI | Yang dikerjakan tim sesudahnya | Berkas |
+|---|---|---|---|---|---|---|
+| 18 Des 2026 | Rani | [alat] | Debugging | Menunjukkan bahwa kunci run tidak dilepas saat model melempar galat | Rani menulis perbaikannya dan menambah uji | `src/agen/loop.ts` |
+| 20 Des 2026 | Bima | [alat] | Refactoring | Usul memecah `pelaksana.ts` menjadi tiga fungsi | Bima memecahnya sendiri, dua dari tiga usul dipakai | `src/agen/pelaksana.ts` |
+
+## 5. Yang tidak dikerjakan AI
+
+Daftar ini sama pentingnya dengan log, karena juri akan bertanya bagian mana yang benar-benar milik tim. Isi dengan jujur dan perbarui tiap akhir fase.
+
+| Bagian | Ditulis oleh | Catatan |
+|---|---|---|
+| Loop agen, jeda, dan lanjut | [ISI] | |
+| Gerbang dan mandat | [ISI] | |
+| Detektor dan rumus | [ISI] | |
+| Simulator pasar | [ISI] | |
+| Antarmuka | [ISI] | |
+| Prompt sistem dan instruksi penerjemah | [ISI] | Draf awal ada di spesifikasi agen. Catat perubahan tim |
+| Wawancara seller | [ISI] | Sepenuhnya oleh tim |
+| Foto contoh dan data benih | [ISI] | Buatan tim, sintetis |
+
+## 6. Draf teks deklarasi
+
+Sesuaikan dengan isi log sebelum dipakai. Jangan menulis lebih sedikit daripada yang tercatat di log.
+
+### Untuk Surat Pernyataan Orisinalitas
+
+Pakai templat resmi panitia. Kalimat deklarasinya kira-kira:
+
+> Dalam pengerjaan karya ini kami memakai alat kecerdasan buatan sebagai berikut: [NAMA ALAT DAN MODEL] untuk brainstorming ide, penyusunan dokumen perancangan dan rencana kerja, [debugging], dan [refactoring]. [Sebutkan bila ada pemakaian lain, sesuai log.] Seluruh keluaran alat tersebut kami tinjau, sunting, dan pahami. Logika inti, arsitektur sistem, dan rancangan antarmuka utama [ditulis dan] diputuskan oleh anggota tim. Aplikasi kami juga memanggil model Gemini dari Google saat berjalan, sebagai bagian dari fitur agen. Catatan pemakaian yang lebih rinci tersedia di repositori pada `docs/lomba/catatan-pemakaian-ai.md`.
+
+### Untuk proposal (bagian G atau catatan kaki di bagian D)
+
+> Deklarasi pemakaian AI. Dokumen perancangan dan rencana kerja disusun dengan bantuan [NAMA ALAT], lalu ditinjau dan disunting tim. [Kalimat tentang kode, sesuai log.] Model Gemini dipakai di dalam produk sebagai penggerak agen.
+
+### Untuk README (bagian license and acknowledgments)
+
+> **Pemakaian AI.** Proyek ini memakai [NAMA ALAT] untuk brainstorming, dokumentasi, [debugging, dan refactoring]. Rinciannya ada di `docs/lomba/catatan-pemakaian-ai.md`. Saat berjalan, aplikasi memanggil Gemini API untuk agen kasus, penerjemah mandat, dan pemeriksaan foto.
+
+### Untuk pitch deck (satu slide, wajib bila lolos final)
+
+Guidebook mewajibkan pitch deck memuat daftar library beserta lisensinya dan deklarasi AI.
+
+| Di slide | Isi |
+|---|---|
+| Alat bantu pengerjaan | [NAMA ALAT]: brainstorming, dokumentasi, [debugging, refactoring] |
+| AI di dalam produk | Gemini API: agen kasus, penerjemah mandat, pemeriksaan foto |
+| Yang ditulis tim | Loop agen, gerbang, mandat, detektor, simulator, antarmuka |
+| Library | Tabel dari `docs/lomba/daftar-library.md` |
+
+## 7. Sebelum mengumpulkan
+
+- [ ] Log bagian 4 lengkap sampai hari pengumpulan, dan tiap anggota sudah membacanya.
+- [ ] Tidak ada penanda `[ISI]` yang tersisa di berkas ini.
+- [ ] Isi deklarasi di surat, proposal, README, dan pitch deck tidak saling bertentangan.
+- [ ] Jawaban panitia, bila ada, tersimpan sebagai tangkapan layar.
+- [ ] Tiap anggota bisa menjelaskan bagian kode yang tercatat atas namanya di bagian 5.

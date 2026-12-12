@@ -1,0 +1,136 @@
+# Indeks Dokumen Recourse
+
+Disusun 9 Desember 2026 untuk lomba Tech League 2026, bidang Software Development. Batas pengumpulan: 6 Januari 2027 pukul 23.59 WIB.
+
+Berkas ini peta untuk seluruh tim: dokumen apa saja yang ada, siapa yang perlu membacanya, dalam urutan apa, dan keputusan apa yang masih menunggu tim.
+
+## 1. Ide dan asumsi
+
+Tim sudah menetapkan Ide A pada 11 Desember 2026, dan nama produknya **Recourse** pada 13 Desember 2026 (sebelumnya bernama kerja "Pulih"). Nama pasar simulasi tetap PasarSim. Rancangan ide lain sudah dihapus dari folder ini supaya fokus.
+
+Satu hal ini belum dikonfirmasi tim. Bila keliru, beri tahu sebelum pengerjaan dimulai.
+
+1. **Kode inti ditulis anggota tim sendiri.** Guidebook mengizinkan alat AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Batas untuk menulis kode inti belum jelas, jadi rencana per fase memberi tanda tangan fungsi dan uji, bukan isi fungsi. Pertanyaan ke panitia ada di `lomba/catatan-pemakaian-ai.md` bagian 3.
+
+Status semua dokumen: **draf, menunggu tinjauan tim.** Dokumen ini disusun dengan bantuan AI dan belum ada satu baris kode pun yang dijalankan untuk mengujinya.
+
+## 2. Alur kerja dokumen
+
+```text
+Guidebook lomba
+      |
+      v
+Brainstorming enam ide  -->  Rancangan (spec)  -->  Dokumen teknis  -->  Rencana per fase  -->  Kode
+                             apa dan kenapa         bagaimana persisnya   tugas demi tugas
+                                    |
+                                    +-->  Dokumen lomba (wawancara, proposal, pengumpulan, deklarasi AI)
+```
+
+Aturan bila dua dokumen berbeda: rencana kalah dari dokumen teknis, dokumen teknis kalah dari rancangan untuk soal "apa dan kenapa", dan semuanya kalah dari guidebook untuk soal aturan lomba. Perbaiki dokumen yang kalah supaya tidak menyesatkan orang berikutnya.
+
+## 3. Daftar dokumen
+
+### Dasar
+
+| Berkas | Isi | Pembaca |
+|---|---|---|
+| `software-development.pdf` (folder kerja, di luar repo) | Guidebook resmi lomba | Semua, wajib |
+| [2026-12-09-ide-a-rancangan.md](2026-12-09-ide-a-rancangan.md) | Rancangan Recourse: masalah, tujuan, produk, agen, simulator, rencana 4 minggu, risiko, sumber | Semua, wajib |
+| `Rancangan Ide A (Recourse).pdf`, `Alur Proses Ide A (Recourse).png` (folder kerja, di luar repo) | Versi PDF rancangan dan gambar alur proses, dibuat ulang 13 Desember dengan nama Recourse | Untuk dibagikan dan untuk bahan diagram proposal |
+
+### Dokumen teknis
+
+| Berkas | Isi | Pembaca utama |
+|---|---|---|
+| [recourse/01-keputusan-teknis.md](recourse/01-keputusan-teknis.md) | Sembilan catatan keputusan, tech stack dan versi, struktur folder, variabel lingkungan, konvensi kode, peta layar, hal yang masih terbuka | Semua |
+| [recourse/02-model-data.md](recourse/02-model-data.md) | Daftar nilai, tabel Recourse dan PasarSim, data benih dan skenario tertanam, transisi status, papan uang | Backend, simulator dan data |
+| [recourse/03-kontrak-api.md](recourse/03-kontrak-api.md) | API Recourse, API seller PasarSim, panel, webhook, alur toko demo, kode galat | Backend, frontend |
+| [recourse/04-spesifikasi-agen.md](recourse/04-spesifikasi-agen.md) | Riwayat, jeda dan lanjut, katalog alat, gerbang, mandat, prompt, validator, sinkronisasi, pagar biaya, eval | Agen dan backend |
+
+### Rencana pengerjaan
+
+Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persis, dan langkah bercentang. Tugas bertanda **[inti]** paling mungkin ditanya juri.
+
+| Berkas | Tanggal | Hasil di akhir fase | Tugas |
+|---|---|---|---|
+| [fase 1: fondasi dan PasarSim](superpowers/plans/2026-12-09-recourse-fase-1-fondasi-dan-pasarsim.md) | 9 sampai 15 Des | Proyek ter-*deploy*, simulator pasar, detektor paket hilang, loop agen dengan satu alat | 15 |
+| [fase 2: paket hilang](superpowers/plans/2026-12-09-recourse-fase-2-paket-hilang.md) | 16 sampai 22 Des | Satu kasus paket hilang dari temuan sampai dana masuk, dengan kartu persetujuan | 11 |
+| [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
+| [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 7 |
+
+### Dokumen lomba
+
+| Berkas | Isi | Dipakai kapan |
+|---|---|---|
+| [lomba/panduan-wawancara-seller.md](lomba/panduan-wawancara-seller.md) | Skrip 50 menit, persetujuan dan privasi, templat catatan, sintesis, keputusan yang dipicu hasilnya | 9 sampai 15 Des |
+| [lomba/catatan-pemakaian-ai.md](lomba/catatan-pemakaian-ai.md) | Log pemakaian AI, pertanyaan ke panitia, draf deklarasi | Tiap kali AI dipakai |
+| [lomba/kerangka-proposal.md](lomba/kerangka-proposal.md) | Kerangka A sampai I dengan jatah halaman, sumber bahan, dan draf daftar pustaka | 29 Des sampai 5 Jan |
+| [lomba/daftar-periksa-pengumpulan.md](lomba/daftar-periksa-pengumpulan.md) | Linimasa, format tiap berkas, pembekuan, persiapan final | 3 sampai 6 Jan, lalu final |
+
+### Yang dibuat selama pengerjaan
+
+Berkas ini belum ada. Rencana per fase menyebut kapan masing-masing dibuat.
+
+| Berkas | Dibuat di | Isi |
+|---|---|---|
+| `README.md` | Fase 1, final di fase 4 | Sembilan bagian wajib |
+| `docs/recourse/hasil-uji-model.md` | Fase 1 Task 10 dan seterusnya | Hasil uji kandidat model, catatan perilaku model di produksi |
+| `docs/recourse/hasil-eval.md` | Fase 4 Task 5 | Sepuluh skenario, lima belas kalimat mandat, tabel tolok ukur |
+| `docs/lomba/daftar-library.md` | Fase 4 Task 6 | Pustaka dan lisensinya, untuk README dan pitch deck |
+| `docs/lomba/naskah-video.md` | Fase 4 Task 7 | Enam adegan video demo |
+
+## 4. Urutan baca
+
+**Semua anggota, hari pertama (kira-kira 90 menit)**
+1. Guidebook, terutama ketentuan karya, rubrik, dan sanksi.
+2. Rancangan Ide A bagian 1 sampai 4, 6, 12, dan 16.
+3. `01-keputusan-teknis.md` bagian 2 (ringkasan keputusan) dan 11 (yang masih terbuka).
+4. Berkas ini bagian 5.
+
+**Menurut jalur kerja**
+
+| Jalur | Baca sesudah itu |
+|---|---|
+| Agen dan backend | `04` seluruhnya, `02` bagian 3, 4, dan 8, lalu rencana fase 1 Task 10 sampai 15 |
+| Simulator dan data | `02` bagian 5 sampai 7, `03` bagian B sampai D, lalu rencana fase 1 Task 3 sampai 8 |
+| Frontend | `01` bagian 8 dan 9, `03` bagian A, rancangan bagian 6.3 |
+| Ketua tim | Empat dokumen lomba, dan bagian "Pekerjaan nonkode minggu ini" di akhir tiap rencana |
+
+Rencana fase 2 sampai 4 cukup dibaca sekilas sekarang. Baca rinci pada hari pertama fasenya, karena hasil fase sebelumnya bisa mengubahnya.
+
+## 5. Keputusan yang menunggu tim
+
+Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.md` bagian 11.
+
+| No | Keputusan | Tenggat | Kalau terlambat |
+|---|---|---|---|
+| 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini | Sebelum mulai | Pembagian kerja bisa salah arah |
+| 2 | Kirim pertanyaan ke panitia soal AI dan kode inti | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
+| 3 | Susunan tim: berapa orang, bisa TypeScript atau tidak, berapa jam per minggu, siapa di jalur mana | 10 Des | Tidak ada pemilik tugas. Bila jam kerja sempit, mulai dari garis potong sejak awal |
+| 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
+| 5 | Pendaftaran lomba | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
+| 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |
+| 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
+| 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
+| 9 | Selisih berat dikerjakan atau dipotong | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
+| 10 | Pembekuan fitur | 3 Jan | Tidak ada waktu untuk video, proposal, dan poster |
+
+## 6. Yang belum diuji
+
+Dokumen teknis dan rencana ditulis dari dokumentasi, bukan dari kode yang berjalan. Hal-hal ini bertanda "belum diuji" dan akan terjawab di fase 1:
+
+- Nomor versi pustaka dan nama model diambil dari dokumentasi pada 9 Desember 2026. Cek ulang saat memasang.
+- Perilaku *thought signature* saat pindah dari model utama ke model cadangan di tengah riwayat.
+- Bentuk persis beberapa opsi SDK Gemini (skema parameter alat, batas waktu).
+- Pola `vi.mock` dengan alias jalur dan PGlite untuk uji.
+- Semua angka uji di rencana dihitung dengan tangan dari data benih. Bila uji emas fase 1 memberi angka lain, cari dulu mana yang salah: data benih atau hitungannya.
+
+Bila fase 1 menemukan sesuatu yang berbeda, perbaiki dokumen teknisnya, lalu sesuaikan rencana fase berikutnya sebelum fase itu dimulai.
+
+## 7. Cara memakai rencana
+
+1. Bagi tugas menurut tabel "Urutan dan ketergantungan" di awal tiap rencana.
+2. Kerjakan tiap tugas dalam urutan langkahnya: tulis uji, lihat gagal, tulis kode, lihat lulus, commit.
+3. Centang langkah di berkas rencana, supaya semua orang tahu posisi terakhir.
+4. Di akhir fase, jalankan daftar "Selesai fase N bila". Fase berikutnya tidak dimulai sebelum daftar itu tercentang atau tim sepakat memotong.
+5. Catat pemakaian alat AI hari itu di `lomba/catatan-pemakaian-ai.md`.

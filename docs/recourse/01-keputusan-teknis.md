@@ -1,0 +1,323 @@
+# Recourse: Keputusan Teknis dan Struktur Proyek
+
+- Dokumen induk: `../2026-12-09-ide-a-rancangan.md` (selanjutnya disebut "rancangan")
+- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`)
+- Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis dan belum ada perintah di dokumen ini yang dijalankan.
+- Tujuan: menutup sepuluh hal yang oleh rancangan bagian 15 diserahkan ke pembangun, supaya tiap anggota tim menulis kode di atas keputusan yang sama.
+
+Keterangan tanda:
+- **[resmi]** = dibaca dari dokumentasi resmi atau registri npm pada 9 Desember 2026. Dibaca, bukan dijalankan.
+- **[asumsi]** = keputusan saya yang belum dikonfirmasi tim.
+- **[belum diuji]** = masuk akal menurut dokumentasi, tetapi baru terbukti setelah tugas uji model atau tugas terkait dikerjakan.
+
+Bila dokumen ini berbeda dengan rancangan, lihat bagian 10. Di sana semua penajaman dan perubahan terhadap rancangan saya daftar terang-terangan.
+
+## 1. Empat dokumen teknis dan pembacanya
+
+| Dokumen | Isi | Pembaca utama |
+|---|---|---|
+| `01-keputusan-teknis.md` (ini) | Keputusan, tech stack, struktur folder, variabel lingkungan, konvensi, peta layar | Semua anggota |
+| `02-model-data.md` | Tabel, kolom, status dan transisinya, data benih | Simulator dan data, backend |
+| `03-kontrak-api.md` | API Recourse, API PasarSim, webhook | Frontend, simulator, backend |
+| `04-spesifikasi-agen.md` | Loop, alat, gerbang, mandat, prompt, uji mutu | Agen dan backend |
+
+Rencana pengerjaan per fase ada di `../superpowers/plans/`. Rencana hanya memuat urutan kerja, berkas, tanda tangan fungsi, dan uji. Isi keputusan ada di empat dokumen ini.
+
+## 2. Ringkasan keputusan
+
+Sepuluh hal dari rancangan bagian 15:
+
+| No | Hal | Keputusan | Rincian |
+|---|---|---|---|
+| 1 | ORM dan migrasi | Drizzle ORM 0.45 dengan `pg` (node-postgres). Migrasi lewat `drizzle-kit generate` lalu `drizzle-kit migrate`, berkas SQL masuk repo | K-01 |
+| 2 | Struktur folder | Satu proyek Next.js dengan folder `src/`, dipisah menurut sisi: Recourse, PasarSim, dan bersama | Bagian 5 |
+| 3 | Pustaka komponen UI | shadcn/ui di atas Tailwind CSS 4, ikon dari `lucide-react` | Bagian 9 |
+| 4 | Bunyi prompt sistem | Draf ada di `04-spesifikasi-agen.md` bagian 9. Tim wajib menguji dan menyuntingnya | |
+| 5 | Bentuk persis API PasarSim | `03-kontrak-api.md` bagian B, C, dan D | |
+| 6 | Isi data benih | `02-model-data.md` bagian 6 | |
+| 7 | Tempat berkas bukti | Kolom `bytea` di PostgreSQL untuk unggahan (maksimal 1 MB per berkas), berkas statis di `public/contoh/` untuk foto contoh | K-02 |
+| 8 | Cara masuk akun demo | Cookie berisi token toko. Pengunjung menekan "Coba demo". Juri memakai kode akses yang tercantum di README | K-07 |
+| 9 | Ambang hari dan toleransi berat | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim. Toleransi berat 200 gram | `02-model-data.md` bagian 6.1 |
+| 10 | Desain visual | Arah singkat di bagian 9. Rinciannya milik peran frontend | |
+
+Keputusan tambahan yang muncul saat merinci:
+
+| Kode | Keputusan | Alasan satu kalimat |
+|---|---|---|
+| K-03 | Run dijeda bila dan hanya bila giliran model terakhir memuat pemanggilan alat yang belum dijawab | Satu aturan untuk semua jeda: izin, bukti, dan keputusan pasar |
+| K-04 | Mode pemanggilan fungsi `ANY`, kasus diakhiri oleh alat, bukan oleh teks | Loop tidak perlu menebak arti teks bebas dari model |
+| K-05 | Webhook hanya isyarat. Keadaan selalu diambil ulang lewat API oleh satu fungsi `sinkronkanToko` | Kejadian ganda atau hilang tidak merusak data |
+| K-06 | Memakai `generateContent` dengan riwayat yang disimpan sendiri | Jejak dan putar ulang butuh riwayat mentah di basis data kita |
+| K-08 | Cache Components Next.js dimatikan saat membuat proyek | Semua halaman bergantung pada cookie pengunjung |
+| K-09 | Hanya ada dua lingkungan: lokal dan produksi | PasarSim dipanggil lewat alamat publik, dan deployment pratinjau Vercel berpelindung |
+
+## 3. Catatan keputusan
+
+### K-01 ORM dan driver basis data
+
+- **Masalah.** Butuh akses PostgreSQL bertipe untuk TypeScript, migrasi yang bisa diulang juri dari README, transaksi untuk kunci run, dan uji tanpa server basis data.
+- **Pilihan.**
+
+| Pilihan | Untung | Rugi |
+|---|---|---|
+| Drizzle 0.45 dengan `pg` (dipilih) | Mirip SQL sehingga mudah dijelaskan saat tanya jawab. Mendukung `db.transaction`. Panduan Neon untuk Vercel memakai susunan ini [resmi]. Bisa diuji dengan PGlite | Situs dokumentasi Drizzle kini menulis untuk jalur 1.0 `@rc`, jadi ada contoh yang tidak cocok persis |
+| Drizzle dengan `neon-http` | Cepat untuk kueri tunggal | Tidak mendukung transaksi interaktif [resmi], dan `db.batch` tidak ada di PGlite sehingga sulit diuji |
+| Prisma | Alat migrasi matang | Lebih berat, dan lapisan kliennya lebih jauh dari SQL |
+
+- **Keputusan.** `drizzle-orm@0.45`, `drizzle-kit@0.31`, `pg`, dan `attachDatabasePool` dari `@vercel/functions`. Uji memakai `@electric-sql/pglite` lewat `drizzle-orm/pglite`.
+- **Yang dikorbankan.** Jalur 1.0 `@rc`. Alasannya: masih kandidat rilis, dan panduan Neon sendiri mengunci 0.45 [resmi].
+- **Jebakan yang perlu diketahui** [resmi, dari perbandingan paket]: di 0.45 `bytea` belum diekspor (definisikan dengan `customType`), opsi klien bernama `schema` (di 1.0 menjadi `relations`), dan `.array()` masih bisa dirantai. Bila contoh di orm.drizzle.team tidak jalan, buka halaman perbedaan v0 dan v1 di sumber bagian 12.
+- **Tinjau ulang bila** Drizzle 1.0 rilis stabil sebelum 16 Desember. Setelah tanggal itu jangan ganti versi mayor.
+
+### K-02 Penyimpanan berkas bukti
+
+- **Masalah.** Foto paket, foto timbangan, dan foto dari pembeli harus bisa diunggah, ditampilkan, dan dikirim ke Gemini. Rancangan bagian 10 menjanjikan satu-satunya layanan luar adalah Gemini.
+- **Pilihan.** (a) `bytea` di PostgreSQL. (b) Vercel Blob atau penyimpanan objek lain. (c) teks base64 di kolom `text`.
+- **Keputusan.** (a) untuk unggahan pengunjung, dibatasi 1 MB dan hanya JPEG, PNG, atau WebP. Foto bawaan toko demo tidak disalin per toko: barisnya menunjuk berkas statis di `public/contoh/`.
+- **Yang dikorbankan.** Video kemas tidak bisa diunggah. Jenis bukti `video_kemas` tetap ada di tabel aturan sebagai bukti pilihan, tetapi di demo hanya tampil sebagai kotak yang tidak tercentang.
+- **Hitungan kasar.** Paket gratis Neon memberi 1 GB per proyek [resmi]. Dengan batas 1 MB per berkas dan toko pengunjung yang dihapus setelah 24 jam, ruang itu cukup. Batas badan permintaan fungsi Vercel juga di atas 1 MB.
+- **Tinjau ulang bila** produk dipakai seller sungguhan. Saat itu pindah ke penyimpanan objek.
+
+### K-03 Jeda run sama dengan pemanggilan alat yang belum dijawab
+
+- **Masalah.** Run bisa berhenti karena tiga hal: menunggu izin pemilik, menunggu bukti, dan menunggu keputusan pasar. Aturan Gemini [resmi]: semua `functionCall` dalam satu giliran model harus dijawab oleh `functionResponse` dalam satu giliran `user` berikutnya, dan `contents` tidak boleh berakhir dengan giliran `model`.
+- **Keputusan.** Alat yang menjeda tidak langsung dijawab. Jawabannya ditulis belakangan oleh pihak yang ditunggu: API keputusan (pemilik) atau sinkronisasi (pasar). Selama ada pemanggilan yang belum dijawab, model tidak dipanggil.
+- **Akibat baiknya.** Riwayat selalu berselang-seling dengan benar tanpa pesan sisipan. Tabel `langkah` hanya ditambah, tidak pernah diubah. Tiap jeda punya satu wujud di layar: kartu persetujuan, permintaan bukti, atau label "menunggu ekspedisi".
+- **Yang dikorbankan.** Dari sisi model, `ajukan_klaim` terlihat seperti alat yang lama sekali baru menjawab. Itu tidak masalah karena pemanggilan model bersifat tanpa keadaan.
+- Rinciannya ada di `04-spesifikasi-agen.md` bagian 3 dan 4.
+
+### K-04 Mode `ANY` dan alat penutup
+
+- **Masalah.** Dengan mode `AUTO`, model boleh menjawab dengan teks saja. Loop lalu harus menebak: itu tanda selesai, pertanyaan, atau menyerah?
+- **Keputusan.** `functionCallingConfig.mode = ANY` dengan `allowedFunctionNames` yang dihitung kode menurut jenis dan status kasus [resmi: kedua parameter ada]. Kasus hanya berakhir lewat alat yang prasyaratnya dicek kode: `selesaikan_kasus`, `tutup_kasus_tanpa_hasil`, atau `tanggapi_retur`.
+- **Yang dikorbankan.** Model tidak bisa "berbicara" bebas. Teks untuk pemilik dibawa lewat argumen alat (`buat_rencana`, `susun_klaim`, `alasan` pada alat berpagar, `jawab_pemilik`). Ini sejalan dengan anti-tujuan "agen terlihat seperti chatbot".
+- **Tinjau ulang bila** uji model menunjukkan mode `ANY` membuat model sering memanggil alat yang tidak perlu. Gantinya `VALIDATED`.
+
+### K-05 Webhook tipis dan satu fungsi sinkronisasi
+
+- **Masalah.** Kejadian dari PasarSim bisa datang ganda, terlambat, atau hilang. Tombol "periksa sekarang" juga harus menghasilkan keadaan yang sama.
+- **Keputusan.** Badan webhook hanya memuat jenis kejadian dan pengenal. Penerima memverifikasi tanda tangan, lalu memanggil `sinkronkanToko(tokoId)`: ambil jam simulasi, pesanan, pencairan, retur, dan status klaim lewat API, jalankan detektor, terapkan transisi, tandai yang lewat tenggat. Tombol "periksa sekarang" memanggil fungsi yang sama.
+- **Syaratnya.** Semua langkah di dalamnya idempoten: kasus punya kunci unik `(toko_id, kunci_sumber)`, dan tiap transisi status memakai `UPDATE ... WHERE status = <status lama>`.
+- **Yang dikorbankan.** Tiap kejadian memicu beberapa panggilan HTTP dan kueri. Untuk 150 pesanan itu ringan.
+
+### K-06 `generateContent`, bukan Interactions API
+
+- **Fakta** [resmi]: dokumentasi Gemini kini menganjurkan Interactions API untuk kode baru dan memberi label "legacy" pada `generateContent`, tetapi `generateContent` tetap didukung penuh.
+- **Keputusan.** Tetap `generateContent` lewat `@google/genai`, dengan `contents` yang kita bangun sendiri dari tabel `langkah`.
+- **Alasan.** Jejak, putar ulang tanpa LLM, dan jeda berhari-hari menuntut riwayat mentah ada di basis data kita. Contoh resmi untuk function calling, thought signature, dan keluaran terstruktur yang saya baca semuanya tersedia untuk `generateContent`.
+- **Tinjau ulang bila** uji model menemukan perilaku function calling yang tidak bisa diatasi, atau setelah lomba.
+
+### K-07 Identitas tanpa pustaka autentikasi
+
+- **Keputusan.** Tidak ada pendaftaran, email, atau kata sandi. Tiap toko punya `token_sesi` acak yang disimpan di cookie `recourse_sesi` (`HttpOnly`, `SameSite=Lax`, `Secure` di produksi).
+  - Pengunjung: "Coba demo" membuat toko baru dan memasang cookie. Toko kedaluwarsa 24 jam kemudian.
+  - Juri: halaman `/masuk` menerima satu kode akses. Kode itu milik toko berjenis `tetap` dan dicantumkan di README bagian *demo credentials*. Menambah akun tetap adalah penambahan data, yang oleh guidebook digolongkan perawatan dan boleh dilakukan setelah kode dibekukan.
+- **Aturan keras.** Setiap kueri data toko wajib menyaring dengan `toko_id` dari sesi. Kasus milik toko lain dijawab 404, bukan 403.
+- **Yang dikorbankan.** Dua juri yang memakai kode akses yang sama melihat toko yang sama. Penangkalnya: README menganjurkan "Coba demo" untuk toko pribadi, dan tombol "reset demo" tersedia.
+
+### K-08 Cache Components dimatikan
+
+- **Fakta** [resmi]: sejak Next.js 16.4, `create-next-app` mengaktifkan Cache Components secara bawaan, dan bisa dimatikan dengan `--no-cache-components`.
+- **Keputusan.** Dimatikan. Semua halaman Recourse membaca cookie dan data per toko, jadi tidak ada yang layak di-cache, dan tim tidak perlu mempelajari aturan `use cache` di tengah lomba.
+
+### K-09 Dua lingkungan saja
+
+- **Masalah.** Aplikasi memanggil PasarSim lewat alamat publiknya sendiri. Deployment pratinjau Vercel biasanya berpelindung login, sehingga panggilan ke diri sendiri gagal [belum diuji].
+- **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau.
+
+## 4. Tech stack dan versi
+
+**Status: ditetapkan tim pada 13 Desember 2026**, sesudah membandingkan dengan Python, Go, dan Rust. Alasannya: waktu tunggu didominasi Gemini dan basis data, bukan bahasa, sedangkan satu bahasa dan satu deploy menghemat waktu empat minggu.
+
+Versi terbaru menurut dokumentasi dan registri npm per 9 Desember 2026 [resmi, belum dipasang]. Saat proyek dibuat, pasang versi terbaru lalu **kunci angka persisnya di `package.json` tanpa tanda `^`**, karena proposal mewajibkan daftar versi.
+
+| Lapisan | Pilihan | Versi per 9 Des 2026 | Catatan |
+|---|---|---|---|
+| Runtime | Node.js | 24 (minimal 22.12) | Vitest 5 butuh Node 22.12 ke atas, `@google/genai` 3.8 butuh Node 22 ke atas |
+| Bahasa | TypeScript, mode `strict` | ikut templat `create-next-app` | Zod 4 butuh TypeScript 5.5 ke atas |
+| Aplikasi | Next.js (App Router) | 16.5.1 | Ada rilis keamanan terjadwal 15 Desember 2026, naikkan patch saat itu |
+| UI | React | ikut templat | |
+| Gaya | Tailwind CSS | 4.3.x | |
+| Komponen | shadcn/ui (CLI `shadcn`) | 4.24.1 | Kode komponen disalin ke repo, lisensi MIT |
+| Basis data | PostgreSQL di Neon | paket gratis | 1 GB per proyek, 100 CU-jam per bulan, tidur setelah 5 menit diam |
+| ORM | `drizzle-orm`, `drizzle-kit` | 0.45.4, 0.31.11 | Lihat K-01 |
+| Driver | `pg`, `@vercel/functions` | terbaru | |
+| LLM | Gemini lewat `@google/genai` | 3.8.0 | Lihat K-06 |
+| Validasi | Zod | 4.6.7 | Impor `import * as z from "zod"` |
+| Uji | Vitest, `vite-tsconfig-paths`, `@electric-sql/pglite` | 5.1.2, terbaru, 0.6.3 | Pasang juga `@types/node@24` |
+| Skrip | `tsx` | terbaru | Untuk skrip di folder `skrip/` |
+| Hosting | Vercel, paket Hobby | | Fluid compute aktif bawaan, batas fungsi 300 detik |
+
+**Model Gemini** [resmi]: ID diisi lewat variabel lingkungan. Kandidat utama `gemini-4-hydrogen` atau `gemini-3.8-flash`, cadangan `gemini-3.5-flash-lite`. Ketiganya mendukung function calling, masukan gambar, dan keluaran terstruktur. Pemilihan akhirnya lewat tugas uji model di fase 1. Catatan: sejak `gemini-3.6-flash` dan `gemini-3.5-flash-lite`, parameter `temperature`, `topP`, dan `topK` diabaikan, jadi jangan mengandalkannya untuk membuat jawaban seragam.
+
+**Perintah pembuatan proyek.** Susunan ini saya rangkai dari tabel flag resmi, tidak tercetak utuh di dokumentasi, dan belum dijalankan:
+
+```bash
+npx create-next-app@latest recourse --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --no-cache-components
+```
+
+Templat versi ini mungkin ikut membuat berkas `AGENTS.md` untuk alat AI. Hapus bila tim tidak memakainya.
+
+## 5. Struktur folder
+
+```
+recourse/                           akar repo (dibuat oleh create-next-app)
+  README.md  LICENSE  .env.example
+  package.json  drizzle.config.ts  vitest.config.ts
+  docs/                             folder dokumen ini, dipindahkan ke dalam repo
+  drizzle/                          berkas migrasi SQL hasil drizzle-kit generate
+  public/contoh/                    foto contoh buatan tim sendiri, tanpa data pribadi
+  skrip/                            skrip CLI yang dijalankan dengan tsx
+  src/
+    app/
+      (recourse)/                   halaman Recourse: beranda publik, masuk, dasbor, kasus, mandat, bukti, putar ulang
+      (pasarsim)/pasarsim/          halaman panel PasarSim
+      api/                          API Recourse
+      sim/api/v1/                   API seller PasarSim
+      sim/panel/                    API panel PasarSim
+    db/                             skema.ts, klien.ts, tipe.ts
+    bersama/                        dipakai kedua sisi: aturan klaim, tanda tangan webhook, galat, format
+    inti/                           logika Recourse yang murni, tanpa basis data dan tanpa jaringan
+    agen/                           loop, pelaksana alat, alat, klien model, prompt
+    layanan/                        sisi Recourse yang menyentuh basis data atau jaringan
+    sim/                            logika PasarSim
+    komponen/                       komponen React (ui/ dari shadcn, sisanya per fitur)
+  tests/                            uji Vitest, mengikuti susunan src/
+```
+
+Isi tiap folder logika:
+
+| Folder | Berkas utama | Tanggung jawab |
+|---|---|---|
+| `src/inti/` | `kalkulator.ts`, `detektor.ts`, `gerbang.ts`, `mandat.ts`, `riwayat.ts`, `jejak.ts`, `kartu.ts`, `bukti.ts`, `validator-klaim.ts`, `alat-tersedia.ts`, `tipe.ts` | Fungsi murni: masukan data, keluaran keputusan. Seluruh aturan bisnis yang akan ditanya juri ada di sini |
+| `src/agen/` | `majukan-run.ts`, `pelaksana.ts`, `jawab-tertunda.ts`, `katalog-alat.ts`, `alat/*.ts`, `model.ts`, `prompt.ts` | Menghubungkan model, alat, gerbang, dan tabel `langkah` |
+| `src/layanan/` | `lingkungan.ts`, `pasar-klien.ts`, `sinkron.ts`, `repo-kasus.ts`, `repo-run.ts`, `repo-persetujuan.ts`, `repo-mandat.ts`, `repo-bukti.ts`, `sesi.ts`, `papan.ts`, `anggaran.ts`, `penerjemah-mandat.ts` | Kueri Drizzle sisi Recourse, klien HTTP ke PasarSim, sesi, dan panggilan LLM di luar loop |
+| `src/sim/` | `benih.ts`, `skenario.ts`, `jam.ts`, `keputusan-klaim.ts`, `kejadian.ts`, `webhook-kirim.ts`, `repo-sim.ts`, `otentikasi.ts` | Semua perilaku pasar simulasi |
+| `src/bersama/` | `nilai.ts`, `aturan.ts`, `aturan-benih.ts`, `tanda-tangan.ts`, `galat.ts`, `format.ts`, `tipe-pasar.ts` | Hal yang memang harus sama di kedua sisi |
+
+**Aturan batas modul.** Rancangan bagian 8 menuntut PasarSim hanya dipanggil lewat HTTP. Aturannya di kode:
+
+1. Berkas di `src/sim/`, `src/app/sim/`, dan `src/app/(pasarsim)/` tidak boleh mengimpor dari `src/inti/`, `src/agen/`, `src/layanan/`, atau `src/app/api/`.
+2. Berkas di `src/inti/`, `src/agen/`, `src/layanan/`, `src/app/api/`, dan `src/app/(recourse)/` tidak boleh mengimpor dari `src/sim/`.
+3. Kedua sisi boleh mengimpor `src/bersama/` dan `src/db/`. Sisi Recourse tidak pernah menyentuh tabel berawalan `sim_`, dan sisi PasarSim hanya menyentuh tabel `sim_` ditambah membaca `aturan_klaim`.
+4. Satu-satunya tabel yang dibaca kedua sisi adalah `aturan_klaim`, sesuai rancangan bagian 7.6.
+
+Aturan 1 dan 2 dijaga oleh uji otomatis `tests/batas-modul.test.ts` yang memindai pernyataan impor.
+
+## 6. Variabel lingkungan
+
+Semua hanya ada di server. Repo hanya berisi `.env.example` tanpa nilai rahasia.
+
+| Nama | Contoh | Guna |
+|---|---|---|
+| `DATABASE_URL` | `postgresql://...-pooler...` | Koneksi aplikasi (pooled) |
+| `DATABASE_URL_UNPOOLED` | `postgresql://...` | Koneksi langsung untuk `drizzle-kit migrate` |
+| `GEMINI_API_KEY` | | Kunci Gemini API |
+| `GEMINI_MODEL_UTAMA` | `gemini-4-hydrogen` | Diputuskan di tugas uji model |
+| `GEMINI_MODEL_CADANGAN` | `gemini-3.5-flash-lite` | Dipakai bila model utama kena kuota atau galat |
+| `APP_URL` | `http://localhost:3000` | Alamat publik aplikasi, dipakai untuk `url_webhook` dan tautan |
+| `PASARSIM_URL` | `http://localhost:3000/sim/api/v1` | Alamat dasar API seller PasarSim. Kelak diganti alamat penghubung marketplace asli |
+| `PASARSIM_ADMIN_KEY` | acak 32 byte heks | Membuat, mereset, dan menghapus toko simulasi |
+| `WEBHOOK_SECRET` | acak 32 byte heks | Rahasia bersama tanda tangan webhook |
+| `BATAS_PANGGILAN_LLM_HARIAN` | `2000` | Pagar anggaran global per hari |
+| `BATAS_RUN_PER_TOKO_PER_HARI` | `12` | Pagar per toko per hari |
+| `BATAS_TOKO_BARU_PER_HARI` | `300` | Pagar jumlah toko pengunjung baru per hari |
+
+Angka tiga pagar terakhir adalah titik awal [asumsi]. Sesuaikan setelah tahu harga per kasus dari tugas uji model.
+
+## 7. Konvensi kode
+
+- **Bahasa nama.** Istilah domain memakai bahasa Indonesia dan sama persis dengan rancangan: nama tabel, kolom, status, alat, dan jenis kasus. Fungsi memakai camelCase (`hitungNilaiKlaim`), berkas memakai huruf kecil dengan tanda hubung (`majukan-run.ts`), kolom basis data memakai snake_case dan dipetakan eksplisit di skema Drizzle.
+- **Uang.** Selalu bilangan bulat rupiah bertipe `integer`. Tidak ada pecahan dan tidak ada `float`. Penjumlahan di SQL di-cast ke `bigint` lalu dibaca sebagai `number`.
+- **Dua sumbu waktu.** Jam simulasi dipakai untuk semua hal bisnis: tenggat, waktu acuan, kapan klaim diajukan. Jam dinding dipakai untuk hal teknis: kunci run, pagar anggaran, kedaluwarsa toko, `dibuat_pada`. Di `02-model-data.md` tiap kolom waktu diberi tanda [sim] atau [nyata]. Fungsi di `src/inti/` tidak pernah memanggil `new Date()` sendiri. Waktu selalu diterima sebagai parameter.
+- **Hitungan hari.** Satu hari sama dengan 24 jam tepat. `tenggat = waktu_acuan + tenggat_hari x 24 jam`. Aksi masih boleh selama `waktu_sim <= tenggat`.
+- **Validasi di batas.** Setiap badan permintaan API, argumen alat dari model, badan webhook, dan keluaran terstruktur LLM divalidasi dengan Zod sebelum dipakai.
+- **Galat API.** Bentuk tunggal `{ "galat": { "kode": "KODE_KAPITAL", "pesan": "kalimat untuk pengguna" } }` dengan status HTTP yang sesuai. Jawaban sukses mengembalikan data langsung tanpa pembungkus.
+- **Route Handler.** Di Next.js 16 `params` adalah Promise dan wajib di-`await`, begitu juga `cookies()` dan `headers()` [resmi].
+- **Teks dari luar.** Alasan pembeli, alasan penolakan dari pasar, dan keterangan pelacakan selalu ditaruh di kunci bernama `teks_pihak_luar` saat dikembalikan ke model.
+- **Uji.** Berkas uji di `tests/` dengan jalur yang sama seperti `src/`. Fungsi di `src/inti/` diuji tanpa basis data. Uji yang butuh basis data memakai PGlite lewat `tests/bantuan/db.ts`. Uji tidak pernah memanggil Gemini. Pemanggilan model sungguhan hanya ada di skrip `skrip/eval-*.ts`.
+- **Commit.** Format *conventional commit* berbahasa Indonesia, satu commit per tugas atau per siklus uji. Tanpa trailer otomatis dari alat AI. Pemakaian AI dicatat di `docs/lomba/catatan-pemakaian-ai.md`.
+- **Teks antarmuka.** Bahasa Indonesia, kalimat pendek, tanpa tanda pisah panjang.
+
+## 8. Peta layar dan rute
+
+| Rute | Layar | Isi dan aksi |
+|---|---|---|
+| `/` | Beranda publik | Penjelasan tiga kalimat, label bahwa pasarnya simulasi, tautan putar ulang, tombol "Coba demo", tautan "Masuk akun juri". Wajib terbuka tanpa login karena menjadi tujuan QR poster |
+| `/putar-ulang` | Putar ulang publik | Linimasa satu kasus asli yang direkam, bisa dimajukan langkah demi langkah, tanpa memanggil LLM |
+| `/masuk` | Masuk akun demo | Satu isian kode akses |
+| `/dasbor` | Papan uang | Empat angka uang, hitungan retur, "perlu keputusan Anda", "dikerjakan agen sendiri", antrian kasus, jam simulasi, tombol "Periksa sekarang", tautan ke panel PasarSim |
+| `/kasus/[id]` | Detail kasus | Ringkasan dan hitung mundur, rencana agen, kartu persetujuan atau permintaan bukti, jejak, tombol putar ulang, "salin teks klaim", "unduh bukti" |
+| `/mandat` | Mandat | Daftar mandat, lima langkah pembuatan (tulis, tafsiran, uji pada kasus lama, aktifkan), tombol matikan |
+| `/bukti` | Pustaka bukti | Daftar bukti per pesanan, unggah, "pakai foto contoh" |
+| `/pasarsim` | Panel PasarSim | Jam simulasi dan "Maju 1 hari", pesanan dalam pengiriman dengan tombol kejadian, klaim yang menunggu dengan tombol putuskan, retur |
+
+Sketsa papan uang dan kartu persetujuan ada di rancangan bagian 6.3 dan tetap menjadi acuan tata letak.
+
+Halaman adalah Server Component yang membaca data lewat fungsi di `src/layanan/`. Bagian interaktif (kartu persetujuan, pemompa run, panel) adalah Client Component yang memanggil Route Handler lalu `router.refresh()`. Tidak ada pustaka pengambilan data tambahan.
+
+**Pemompa run.** Selama tab dasbor atau halaman kasus terlihat dan masih ada run berstatus `berjalan`, peramban memanggil `POST /api/maju` berulang-ulang. Saat tab disembunyikan pemompa berhenti. Dengan begitu pengunjung yang langsung pergi hampir tidak memakan kuota LLM, dan basis data Neon bisa tidur.
+
+## 9. Arah desain visual
+
+- **Recourse.** Latar terang netral, satu warna aksen hijau kebiruan tua untuk uang yang kembali, merah hanya untuk tenggat di bawah 24 jam. Angka uang besar dengan `tabular-nums`. Urutan layar mengikuti rancangan: angka uang, lalu antrian keputusan, lalu daftar kasus. Tidak ada gelembung obrolan.
+- **PasarSim.** Skema warna berbeda (ungu keabu-abuan) dan pita tetap di atas halaman bertuliskan "SIMULASI, bukan marketplace sungguhan". Jangan memakai jingga, hijau, atau paduan warna yang mengingatkan pada marketplace tertentu.
+- **Komponen shadcn yang dipakai:** `button`, `card`, `badge`, `table`, `dialog`, `tabs`, `textarea`, `input`, `alert`, `sonner`. Tambahkan seperlunya, jangan memasang semuanya.
+- **Aksesibilitas minimum:** kontras teks 4,5 banding 1, semua tombol punya label teks, status tidak hanya dibedakan dengan warna.
+
+## 10. Penajaman dan perubahan terhadap rancangan
+
+Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
+
+1. **Dua alat tambahan.** `selesaikan_kasus` (menutup kasus setelah kode memastikan ganti rugi ada di pencairan) dan `jawab_pemilik` (untuk pilihan "tanya agen"). Rancangan bagian 7.3 menyebut nama alat hanya ilustrasi.
+2. **`ambil_aturan_klaim`, `hitung_tenggat`, `hitung_nilai_klaim`, dan `ajukan_klaim` tidak menerima jasa kirim, jenis kasus, atau angka dari model.** Semuanya membaca kasus yang sedang dikerjakan. Ini penegakan langsung dari "angka dari kode".
+3. **Bukti wajib yang kurang membuat `ajukan_klaim` ditolak, bukan dinaikkan ke manusia.** Ini mengikuti rancangan 7.2 ("ditolak bila bukti wajib belum lengkap"). Yang dinaikkan ke manusia adalah bukti yang lengkap tetapi ditandai meragukan.
+4. **Arti "hangus" dipersempit.** Hangus hanya untuk kasus yang masih terbuka saat tenggatnya lewat. Kasus yang diabaikan menurut mandat atau ditutup atas keputusan pemilik punya status sendiri dan tidak masuk angka hangus.
+5. **Papan uang memakai jendela 30 hari simulasi terakhir, bukan "bulan ini".** Dengan jam simulasi yang bisa mulai di awal bulan, "bulan ini" bisa kosong. Uji mandat pada kasus lama memakai jendela yang sama.
+6. **Banding tidak punya tenggat di simulasi.** Rancangan risiko nomor 3 menyebut tenggat banding belum bersumber. Batas keras "lewat tenggat" berlaku untuk `ajukan_klaim` dan `tanggapi_retur`.
+7. **Banding yang ditolak menutup kasus secara otomatis** dengan alasan tercatat, karena tidak ada jalur lain.
+8. **Detektor paket macet disederhanakan.** Paket dianggap macet bila belum berstatus terkirim saat jam simulasi mencapai estimasi tiba ditambah `ambang_macet_hari`. Rancangan menulis "pelacakan tidak bergerak". Di data simulasi keduanya sama.
+9. **Kasus bernilai Rp0 tidak dibuka.** Contohnya pesanan dengan ongkir Rp0 tanpa asuransi.
+10. **Mandat hanya untuk `paket_hilang` dan `selisih_berat`.** Kalimat mandat tentang retur ditolak penerjemah dengan penjelasan, sesuai batas keras nomor 1.
+11. **Batas `nilai_maks` dan `nilai_min` bersifat inklusif**, dan tafsiran yang ditampilkan ke pemilik dibuat oleh kode dari bentuk terstruktur, bukan oleh LLM. "Di bawah 150 ribu" menjadi `nilai_maks: 149999`.
+12. **Tawaran "koreksi menjadi aturan" dibuat oleh templat kode**, lalu melewati lima langkah mandat seperti biasa.
+13. **Tidak ada tabel baru di luar daftar rancangan.** Permintaan bukti disimpan di tabel `persetujuan` dengan `jenis = 'permintaan_bukti'`, dan pagar anggaran dihitung dari tabel `langkah`.
+14. **Rencana wajib dibuat lebih dulu.** Pada giliran pertama hanya `buat_rencana` yang tersedia, sehingga pemecahan tugas selalu terlihat di jejak.
+15. **Penolakan pemilik dibatasi.** Usulan yang ditolak dijawab ke agen beserta alasannya, lalu agen boleh memperbaiki usulan atau mengusulkan aksi lain. Bila pemilik menolak alat yang sama dua kali dalam satu run, run dihentikan dan kasus menunggu pemilik.
+16. **Satu jeda per giliran.** Setelah satu pemanggilan alat menjeda run, pemanggilan lain di giliran yang sama tidak dijalankan dan dijawab galat `SATU_JEDA_PER_GILIRAN`. Dengan begitu tiap run hanya menunggu satu hal.
+17. **Bukti yang dipakai adalah berkas terbaru tiap jenis.** Tanda "meragukan" juga dibaca dari berkas terbaru, sehingga pemilik bisa menghapus keraguan dengan mengunggah foto baru.
+
+## 11. Yang masih terbuka
+
+| No | Pertanyaan | Dampak | Penanggung jawab |
+|---|---|---|---|
+| 1 | Bolehkah alat AI ikut menulis kode inti? | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
+| 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? | Pembagian tugas tiap fase dan garis potong | Tim |
+| 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
+| 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
+| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? | Isi tabel `aturan_klaim` | Peran simulator dan data, paling lambat 15 Desember |
+| 6 | Jenis kasus ketiga tetap selisih berat? | Fase 4 tugas pertama | Tim, dikunci 16 Desember |
+
+## 12. Sumber
+
+Dibaca pada 9 Desember 2026. Halaman dokumentasi sering berubah, jadi buka ulang sebelum mengutip di proposal.
+
+- Next.js, `create-next-app`: https://nextjs.org/docs/app/api-reference/cli/create-next-app
+- Next.js, Route Handler: https://nextjs.org/docs/app/api-reference/file-conventions/route
+- Next.js, `after`: https://nextjs.org/docs/app/api-reference/functions/after
+- Next.js, panduan Vitest: https://nextjs.org/docs/app/guides/testing/vitest
+- Vercel, batas fungsi dan Fluid compute: https://vercel.com/docs/functions/limitations dan https://vercel.com/docs/fluid-compute
+- Neon, cara koneksi di Vercel: https://neon.com/docs/guides/vercel-connection-methods
+- Neon, panduan Drizzle: https://neon.com/docs/guides/drizzle
+- Neon, paket harga: https://neon.com/pricing
+- Drizzle, perbedaan v0 dan v1: https://orm.drizzle.team/docs/v0-v1-changes
+- Drizzle, PGlite: https://orm.drizzle.team/docs/connect-pglite
+- Gemini, daftar model: https://aistudio.google.com/docs/models
+- Gemini, function calling: https://aistudio.google.com/docs/function-calling
+- Gemini, thought signatures: https://aistudio.google.com/docs/thought-signatures
+- Gemini, keluaran terstruktur: https://aistudio.google.com/docs/structured-output
+- Gemini, galat API: https://aistudio.google.com/docs/api-errors
+- SDK `@google/genai`: https://github.com/googleapis/js-genai
+- Zod 4: https://zod.dev/
+- shadcn/ui untuk Next.js: https://ui.shadcn.com/docs/installation/next
+- Vitest: https://vitest.dev/guide/
