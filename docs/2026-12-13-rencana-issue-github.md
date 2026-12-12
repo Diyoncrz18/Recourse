@@ -31,11 +31,20 @@ MVP belum cukup untuk dikumpulkan. Rancangan bagian 12 menyebut mandat dan kasus
 
 ## 3. Cara memakai
 
-1. **Urutan.** Ambil issue terbuka dengan nomor terkecil yang semua issue di kolom "Butuh"-nya sudah ditutup. Bila dua orang bekerja bersamaan, orang kedua mengambil nomor berikutnya yang memenuhi syarat itu. Kolom "Jalur" membantu membagi.
+1. **Mengambil issue.** Tidak ada pemilik jalur tetap, dan issue tidak di-assign di depan (keputusan #2). **Issue siap** adalah issue terbuka yang belum di-assign dan semua issue di kolom "Butuh"-nya sudah ditutup.
+   - **Cari issue siap bernomor terkecil.** `gh issue list --state open --search "no:assignee sort:created-asc" --limit 10` menampilkan issue yang belum di-assign. Mulai dari nomor terkecil, cek kolom "Butuh"-nya, dan lewati yang belum siap. Sampai #54 memutuskan temuan 1 di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, cek juga baris "Consumes" task rencana fase untuk #13, #14, #15, dan #17, karena kolom "Butuh" keempatnya belum lengkap.
+   - **Assign diri sendiri sebelum membuat cabang**, lewat tombol "assign yourself" atau `gh issue edit <nomor> --add-assignee @me`. Assign berarti mulai mengerjakan hari itu.
+   - **Satu issue kode per orang** pada satu waktu. Issue nonkode dan issue keputusan boleh dipegang bersamaan dengan issue kode.
+   - **Dua orang meng-assign issue yang sama:** yang tercatat lebih dulu di linimasa issue yang melanjutkan, dan orang kedua mengambil issue siap berikutnya.
+   - **Berhenti sebelum selesai:** centang langkah rencana yang sudah selesai, push cabang, tulis posisi terakhir sebagai komentar di issue, lalu lepas assign dengan `gh issue edit <nomor> --remove-assignee @me`.
+   - **Tidak ada issue kode yang siap:** ambil issue nonkode yang siap, atau tinjau PR yang menunggu.
+   - **Assign tanpa kabar:** issue yang di-assign tanpa cabang, commit, atau komentar baru selama 24 jam ditanyakan di grup tim. Bila tetap tidak ada jawaban sampai hari berikutnya, ketua boleh melepas assign-nya.
+   - **#4 (pendaftaran)** dikerjakan ketua, karena pendaftaran atas nama ketua.
+   - **Kolom "Jalur"** hanya menunjukkan bagian kode dan dokumen yang perlu dibaca, bukan pemilik issue.
 2. **Satu issue, satu cabang, satu PR.** Nama cabang `issue-<nomor>-<ringkas>`, misalnya `issue-8-aturan-klaim`, dibuat dari `development`. PR menuju `development` dan badannya memuat `Closes #<nomor>`. Setelah PR di-merge, issue ditutup manual karena `development` bukan cabang default (`05` bagian 14). Pesan commit mengikuti gaya repo, misalnya `feat(sim): ...`, dan tanpa baris atribusi AI.
 3. **Isi issue kode** cukup merujuk task di rencana fase. Langkah, berkas, antarmuka, dan uji sudah ada di sana, jadi tidak disalin ke issue.
 4. **Akhir milestone.** Daftar "Selesai fase N bila" dari rencana fase disalin ke deskripsi milestone. Milestone berikutnya baru dimulai setelah daftar itu tercentang atau tim sepakat memotong.
-5. **Issue nonkode** dikerjakan anggota yang sedang tidak memegang issue kode. Issue keputusan ditaruh tepat di titik keputusan itu dibutuhkan.
+5. **Issue nonkode** boleh dipegang bersamaan dengan satu issue kode (butir 1). Issue keputusan ditaruh tepat di titik keputusan itu dibutuhkan.
 6. **Nomor sudah cocok.** GitHub memakai satu urutan nomor untuk issue dan PR. Ke-52 issue dibuat sekaligus pada 13 Desember sebelum ada PR, jadi nomor di GitHub sama dengan nomor di sini. Issue atau PR baru di luar daftar ini mendapat nomor #53 ke atas.
 
 ## 4. Label dan milestone
@@ -64,7 +73,7 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 | No | Judul | Rencana | Jalur | Label lain | Butuh | Selesai bila |
 |---|---|---|---|---|---|---|
 | 1 | Tinjau rancangan, dokumen teknis, dan rencana fase | Indeks bagian 4 | semua | nonkode | - | Tiap anggota membaca sesuai urutan baca. Status dokumen berubah dari draf menjadi disetujui, dan perubahan dicatat |
-| 2 | Tetapkan susunan tim dan pemilik tiap jalur | Indeks 5 no. 3 | semua | keputusan | - | Nama pemilik tiga jalur dan jam kerja per minggu tercatat di indeks bagian 5 |
+| 2 | Tetapkan susunan tim dan pemilik tiap jalur | Indeks 5 no. 3 | semua | keputusan | - | Susunan tim, jam kerja per minggu, dan aturan mengambil issue tercatat di indeks bagian 5 dan bagian 3 berkas ini |
 | 3 | Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti | Indeks 5 no. 1 dan 2 | semua | nonkode | - | Pertanyaan terkirim dan tanggalnya tercatat di `catatan-pemakaian-ai.md`. Jawabannya dicatat di berkas yang sama saat datang |
 | 4 | Selesaikan pendaftaran lomba | Indeks 5 no. 5 | semua | nonkode | - | Bukti pendaftaran tersimpan. Registrasi reguler ditutup 4 Jan, targetnya minggu ini |
 | 5 | Wawancara 3 sampai 5 seller dan cocokkan aturan klaim | Panduan wawancara | simulator-data | nonkode | - | `dicek_pada` di tabel aturan diperbarui paling lambat 15 Des. Sintesis selesai 22 Des |

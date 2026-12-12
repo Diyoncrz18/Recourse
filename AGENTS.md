@@ -8,7 +8,7 @@ Sebelum menulis, mengubah, atau menyarankan kode, kerjakan langkah ini berurutan
 
 1. **Baca `docs/00-indeks-dokumen.md`.** Langkah ini selesai bila kamu tahu dokumen mana yang mengatur permintaan ini.
 2. **Baca `docs/progres-pengerjaan.md`**: bagian 1 dan tiga catatan teratas di bagian 3. Langkah ini selesai bila kamu tahu issue terakhir yang ditutup, sisa pekerjaan yang ditinggalkannya, dan jebakan yang sudah dicatat.
-3. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue terbuka bernomor terkecil yang semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3). Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui.
+3. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue siap bernomor terkecil: terbuka, belum di-assign, dan semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Setelah user setuju, assign user ke issue itu dengan `gh issue edit <nomor> --add-assignee @me` sebelum membuat cabang. Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui, dan issue itu ter-assign ke user.
 4. **Baca task rencana fase** yang ditautkan issue itu sampai habis, termasuk Interfaces, uji, dan semua langkahnya.
 5. **Baca `docs/recourse/05-aturan-penulisan-kode.md`.** Semua aturan menulis kode, uji, commit, dan PR ada di sana, termasuk pola aksi.
 6. **Baca dokumen teknis yang disentuh tugas ini**:

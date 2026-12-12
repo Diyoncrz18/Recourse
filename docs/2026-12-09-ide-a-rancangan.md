@@ -536,7 +536,7 @@ ORM dan migrasi, struktur folder, pustaka komponen UI, bunyi prompt sistem, bent
 ## 16. Risiko yang masih terbuka
 
 1. **Dianggap "hanya simulasi".** Ini risiko terbesar ide ini. Penangkalnya: label yang jujur, tombol salin teks klaim untuk pemakaian nyata, tabel aturan yang bersumber, dan wawancara seller.
-2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Wajib dicek ke Seller Centre lewat seller yang diwawancara. Penanggung jawab: peran simulator dan data, paling lambat 15 Desember 2026.
+2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Wajib dicek ke Seller Centre lewat seller yang diwawancara. Penanggung jawab: anggota yang mengambil issue #5, paling lambat 15 Desember 2026.
 3. **Tenggat banding retur TikTok Shop** yang saya temukan berasal dari sumber Filipina. Untuk Indonesia hanya angka 48 jam yang bersumber lokal.
 4. **Tenggat dan jalur klaim selisih berat** tidak saya temukan. Jenis kasus ini berada di garis potong nomor 2.
 5. **Platform makin sering mengganti rugi otomatis.** Shopee disebut mengkreditkan kompensasi otomatis untuk sebagian pengiriman gagal. Wawancara harus memastikan kebocoran mana yang masih harus dikejar manual. Nilai agen tetap ada: mengecek apakah kompensasi otomatis itu benar-benar masuk. Bila wawancara menunjukkan sebagian besar paket hilang sudah diganti otomatis, kasus paket hilang digeser menjadi "kompensasi otomatis yang tidak masuk atau kurang". Detektor, alat, dan alurnya tetap sama, yang berubah hanya data benih dan teks klaimnya.

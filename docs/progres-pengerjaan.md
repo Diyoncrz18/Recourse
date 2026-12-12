@@ -6,16 +6,19 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, sebelum issue pertama ditutup.
+Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** belum ada
-- **Issue yang siap dikerjakan:** #1 sampai #5 (nonkode, tanpa ketergantungan) dan #6 (kode, tanpa ketergantungan)
+- **Issue terakhir ditutup:** #2 lewat PR [ISI: nomor PR] (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #3, #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
+  - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
+  - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
+  - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
 - **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
-- **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), susunan tim (#2), saldo Gemini (#16)
+- **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -48,4 +51,22 @@ Diperbarui terakhir: 13 Desember 2026, sebelum issue pertama ditutup.
 
 ## 3. Catatan per issue
 
-Terbaru di atas. Belum ada issue yang ditutup.
+Terbaru di atas.
+
+### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
+
+- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, untuk menyusun rencana dan menulis keputusan ke dokumen
+- **Sekarang berfungsi:** susunan tim dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3 butir 1. `AGENTS.md` langkah 3 mengusulkan issue siap, lalu meng-assign user setelah ia setuju.
+- **Keputusan saat mengerjakan:** tidak ada pemilik jalur tetap. Setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri, supaya tidak ada yang menunggu orang lain. Label jalur hanya penanda bagian kode.
+- **Beda dari rencana:** "Selesai bila" #2 tidak lagi meminta nama pemilik tiga jalur. Tinjauan PR `inti` di `05` bagian 14 tidak lagi memakai "anggota dari jalur lain", dan penanggung jawab aturan klaim menjadi pengambil #5.
+- **Jebakan:** anggota yang belum menerima undangan repo tidak bisa di-assign. `--search "no:assignee"` hanya menyaring assign, jadi kolom "Butuh" tetap dicek sendiri.
+- **Sisa:** jam kerja per minggu tiap anggota belum terkumpul, tempatnya ditandai `[ISI]` di indeks bagian 5 nomor 3. Undangan repo Jordan, Adit, dan Adriel belum diterima.
+
+### #1 Tinjau rancangan, dokumen teknis, dan rencana fase (13 Desember 2026)
+
+- **PR:** #53, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk pra-tinjau dokumen dan penulisan alur cabang
+- **Sekarang berfungsi:** 64 temuan tinjauan (12 salah, 25 selisih, 12 basi, 15 asumsi) dan lembar tinjauan per anggota ada di `docs/tinjauan/`. Alur cabang `development` dan `main` tertulis di `05` bagian 14.
+- **Keputusan saat mengerjakan:** cabang `development` dibuat dari `main` sebagai tujuan semua PR. Issue ditutup manual setelah merge karena `development` bukan cabang default.
+- **Beda dari rencana:** rencana #1 menutup issue setelah tahap C. Ketua tim menutupnya setelah tahap A, dan tahap B serta C dipindah ke #54.
+- **Jebakan:** `Closes #n` tidak menutup issue lewat PR ke `development`. Kolom "Butuh" fase 1 belum lengkap untuk #13, #14, #15, dan #17 (temuan 1), jadi cek juga baris "Consumes" di task rencananya sebelum mengambil issue itu.
+- **Sisa:** keputusan atas 64 temuan dan persetujuan dokumen (#54)
