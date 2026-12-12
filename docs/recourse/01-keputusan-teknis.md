@@ -1,7 +1,7 @@
 # Recourse: Keputusan Teknis dan Struktur Proyek
 
 - Dokumen induk: `../2026-12-09-ide-a-rancangan.md` (selanjutnya disebut "rancangan")
-- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 9 diperbarui 13 Desember 2026.
+- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 7 dan 9 diperbarui 13 Desember 2026.
 - Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis dan belum ada perintah di dokumen ini yang dijalankan.
 - Tujuan: menutup sepuluh hal yang oleh rancangan bagian 15 diserahkan ke pembangun, supaya tiap anggota tim menulis kode di atas keputusan yang sama.
 
@@ -12,16 +12,17 @@ Keterangan tanda:
 
 Bila dokumen ini berbeda dengan rancangan, lihat bagian 10. Di sana semua penajaman dan perubahan terhadap rancangan saya daftar terang-terangan.
 
-## 1. Empat dokumen teknis dan pembacanya
+## 1. Lima dokumen teknis dan pembacanya
 
 | Dokumen | Isi | Pembaca utama |
 |---|---|---|
-| `01-keputusan-teknis.md` (ini) | Keputusan, tech stack, struktur folder, variabel lingkungan, konvensi, peta layar | Semua anggota |
+| `01-keputusan-teknis.md` (ini) | Keputusan, tech stack, struktur folder, variabel lingkungan, peta layar, arah desain | Semua anggota |
 | `02-model-data.md` | Tabel, kolom, status dan transisinya, data benih | Simulator dan data, backend |
 | `03-kontrak-api.md` | API Recourse, API PasarSim, webhook | Frontend, simulator, backend |
 | `04-spesifikasi-agen.md` | Loop, alat, gerbang, mandat, prompt, uji mutu | Agen dan backend |
+| `05-aturan-penulisan-kode.md` | Pola aksi, penamaan, TypeScript, uji, commit, PR, definisi selesai | Semua anggota dan agen AI |
 
-Rencana pengerjaan per fase ada di `../superpowers/plans/`. Rencana hanya memuat urutan kerja, berkas, tanda tangan fungsi, dan uji. Isi keputusan ada di empat dokumen ini.
+Rencana pengerjaan per fase ada di `../superpowers/plans/`. Rencana hanya memuat urutan kerja, berkas, tanda tangan fungsi, dan uji. Isi keputusan ada di `01` sampai `04`, dan cara menulis kodenya di `05`.
 
 ## 2. Ringkasan keputusan
 
@@ -156,7 +157,7 @@ Versi terbaru menurut dokumentasi dan registri npm per 9 Desember 2026 [resmi, b
 npx create-next-app@latest recourse --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --no-cache-components
 ```
 
-Templat versi ini mungkin ikut membuat berkas `AGENTS.md` untuk alat AI. Hapus bila tim tidak memakainya.
+`AGENTS.md` dan `CLAUDE.md` di akar repo ditulis tim pada 13 Desember 2026 dan tetap dipakai. Keduanya menyuruh agen AI membaca dokumen ini sebelum menulis kode.
 
 ## 5. Struktur folder
 
@@ -227,17 +228,7 @@ Angka tiga pagar terakhir adalah titik awal [asumsi]. Sesuaikan setelah tahu har
 
 ## 7. Konvensi kode
 
-- **Bahasa nama.** Istilah domain memakai bahasa Indonesia dan sama persis dengan rancangan: nama tabel, kolom, status, alat, dan jenis kasus. Fungsi memakai camelCase (`hitungNilaiKlaim`), berkas memakai huruf kecil dengan tanda hubung (`majukan-run.ts`), kolom basis data memakai snake_case dan dipetakan eksplisit di skema Drizzle.
-- **Uang.** Selalu bilangan bulat rupiah bertipe `integer`. Tidak ada pecahan dan tidak ada `float`. Penjumlahan di SQL di-cast ke `bigint` lalu dibaca sebagai `number`.
-- **Dua sumbu waktu.** Jam simulasi dipakai untuk semua hal bisnis: tenggat, waktu acuan, kapan klaim diajukan. Jam dinding dipakai untuk hal teknis: kunci run, pagar anggaran, kedaluwarsa toko, `dibuat_pada`. Di `02-model-data.md` tiap kolom waktu diberi tanda [sim] atau [nyata]. Fungsi di `src/inti/` tidak pernah memanggil `new Date()` sendiri. Waktu selalu diterima sebagai parameter.
-- **Hitungan hari.** Satu hari sama dengan 24 jam tepat. `tenggat = waktu_acuan + tenggat_hari x 24 jam`. Aksi masih boleh selama `waktu_sim <= tenggat`.
-- **Validasi di batas.** Setiap badan permintaan API, argumen alat dari model, badan webhook, dan keluaran terstruktur LLM divalidasi dengan Zod sebelum dipakai.
-- **Galat API.** Bentuk tunggal `{ "galat": { "kode": "KODE_KAPITAL", "pesan": "kalimat untuk pengguna" } }` dengan status HTTP yang sesuai. Jawaban sukses mengembalikan data langsung tanpa pembungkus.
-- **Route Handler.** Di Next.js 16 `params` adalah Promise dan wajib di-`await`, begitu juga `cookies()` dan `headers()` [resmi].
-- **Teks dari luar.** Alasan pembeli, alasan penolakan dari pasar, dan keterangan pelacakan selalu ditaruh di kunci bernama `teks_pihak_luar` saat dikembalikan ke model.
-- **Uji.** Berkas uji di `tests/` dengan jalur yang sama seperti `src/`. Fungsi di `src/inti/` diuji tanpa basis data. Uji yang butuh basis data memakai PGlite lewat `tests/bantuan/db.ts`. Uji tidak pernah memanggil Gemini. Pemanggilan model sungguhan hanya ada di skrip `skrip/eval-*.ts`.
-- **Commit.** Format *conventional commit* berbahasa Indonesia, satu commit per tugas atau per siklus uji. Tanpa trailer otomatis dari alat AI. Pemakaian AI dicatat di `docs/lomba/catatan-pemakaian-ai.md`.
-- **Teks antarmuka.** Bahasa Indonesia, kalimat pendek, tanpa tanda pisah panjang.
+Dipindahkan ke `05-aturan-penulisan-kode.md` pada 13 Desember 2026, bersama aturan pola aksi, uji, commit, PR, dan definisi selesai.
 
 ## 8. Peta layar dan rute
 

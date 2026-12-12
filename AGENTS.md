@@ -1,0 +1,42 @@
+# AGENTS.md
+
+Recourse adalah agen AI yang mengejar dana seller marketplace sampai kembali, dengan gerbang persetujuan pemilik toko. Bentuknya web app Next.js 16 untuk lomba Tech League 2026. Fitur dibekukan 3 Januari 2027, dan karya dikumpulkan 6 Januari 2027.
+
+## Mulai di sini
+
+Sebelum menulis, mengubah, atau menyarankan kode, kerjakan langkah ini berurutan:
+
+1. **Baca `docs/00-indeks-dokumen.md`.** Langkah ini selesai bila kamu tahu dokumen mana yang mengatur permintaan ini.
+2. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue terbuka bernomor terkecil yang semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3). Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui.
+3. **Baca task rencana fase** yang ditautkan issue itu sampai habis, termasuk Interfaces, uji, dan semua langkahnya.
+4. **Baca `docs/recourse/05-aturan-penulisan-kode.md`.** Semua aturan menulis kode, uji, commit, dan PR ada di sana, termasuk pola aksi.
+5. **Baca dokumen teknis yang disentuh tugas ini**:
+   - tabel, kolom, status, data benih: `docs/recourse/02-model-data.md`
+   - endpoint, kode galat, webhook: `docs/recourse/03-kontrak-api.md`
+   - loop agen, alat, gerbang, mandat, prompt: `docs/recourse/04-spesifikasi-agen.md`
+   - struktur folder, halaman, warna, huruf: `docs/recourse/01-keputusan-teknis.md` bagian 5, 8, dan 9
+6. **Untuk API Next.js**, baca `node_modules/next/dist/docs/` yang sesuai versi terpasang. Next.js 16 berbeda dari versi lama yang mungkin kamu ingat.
+
+Pekerjaan yang hanya menyentuh dokumen cukup langkah 1, ditambah aturan menulis di `05` bagian 16.
+
+## Aturan lomba
+
+Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring, dan melarang pihak luar tim menulis logika inti. Aturan tim lengkapnya ada di `docs/lomba/catatan-pemakaian-ai.md` bagian 2.
+
+- **Issue berlabel `inti`**: peranmu menjelaskan, menelusuri galat, meninjau, dan merapikan kode yang sudah ditulis anggota tim. Anggota tim yang menulis isi fungsinya. Bila diminta menulis isinya, ingatkan aturan ini lalu tawarkan penjelasan atau tinjauan. Aturan ini berlaku sampai jawaban tertulis panitia tercatat di bagian 3 berkas yang sama.
+- **Setiap sesi yang memakai AI** menambah satu baris di log bagian 4 `catatan-pemakaian-ai.md` pada hari itu juga.
+
+## Selesai
+
+Pekerjaan kode selesai bila daftar "Definisi selesai" di `05` bagian 15 terpenuhi. Laporkan perintah yang dijalankan beserta hasilnya, dan sebut apa yang belum dicek.
+
+## Batas tindakan
+
+- Commit, push, membuka PR, serta membuat atau menutup issue hanya dilakukan bila user memintanya.
+- Pesan commit dan badan PR tanpa trailer atau baris atribusi alat AI.
+- Rahasia hanya ada di `.env.local`, yang tidak pernah di-commit.
+
+## Menulis
+
+- Bahasa Indonesia untuk jawaban, dokumen, komentar, pesan commit, dan teks antarmuka.
+- Tanpa tanda pisah panjang (em dash) dan tanda pisah sedang (en dash). Gantinya titik, koma, titik dua, atau kurung.

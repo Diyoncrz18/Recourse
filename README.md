@@ -27,3 +27,7 @@ Buka http://localhost:3000.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Pemeriksaan tipe TypeScript |
 | `npm test` | Uji Vitest |
+
+## Aturan pengerjaan
+
+Pengerjaan mengikuti issue GitHub berurutan. Baca `docs/00-indeks-dokumen.md` dan `docs/recourse/05-aturan-penulisan-kode.md` sebelum menulis kode. Agen AI membaca `AGENTS.md`.

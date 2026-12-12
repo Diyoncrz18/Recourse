@@ -85,7 +85,7 @@ Jalankan di folder yang berisi `docs/`, lalu pindahkan `docs/` ke dalam `recours
 npx create-next-app@latest recourse --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --no-cache-components
 ```
 
-Hapus `AGENTS.md` bila templat membuatnya dan tim tidak memakainya.
+`AGENTS.md` dan `CLAUDE.md` di akar repo ditulis tim pada 13 Desember 2026 dan tetap dipakai. Bila templat menimpanya, kembalikan dari git.
 
 - [ ] **Step 2: Pasang dependensi dengan versi terkunci**
 

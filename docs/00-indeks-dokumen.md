@@ -42,10 +42,13 @@ Aturan bila dua dokumen berbeda: rencana kalah dari dokumen teknis, dokumen tekn
 
 | Berkas | Isi | Pembaca utama |
 |---|---|---|
-| [recourse/01-keputusan-teknis.md](recourse/01-keputusan-teknis.md) | Sembilan catatan keputusan, tech stack dan versi, struktur folder, variabel lingkungan, konvensi kode, peta layar, hal yang masih terbuka | Semua |
+| [recourse/01-keputusan-teknis.md](recourse/01-keputusan-teknis.md) | Sembilan catatan keputusan, tech stack dan versi, struktur folder, variabel lingkungan, peta layar, arah desain, hal yang masih terbuka | Semua |
 | [recourse/02-model-data.md](recourse/02-model-data.md) | Daftar nilai, tabel Recourse dan PasarSim, data benih dan skenario tertanam, transisi status, papan uang | Backend, simulator dan data |
 | [recourse/03-kontrak-api.md](recourse/03-kontrak-api.md) | API Recourse, API seller PasarSim, panel, webhook, alur toko demo, kode galat | Backend, frontend |
 | [recourse/04-spesifikasi-agen.md](recourse/04-spesifikasi-agen.md) | Riwayat, jeda dan lanjut, katalog alat, gerbang, mandat, prompt, validator, sinkronisasi, pagar biaya, eval | Agen dan backend |
+| [recourse/05-aturan-penulisan-kode.md](recourse/05-aturan-penulisan-kode.md) | Pola aksi, penamaan, TypeScript, validasi, uji, komentar, commit, PR, definisi selesai, aturan menulis teks | Semua, wajib sebelum menulis kode |
+
+`AGENTS.md` dan `CLAUDE.md` di akar repo dibaca otomatis oleh agen AI (Claude Code, Codex, Cursor, dan sejenisnya). Isinya urutan baca sebelum bekerja dan aturan lomba untuk agen, lalu menunjuk ke `05`.
 
 ### Rencana pengerjaan
 
@@ -88,6 +91,7 @@ Berkas ini belum ada. Rencana per fase menyebut kapan masing-masing dibuat.
 2. Rancangan Ide A bagian 1 sampai 4, 6, 12, dan 16.
 3. `01-keputusan-teknis.md` bagian 2 (ringkasan keputusan) dan 11 (yang masih terbuka).
 4. Berkas ini bagian 5.
+5. `recourse/05-aturan-penulisan-kode.md` seluruhnya, sebelum commit kode pertama.
 
 **Menurut jalur kerja**
 
