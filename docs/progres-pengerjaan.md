@@ -9,7 +9,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 Diperbarui terakhir: 13 Desember 2026, setelah issue #3 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #3 (13 Desember). Sebelumnya #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #3 lewat PR #57 (13 Desember). Sebelumnya #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #5 dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
@@ -57,7 +57,7 @@ Terbaru di atas.
 
 ### #3 Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti (13 Desember 2026)
 
-- **PR:** belum dibuka, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk merapikan pesan dan menulis jawaban panitia ke dokumen
+- **PR:** #57, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk merapikan pesan dan menulis jawaban panitia ke dokumen
 - **Sekarang berfungsi:** jawaban tertulis panitia tercatat di `catatan-pemakaian-ai.md` bagian 3: AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. `AGENTS.md`, aturan tim, indeks, rancangan, `01`, `04`, rencana issue, kepala rencana fase 1 sampai 4, dan deskripsi label `inti` di GitHub sudah mengikutinya.
 - **Keputusan saat mengerjakan:** ketua tim mengonfirmasi asumsi kode inti lebih dulu, lalu jawaban panitia melonggarkannya. Butir 3 aturan tim (setiap baris dipahami orang yang meng-commit) tetap berlaku.
 - **Beda dari rencana:** pesan dari #3 tidak dikirim, karena ketua tim sudah menanyakannya lewat WhatsApp sebelum #3 dan mendapat jawaban tertulis. Tahap B dilewati, dan tahap C serta D dikerjakan bersamaan. Selain empat tempat di tabel tahap D, rancangan, `01`, `04`, dan rencana fase 1 sampai 4 ikut diubah supaya tidak bertentangan.
