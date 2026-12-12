@@ -4,7 +4,7 @@
 - Disusun: 13 Desember 2026, dengan bantuan AI, dari jawaban ketua tim (Dion) di sesi yang sama
 - Tenggat menurut indeks bagian 5 nomor 3: 10 Desember, jadi sudah terlambat. Targetnya selesai 14 Desember, sebelum M1 berjalan penuh.
 - Pelaksana: tahap A oleh Dion, tahap B oleh setiap anggota, tahap C oleh agen AI setelah tahap B lengkap
-- Status: tahap C dikerjakan 13 Desember atas permintaan ketua, sebelum komentar tahap B masuk. Jam kerja per minggu masih `[ISI]`.
+- Status: tahap C dikerjakan 13 Desember atas permintaan ketua, sebelum komentar tahap B masuk. Ketua lalu memutuskan jam kerja fleksibel, sehingga komentar data anggota tidak ditunggu.
 
 ## 1. Keputusan yang sudah diambil ketua tim
 
@@ -96,17 +96,17 @@ Setelah #7 di-merge, tiga jalur terbuka bersamaan dan semua orang bisa mengambil
 
 ## 6. Selesai bila
 
-- [ ] Empat akun tercantum sebagai kolaborator repo
-- [ ] Empat komentar data anggota ada di issue #2
-- [ ] Susunan tim, total jam per minggu, dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3
+- [ ] Empat akun tercantum sebagai kolaborator repo (undangan terkirim, menunggu diterima anggota)
+- [x] Data anggota: diganti keputusan ketua bahwa jam kerja fleksibel
+- [x] Susunan tim, jam kerja, dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3
 - [x] `AGENTS.md` langkah 3 memakai definisi issue siap dan aturan assign
 - [x] Pemakaian AI dicatat di `catatan-pemakaian-ai.md`
 - [x] Catatan #2 ada di `progres-pengerjaan.md`
-- [ ] Issue #2 ditutup dengan komentar yang meringkas keputusan
+- [x] Issue #2 ditutup dengan komentar yang meringkas keputusan
 
 ## 7. Risiko
 
-- **Jam kerja sempit.** Total jam dari tahap B dipakai bersama posisi M1 pada 17 Desember untuk memutuskan apakah garis potong dipakai lebih awal (rencana issue bagian 8).
+- **Jam kerja fleksibel** berarti tidak ada angka jam untuk menghitung kapasitas. Garis potong diputuskan dari posisi M1 pada 17 Desember saja (rencana issue bagian 8).
 - **Issue diambil terlalu awal** karena kolom "Butuh" yang belum lengkap (temuan 1). Penahannya adalah butir 1 di bagian 3 sampai #54 selesai.
 - **Assign menumpuk di satu orang.** Butir 3 di bagian 3 membatasi satu issue kode per orang.
 - **Undangan belum diterima** membuat anggota tidak bisa assign, push, atau membuka PR. Ini yang pertama dicek di tahap A.

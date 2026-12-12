@@ -73,7 +73,7 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 | No | Judul | Rencana | Jalur | Label lain | Butuh | Selesai bila |
 |---|---|---|---|---|---|---|
 | 1 | Tinjau rancangan, dokumen teknis, dan rencana fase | Indeks bagian 4 | semua | nonkode | - | Tiap anggota membaca sesuai urutan baca. Status dokumen berubah dari draf menjadi disetujui, dan perubahan dicatat |
-| 2 | Tetapkan susunan tim dan pemilik tiap jalur | Indeks 5 no. 3 | semua | keputusan | - | Susunan tim, jam kerja per minggu, dan aturan mengambil issue tercatat di indeks bagian 5 dan bagian 3 berkas ini |
+| 2 | Tetapkan susunan tim dan pemilik tiap jalur | Indeks 5 no. 3 | semua | keputusan | - | Susunan tim, jam kerja, dan aturan mengambil issue tercatat di indeks bagian 5 dan bagian 3 berkas ini |
 | 3 | Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti | Indeks 5 no. 1 dan 2 | semua | nonkode | - | Pertanyaan terkirim dan tanggalnya tercatat di `catatan-pemakaian-ai.md`. Jawabannya dicatat di berkas yang sama saat datang |
 | 4 | Selesaikan pendaftaran lomba | Indeks 5 no. 5 | semua | nonkode | - | Bukti pendaftaran tersimpan. Registrasi reguler ditutup 4 Jan, targetnya minggu ini |
 | 5 | Wawancara 3 sampai 5 seller dan cocokkan aturan klaim | Panduan wawancara | simulator-data | nonkode | - | `dicek_pada` di tabel aturan diperbarui paling lambat 15 Des. Sintesis selesai 22 Des |

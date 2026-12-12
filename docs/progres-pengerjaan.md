@@ -57,10 +57,10 @@ Terbaru di atas.
 
 - **PR:** #55, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk menyusun rencana dan menulis keputusan ke dokumen
 - **Sekarang berfungsi:** susunan tim dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3 butir 1. `AGENTS.md` langkah 3 mengusulkan issue siap, lalu meng-assign user setelah ia setuju.
-- **Keputusan saat mengerjakan:** tidak ada pemilik jalur tetap. Setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri, supaya tidak ada yang menunggu orang lain. Label jalur hanya penanda bagian kode.
+- **Keputusan saat mengerjakan:** tidak ada pemilik jalur tetap. Setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri, supaya tidak ada yang menunggu orang lain. Label jalur hanya penanda bagian kode. Jam kerja fleksibel, tanpa jumlah jam tetap per minggu.
 - **Beda dari rencana:** "Selesai bila" #2 tidak lagi meminta nama pemilik tiga jalur. Tinjauan PR `inti` di `05` bagian 14 tidak lagi memakai "anggota dari jalur lain", dan penanggung jawab aturan klaim menjadi pengambil #5.
 - **Jebakan:** anggota yang belum menerima undangan repo tidak bisa di-assign. `--search "no:assignee"` hanya menyaring assign, jadi kolom "Butuh" tetap dicek sendiri.
-- **Sisa:** jam kerja per minggu tiap anggota belum terkumpul, tempatnya ditandai `[ISI]` di indeks bagian 5 nomor 3. Undangan repo Jordan, Adit, dan Adriel belum diterima.
+- **Sisa:** undangan repo Jordan, Adit, dan Adriel belum diterima.
 
 ### #1 Tinjau rancangan, dokumen teknis, dan rencana fase (13 Desember 2026)
 
