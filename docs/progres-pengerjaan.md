@@ -9,7 +9,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #2 lewat PR [ISI: nomor PR] (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #2 lewat PR #55 (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #3, #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
@@ -55,7 +55,7 @@ Terbaru di atas.
 
 ### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
 
-- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, untuk menyusun rencana dan menulis keputusan ke dokumen
+- **PR:** #55, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk menyusun rencana dan menulis keputusan ke dokumen
 - **Sekarang berfungsi:** susunan tim dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3 butir 1. `AGENTS.md` langkah 3 mengusulkan issue siap, lalu meng-assign user setelah ia setuju.
 - **Keputusan saat mengerjakan:** tidak ada pemilik jalur tetap. Setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri, supaya tidak ada yang menunggu orang lain. Label jalur hanya penanda bagian kode.
 - **Beda dari rencana:** "Selesai bila" #2 tidak lagi meminta nama pemilik tiga jalur. Tinjauan PR `inti` di `05` bagian 14 tidak lagi memakai "anggota dari jalur lain", dan penanggung jawab aturan klaim menjadi pengambil #5.
