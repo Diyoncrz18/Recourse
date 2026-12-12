@@ -1,7 +1,7 @@
 # Recourse: Keputusan Teknis dan Struktur Proyek
 
 - Dokumen induk: `../2026-12-09-ide-a-rancangan.md` (selanjutnya disebut "rancangan")
-- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`)
+- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 9 diperbarui 13 Desember 2026.
 - Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis dan belum ada perintah di dokumen ini yang dijalankan.
 - Tujuan: menutup sepuluh hal yang oleh rancangan bagian 15 diserahkan ke pembangun, supaya tiap anggota tim menulis kode di atas keputusan yang sama.
 
@@ -38,7 +38,7 @@ Sepuluh hal dari rancangan bagian 15:
 | 7 | Tempat berkas bukti | Kolom `bytea` di PostgreSQL untuk unggahan (maksimal 1 MB per berkas), berkas statis di `public/contoh/` untuk foto contoh | K-02 |
 | 8 | Cara masuk akun demo | Cookie berisi token toko. Pengunjung menekan "Coba demo". Juri memakai kode akses yang tercantum di README | K-07 |
 | 9 | Ambang hari dan toleransi berat | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim. Toleransi berat 200 gram | `02-model-data.md` bagian 6.1 |
-| 10 | Desain visual | Arah singkat di bagian 9. Rinciannya milik peran frontend | |
+| 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya milik peran frontend | Bagian 9 |
 
 Keputusan tambahan yang muncul saat merinci:
 
@@ -260,10 +260,70 @@ Halaman adalah Server Component yang membaca data lewat fungsi di `src/layanan/`
 
 ## 9. Arah desain visual
 
-- **Recourse.** Latar terang netral, satu warna aksen hijau kebiruan tua untuk uang yang kembali, merah hanya untuk tenggat di bawah 24 jam. Angka uang besar dengan `tabular-nums`. Urutan layar mengikuti rancangan: angka uang, lalu antrian keputusan, lalu daftar kasus. Tidak ada gelembung obrolan.
-- **PasarSim.** Skema warna berbeda (ungu keabu-abuan) dan pita tetap di atas halaman bertuliskan "SIMULASI, bukan marketplace sungguhan". Jangan memakai jingga, hijau, atau paduan warna yang mengingatkan pada marketplace tertentu.
+Ditetapkan tim pada 13 Desember 2026: huruf dan warna mengikuti situs contoh pilihan tim, yaitu templat Signal di 21st.dev (lihat bagian 12). Arah awal (latar netral dengan aksen hijau kebiruan) tidak dipakai lagi. Gambaran lengkapnya ada di Konsep 4 "Hangat" pada kanvas https://claude.ai/artifact/4xvo8DuVxZ8xMPSizUvFMx (masih privat, bagikan dulu bila anggota tim perlu membukanya). Situs contoh hanya dipakai sebagai acuan tampilan. Tidak ada kode yang disalin darinya.
+
+Yang tidak berubah dari rancangan: urutan layar tetap angka uang, lalu antrian keputusan, lalu daftar kasus. Tidak ada gelembung obrolan. Merah hanya untuk tenggat di bawah 24 jam.
+
+### 9.1 Huruf
+
+| Peran | Huruf | Dipakai untuk |
+|---|---|---|
+| Judul | Instrument Serif 400, tegak dan miring | Judul halaman dan kartu, angka uang besar di papan uang, satu kata miring berwarna jingga untuk penekanan |
+| Isi | Geist 400, 500, 600 | Teks isi, tombol, isi tabel |
+| Label dan angka sejajar | Geist Mono 400, 500 | Label huruf besar, nomor pesanan, jam, nominal di kolom tabel |
+
+- Muat lewat `next/font/google`. Geist dan Geist Mono sudah dipasang di `src/app/layout.tsx`. Tinggal menambah `Instrument_Serif` dengan `weight: '400'` dan `style: ['normal', 'italic']`.
+- Instrument Serif hanya punya satu ketebalan. Penekanan dibuat dengan huruf miring, bukan tebal.
+- Nominal yang harus sejajar dalam kolom memakai Geist Mono, karena lebar setiap angkanya sama. Angka uang besar di papan tidak perlu sejajar, jadi boleh memakai Instrument Serif.
+- Label memakai Geist Mono 11 px huruf besar dengan jarak huruf 0,14em. Label bagian boleh diawali titik jingga 6 px.
+- Templat `create-next-app` menimpa Geist dengan Arial di `body` (`src/app/globals.css`). Hapus baris itu saat token dipasang.
+
+### 9.2 Warna
+
+Nama token mengikuti variabel CSS shadcn supaya komponen langsung memakainya. Kontras dihitung dengan rumus WCAG 2.x terhadap latar yang disebut.
+
+| Token | Hex | Dipakai untuk | Kontras |
+|---|---|---|---|
+| `--background` | `#F7F5F0` | Latar halaman | dasar |
+| `--card` | `#FDFCFA` | Kartu dan panel | dasar |
+| `--muted` | `#ECE8E1` | Latar status netral, tab aktif | dasar |
+| `--border` | `#DDD7CF` | Garis dan pembatas | hiasan |
+| `--foreground` | `#1A1614` | Teks utama, latar tombol utama | 16,5:1 di latar |
+| `--muted-foreground` | `#6D655F` | Teks redup | 5,2:1 di latar, 4,7:1 di `--muted` |
+| `--sinyal` | `#E84F17` | Garis waktu agen, titik label, kata miring di judul | 3,5:1, hanya untuk hiasan dan teks 24 px ke atas |
+| `--sinyal-teks` | `#B93D0D` | Teks jingga ukuran biasa, angka "Kembali" | 5,2:1 di latar, 4,8:1 di `--sinyal-lembut` |
+| `--sinyal-lembut` | `#FBEAE2` | Latar sorotan angka "Kembali" | dasar |
+| `--destructive` | `#CE2727` | Latar penuh label tenggat di bawah 24 jam, teks putih | 5,3:1 |
+
+Mode gelap tidak wajib untuk demo. Bila dibuat: latar `#0E0B09`, kartu `#171310`, garis `#2C2825`, teks `#F3EFE8` (17,1:1), teks redup `#A69E96` (7,4:1), jingga `#F7733B` (7,0:1).
+
+**Aturan jingga.** Jingga menandai kerja agen dan sorotan uang yang kembali. Jingga tidak dipakai untuk peringatan dan tidak dipakai sebagai latar besar. Tombol utama berwarna `--foreground` dengan teks `--background`, bukan jingga.
+
+### 9.3 Status kasus
+
+Setiap status punya tanda bentuk atau ikon, jadi tidak hanya dibedakan dengan warna.
+
+| Status | Teks dan latar | Tanda | Kontras |
+|---|---|---|---|
+| Perlu keputusan | `#8A5300` di `#F7EEE1` | Ikon orang | 5,5:1 |
+| Agen bekerja | `--foreground` di `--muted` | Titik jingga | 14,7:1 |
+| Menunggu ekspedisi | `--muted-foreground` di `--muted` | Lingkaran kosong | 4,7:1 |
+| Dana masuk | `#065F46` di `#E3F4EC` | Ikon centang | 6,7:1 |
+| Hangus | `--muted-foreground`, tanpa latar | Garis tepi putus-putus | 5,2:1 |
+| Sisa di bawah 24 jam | Putih di `--destructive` | Ikon jam | 5,3:1 |
+
+### 9.4 Bentuk dan pola
+
+- Sudut 14 px untuk elemen biasa (`--radius: 0.875rem`) dan 24 px untuk panel besar. Tombol dan label status berbentuk pil.
+- Bayangan tipis hanya untuk panel besar, misalnya jendela dasbor dan kartu persetujuan.
+- **Kartu persetujuan** berbentuk garis waktu. Langkah agen (PERISTIWA, ALAT, ATURAN) dihubungkan garis `--sinyal`, lalu diakhiri langkah "ANDA" berlatar `#F7EEE1` yang memuat tombol Setujui, Ubah lalu setujui, Tolak, dan Tanya agen. Panel kanan memuat SEKARANG, JIKA DISETUJUI, dan BUKTI. Isinya tetap mengikuti rancangan bagian 6.3.
+- **PasarSim** tetap ungu keabu-abuan supaya jelas berbeda dari Recourse: pita `#3E3952` bertuliskan "SIMULASI, bukan marketplace sungguhan" dengan teks putih (11,0:1), latar `#EEECF3`, teks `#4F4964` (7,3:1). Jangan memakai jingga, hijau, atau paduan warna yang mengingatkan pada marketplace tertentu.
+
+### 9.5 Komponen dan aksesibilitas
+
 - **Komponen shadcn yang dipakai:** `button`, `card`, `badge`, `table`, `dialog`, `tabs`, `textarea`, `input`, `alert`, `sonner`. Tambahkan seperlunya, jangan memasang semuanya.
-- **Aksesibilitas minimum:** kontras teks 4,5 banding 1, semua tombol punya label teks, status tidak hanya dibedakan dengan warna.
+- **Aksesibilitas minimum:** kontras teks 4,5 banding 1 (`--sinyal` hanya untuk teks besar), semua tombol punya label teks, status tidak hanya dibedakan dengan warna.
+- **Risiko yang diterima tim:** jingga `#E84F17` dekat dengan warna Shopee. Recourse tidak memakai logo, nama, atau tata letak marketplace mana pun, dan jingga hanya menjadi aksen. Bila juri atau seller mengira Recourse bagian dari Shopee, geser aksen ke arah merah bata tanpa mengubah aturan lainnya.
 
 ## 10. Penajaman dan perubahan terhadap rancangan
 
@@ -321,3 +381,10 @@ Dibaca pada 9 Desember 2026. Halaman dokumentasi sering berubah, jadi buka ulang
 - Zod 4: https://zod.dev/
 - shadcn/ui untuk Next.js: https://ui.shadcn.com/docs/installation/next
 - Vitest: https://vitest.dev/guide/
+
+Ditambahkan 13 Desember 2026 untuk bagian 9:
+
+- Situs contoh, templat Signal di 21st.dev: https://signal-ai-agent-platform-template-with-a-live-gpu--v1.21st.app/
+- Instrument Serif di Google Fonts: https://fonts.google.com/specimen/Instrument+Serif
+- Geist di Google Fonts: https://fonts.google.com/specimen/Geist
+- WCAG 2.2, kontras minimum: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
