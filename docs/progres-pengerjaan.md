@@ -6,16 +6,17 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
+Diperbarui terakhir: 13 Desember 2026, setelah issue #4 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #2 lewat PR #55 (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #3, #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #4 (13 Desember). Sebelumnya #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #3, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
+  - Pendaftaran lomba diterima. Nama tim dan nama ketua yang persis ada di `docs/lomba/daftar-periksa-pengumpulan.md`, dan identitas tim untuk sampul di kerangka proposal bagian A
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
 - **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
 - **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
@@ -52,6 +53,15 @@ Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #4 Selesaikan pendaftaran lomba (13 Desember 2026)
+
+- **PR:** (diisi saat PR dibuka), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk daftar cek dan menulis jawaban ketua ke dokumen
+- **Sekarang berfungsi:** status "diterima" tercatat di indeks bagian 5 nomor 5. Nama tim, nama ketua, dan contoh nama berkas lengkap ada di `daftar-periksa-pengumpulan.md`. Identitas tim untuk sampul ada di kerangka proposal bagian A.
+- **Keputusan saat mengerjakan:** bukti pendaftaran (tangkapan layar, tanda terima, dokumen persyaratan) disimpan di folder tim, subfolder Pendaftaran, dan tidak masuk repo karena memuat data pribadi.
+- **Beda dari rencana:** jawaban ketua tidak menyebut tanggal diterima, jadi yang ditulis tanggal dicek. `[NAMA TIM]` di `catatan-pemakaian-ai.md` bagian 3 tidak diisi di sini, karena #3 mengisinya di cabangnya sendiri.
+- **Jebakan:** nama tim `git push --force` berhuruf kecil semua. Pengolah kata bisa mengubah `--` menjadi tanda pisah atau `git` menjadi `Git`, jadi salin nama berkas dari daftar periksa dan cek ulang sebelum mengunggah.
+- **Sisa:** tidak ada
 
 ### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
 
