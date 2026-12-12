@@ -124,7 +124,7 @@ Keputusan tambahan yang muncul saat merinci:
 ### K-09 Dua lingkungan saja
 
 - **Masalah.** Aplikasi memanggil PasarSim lewat alamat publiknya sendiri. Deployment pratinjau Vercel biasanya berpelindung login, sehingga panggilan ke diri sendiri gagal [belum diuji].
-- **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau.
+- **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau. Cabang `development` (ditambahkan 13 Desember 2026) diuji di lokal dan masuk produksi lewat PR rilis ke `main` (`05-aturan-penulisan-kode.md` bagian 14).
 
 ## 4. Tech stack dan versi
 

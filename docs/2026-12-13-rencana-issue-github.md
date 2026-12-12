@@ -32,7 +32,7 @@ MVP belum cukup untuk dikumpulkan. Rancangan bagian 12 menyebut mandat dan kasus
 ## 3. Cara memakai
 
 1. **Urutan.** Ambil issue terbuka dengan nomor terkecil yang semua issue di kolom "Butuh"-nya sudah ditutup. Bila dua orang bekerja bersamaan, orang kedua mengambil nomor berikutnya yang memenuhi syarat itu. Kolom "Jalur" membantu membagi.
-2. **Satu issue, satu cabang, satu PR.** Nama cabang `issue-<nomor>-<ringkas>`, misalnya `issue-8-aturan-klaim`. Badan PR memuat `Closes #<nomor>`. Pesan commit mengikuti gaya repo, misalnya `feat(sim): ...`, dan tanpa baris atribusi AI.
+2. **Satu issue, satu cabang, satu PR.** Nama cabang `issue-<nomor>-<ringkas>`, misalnya `issue-8-aturan-klaim`, dibuat dari `development`. PR menuju `development` dan badannya memuat `Closes #<nomor>`. Setelah PR di-merge, issue ditutup manual karena `development` bukan cabang default (`05` bagian 14). Pesan commit mengikuti gaya repo, misalnya `feat(sim): ...`, dan tanpa baris atribusi AI.
 3. **Isi issue kode** cukup merujuk task di rencana fase. Langkah, berkas, antarmuka, dan uji sudah ada di sana, jadi tidak disalin ke issue.
 4. **Akhir milestone.** Daftar "Selesai fase N bila" dari rencana fase disalin ke deskripsi milestone. Milestone berikutnya baru dimulai setelah daftar itu tercentang atau tim sepakat memotong.
 5. **Issue nonkode** dikerjakan anggota yang sedang tidak memegang issue kode. Issue keputusan ditaruh tepat di titik keputusan itu dibutuhkan.

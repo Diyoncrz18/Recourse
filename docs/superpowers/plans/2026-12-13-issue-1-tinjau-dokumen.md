@@ -69,7 +69,7 @@ Membaca tidak menahan pekerjaan lain. Issue #6 tidak bergantung pada #1, jadi pe
 3. Ubah baris status di `01` sampai `05` menjadi `Status: **disetujui tim** pada <tanggal> (issue #1)`, dan kalimat "Status semua dokumen" di indeks bagian 1. Rencana fase tidak punya baris status, jadi persetujuannya dicatat di berkas tinjauan.
 4. Berkas tinjauan menjadi catatan perubahan: setiap temuan punya keputusan dan, bila diterima, letak perubahannya.
 5. Tulis satu baris di `docs/lomba/catatan-pemakaian-ai.md` dan catatan issue #1 di `docs/progres-pengerjaan.md` (bagian 3 baru, bagian 1 ditulis ulang).
-6. Commit dan push langsung ke `main` karena seluruhnya perubahan dokumen (`05` bagian 14), hanya setelah user memintanya. Badan commit memuat `Closes #1` supaya issue tertutup otomatis.
+6. Commit di cabang `issue-1-tinjau-dokumen` dan buka PR ke `development`, hanya setelah user memintanya. Badan PR memuat `Closes #1`. Setelah PR di-merge, tutup #1 dengan `gh issue close 1`, karena `development` bukan cabang default (`05` bagian 14).
 
 ## 5. Selesai bila
 
@@ -78,7 +78,7 @@ Membaca tidak menahan pekerjaan lain. Issue #6 tidak bergantung pada #1, jadi pe
 - [ ] `grep -rn "draf untuk ditinjau tim" docs/recourse docs/00-indeks-dokumen.md` tidak menemukan apa pun
 - [ ] Pemakaian AI tercatat di `catatan-pemakaian-ai.md`
 - [ ] Catatan issue #1 ada di `progres-pengerjaan.md`
-- [ ] Issue #1 tertutup lewat commit yang memuat `Closes #1`
+- [ ] PR tahap C di-merge ke `development`, dan issue #1 ditutup
 
 ## 6. Risiko
 

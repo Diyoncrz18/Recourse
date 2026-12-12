@@ -191,17 +191,24 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
 
 ## 14. Git dan PR
 
-- **Cabang** `issue-<nomor>-<ringkas>` dibuat dari `main` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR. Perubahan dokumen kecil boleh langsung ke `main`.
+- **Dua cabang tetap.**
+  - `development` adalah cabang integrasi. Semua PR issue menuju ke sini.
+  - `main` adalah versi produksi yang di-deploy Vercel (keputusan K-09), dan hanya menerima PR dari `development`.
+- **Cabang kerja** `issue-<nomor>-<ringkas>` dibuat dari `development` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR ke `development`. Perubahan dokumen kecil boleh langsung di-commit ke `development`.
 - **Pesan commit** mengikuti *Conventional Commits* berbahasa Indonesia: `<jenis>(<ruang>): <ringkasan>`.
   - Jenis: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`.
   - Ruang: `inti`, `agen`, `layanan`, `sim`, `db`, `api`, `ui`, `bersama`.
   - Ringkasan berupa kalimat perintah huruf kecil tanpa titik, paling panjang 72 karakter: `feat(inti): hitung nilai klaim paket hilang`.
   - Badan commit, bila perlu, menjelaskan alasan perubahan.
   - Tanpa trailer alat AI. Pemakaian AI dicatat di `catatan-pemakaian-ai.md`.
-- **Commit kecil**, satu per siklus uji atau per langkah rencana. Setiap commit di `main` lulus uji.
+- **Commit kecil**, satu per siklus uji atau per langkah rencana. Setiap commit di `development` dan `main` lulus uji.
 - **PR** berjudul seperti pesan commit, dengan badan berisi `Closes #<nomor>`, ringkasan perubahan, cara mengujinya, dan daftar definisi selesai (bagian 15) yang dicentang.
 - **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca oleh anggota dari jalur lain, supaya lebih dari satu orang bisa menjelaskannya kepada juri.
-- **Merge** dengan *squash and merge*, lalu cabangnya dihapus.
+- **Merge ke `development`** dengan *squash and merge*, lalu cabang kerjanya dihapus.
+- **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default.
+- **Rilis ke `main`** lewat PR dari `development` ke `main` berjudul `rilis: <isi singkat>`, di-merge dengan *create a merge commit* supaya commit tiap issue tetap terbaca di `main`.
+  - Rilis dibuat setiap kali sebuah issue perlu dicek di produksi, dan paling lambat di akhir setiap milestone.
+  - Pembekuan 3 Januari adalah rilis terakhir, dan tag `v1.0.0` dipasang di `main` sesudahnya.
 
 ## 15. Definisi selesai
 
