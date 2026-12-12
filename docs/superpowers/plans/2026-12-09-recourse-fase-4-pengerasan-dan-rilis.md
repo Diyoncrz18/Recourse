@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Catatan aturan lomba.** Sama dengan fase 1 sampai 3: sampai panitia menjawab, semua tugas ditulis anggota tim sendiri. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Sesudah 6 Januari 2027 pukul 23.59 WIB kode, arsitektur, dan fitur inti tidak boleh diubah, jadi fase ini berakhir dengan pembekuan pada 3 Januari.
+> **Catatan aturan lomba.** Sama dengan fase 1 sampai 3: AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Sesudah 6 Januari 2027 pukul 23.59 WIB kode, arsitektur, dan fitur inti tidak boleh diubah, jadi fase ini berakhir dengan pembekuan pada 3 Januari.
 
 **Goal:** Pada 3 Januari 2027 fitur dibekukan dalam keadaan tahan dipakai juri (jenis kasus ketiga, pagar biaya, akun demo yang bisa direset, putar ulang yang tetap hidup saat kuota habis), dan pada 6 Januari siang semua berkas lomba sudah terkumpul.
 

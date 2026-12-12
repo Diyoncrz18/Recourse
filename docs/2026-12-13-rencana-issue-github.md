@@ -58,7 +58,7 @@ MVP belum cukup untuk dikumpulkan. Rancangan bagian 12 menyebut mandat dan kasus
 | `jalur:simulator-data` | PasarSim, data benih, aturan klaim |
 | `jalur:frontend` | Halaman, kartu, papan uang, jejak |
 | `jalur:semua` | Melibatkan semua jalur atau tidak punya jalur tetap |
-| `inti` | Task bertanda [inti] di rencana. Paling mungkin ditanya juri dan wajib ditulis anggota tim sendiri |
+| `inti` | Task bertanda [inti] di rencana. Paling mungkin ditanya juri, jadi orang yang meng-commit harus bisa menjelaskan tiap barisnya |
 | `mvp` | Issue #1 sampai #33 |
 | `garis-potong` | Boleh dilewati bila waktu sempit. Urutan pemotongannya di bagian 6 |
 
@@ -170,4 +170,4 @@ Issue yang dipotong ditutup dengan alasan "dipotong", bukan dihapus, dan pemoton
 
 - **M1 sudah tertinggal.** Rencana fase 1 menargetkan 15 task selesai pada 15 Desember, padahal per 13 Desember baru sebagian #6 yang selesai. Bila M1 belum selesai pada 17 Desember, tim mulai memakai garis potong sejak awal, seperti saran indeks bagian 5 nomor 3.
 - **Tanggal M2 sampai M4 tidak digeser**, karena pembekuan 3 Januari dan pengumpulan 6 Januari tidak bisa dimundurkan.
-- **Issue bertanda `inti` ditulis anggota tim sendiri** sampai panitia menjawab #3. AI hanya untuk penjelasan, debugging, dan review, dan setiap pemakaiannya dicatat.
+- **AI boleh ikut menulis issue bertanda `inti`**, sesuai jawaban tertulis panitia yang dicatat di #3, dan ini bisa mempercepat M1. Setiap pemakaiannya dicatat, dan anggota yang meng-commit harus bisa menjelaskan tiap barisnya.

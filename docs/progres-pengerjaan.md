@@ -6,11 +6,12 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
+Diperbarui terakhir: 13 Desember 2026, setelah issue #3 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #2 lewat PR #55 (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #3, #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #3 (13 Desember). Sebelumnya #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
@@ -18,7 +19,7 @@ Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
 - **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
-- **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
+- **Penghalang terbuka:** saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -52,6 +53,15 @@ Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #3 Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti (13 Desember 2026)
+
+- **PR:** belum dibuka, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk merapikan pesan dan menulis jawaban panitia ke dokumen
+- **Sekarang berfungsi:** jawaban tertulis panitia tercatat di `catatan-pemakaian-ai.md` bagian 3: AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. `AGENTS.md`, aturan tim, indeks, rancangan, `01`, `04`, rencana issue, dan kepala rencana fase 1 sampai 4 sudah mengikutinya.
+- **Keputusan saat mengerjakan:** ketua tim mengonfirmasi asumsi kode inti lebih dulu, lalu jawaban panitia melonggarkannya. Butir 3 aturan tim (setiap baris dipahami orang yang meng-commit) tetap berlaku.
+- **Beda dari rencana:** pesan dari #3 tidak dikirim, karena ketua tim sudah menanyakannya lewat WhatsApp sebelum #3 dan mendapat jawaban tertulis. Tahap B dilewati, dan tahap C serta D dikerjakan bersamaan. Selain empat tempat di tabel tahap D, rancangan, `01`, `04`, dan rencana fase 1 sampai 4 ikut diubah supaya tidak bertentangan.
+- **Jebakan:** nama tim terdaftar adalah "git push --force". Itu nama, bukan perintah. Tulis persis begitu di nama berkas pengumpulan.
+- **Sisa:** tanggal tanya dan jawab, serta tangkapan layar jawaban di folder tim, menunggu Dion (penanda `[ISI]` di bagian 3). Jawaban untuk pertanyaan 3 dan 4 (letak dan rincian deklarasi) belum tercatat.
 
 ### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
 
