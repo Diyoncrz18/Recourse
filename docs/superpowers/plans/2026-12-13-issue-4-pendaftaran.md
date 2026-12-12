@@ -64,7 +64,7 @@
 - [x] Indeks bagian 5 nomor 5 diperbarui
 - [x] Pemakaian AI dicatat di log bagian 4
 - [x] Catatan #4 ada di `docs/progres-pengerjaan.md`
-- [ ] Issue #4 ditutup setelah PR di-merge ke `development`
+- [x] Issue #4 ditutup setelah PR di-merge ke `development`
 
 ## 6. Risiko
 
