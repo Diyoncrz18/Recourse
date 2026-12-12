@@ -9,24 +9,26 @@ Guidebook Tech League 2026 mengizinkan alat AI "untuk keperluan brainstorming, d
 
 Deklarasi yang ditulis dari ingatan pada 5 Januari hampir pasti tidak lengkap. Catatan yang diisi sambil jalan tidak.
 
-## 2. Aturan tim sampai panitia menjawab
+## 2. Aturan tim
 
 1. Setiap pemakaian alat AI dicatat di bagian 4, hari itu juga, oleh orang yang memakainya.
-2. Kode di daftar berikut ditulis anggota tim sendiri: loop agen, pelaksana alat, gerbang, mandat, detektor, validator teks, dan sinkronisasi (tugas bertanda **[inti]** di rencana tiap fase). AI boleh dipakai untuk menjelaskan, mencari galat, dan meninjau.
+2. AI boleh ikut menulis kode, termasuk kode inti: loop agen, pelaksana alat, gerbang, mandat, detektor, validator teks, dan sinkronisasi (tugas bertanda **[inti]** di rencana tiap fase). Bagian inti yang ikut ditulis AI disebut di kolom "Yang dihasilkan AI" pada log bagian 4, supaya deklarasi tidak kurang dari kenyataan.
 3. Tidak ada kode yang masuk repo tanpa dibaca dan dimengerti orang yang meng-commit. Ukurannya: ia bisa menjelaskan tiap baris kepada juri tanpa melihat catatan.
 4. Pesan commit tidak memuat trailer alat AI. Pemakaian AI dinyatakan di catatan ini dan di deklarasi, bukan disembunyikan.
 5. Agen AI di dalam produk (panggilan ke Gemini saat aplikasi berjalan) adalah fitur, bukan alat bantu pengerjaan. Ia tetap disebut di deklarasi supaya tidak ada yang merasa disembunyikan.
 
-Butir 2 dilonggarkan hanya bila panitia menjawab secara tertulis bahwa AI boleh ikut menulis kode inti. Simpan jawaban itu.
+Dasar butir 2 adalah jawaban tertulis panitia di bagian 3. Butir 3 tetap berlaku untuk kode yang ikut ditulis AI.
 
 ## 3. Pertanyaan untuk panitia
 
-Kirim lewat kanal resmi (narahubung di guidebook) secepatnya. Simpan tangkapan layar jawabannya.
+Ketua tim sudah menanyakan batas AI kepada panitia lewat WhatsApp sebelum 13 Desember 2026, dan panitia menjawab tertulis: AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. Karena itu draf di bawah tidak dikirim. Jawaban untuk pertanyaan 3 dan 4 belum tercatat, jadi pakai draf ini bila keduanya perlu ditanyakan ke narahubung bidang Software Development (guidebook halaman 13).
 
-> Selamat siang, Kak. Kami tim [NAMA TIM], peserta Software Development Tech League 2026. Mohon penegasan soal pemakaian alat AI:
+Tangkapan layar pesan dan jawaban disimpan di folder bersama tim, bukan di repo, karena memuat nomor telepon.
+
+> Selamat siang, Kak. Kami tim "git push --force", peserta Software Development Tech League 2026. Mohon penegasan soal pemakaian alat AI:
 >
 > 1. Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Apakah AI coding assistant juga boleh dipakai untuk menulis sebagian kode aplikasi, selama dideklarasikan dan tim memahami serta bisa menjelaskan kodenya?
-> 2. Bila boleh, apakah ada batasnya untuk logika inti dan arsitektur sistem?
+> 2. Guidebook melarang pihak di luar tim mengerjakan logika inti, rancangan antarmuka utama, atau arsitektur sistem. Apakah alat AI dihitung sebagai pihak di luar tim untuk ketiga bagian itu?
 > 3. Dokumen perancangan dan rencana kerja kami disusun dengan bantuan AI lalu kami tinjau dan sunting. Apakah cukup dideklarasikan di Surat Pernyataan Orisinalitas, atau perlu juga ditulis di proposal?
 > 4. Seberapa rinci deklarasi yang diharapkan: nama alat saja, atau juga bagian mana yang dibantu?
 >
@@ -34,7 +36,7 @@ Kirim lewat kanal resmi (narahubung di guidebook) secepatnya. Simpan tangkapan l
 
 | Tanggal dikirim | Lewat | Jawaban | Tanggal jawaban |
 |---|---|---|---|
-| | | | |
+| [ISI: dari tangkapan layar], sebelum 13 Des 2026 | WhatsApp, oleh ketua tim | AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. Tangkapan layar: [ISI: disimpan di folder tim] | [ISI: dari tangkapan layar] |
 
 ## 4. Log pemakaian
 
@@ -59,6 +61,7 @@ Satu baris per sesi kerja. Kolom "Peran AI" memakai kata dari guidebook bila coc
 | 13 Des 2026 | Dion | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menulis keputusan susunan tim dan aturan mengambil issue (tahap C issue #2) ke indeks, `01`, rencana issue, `AGENTS.md`, `05`, kerangka proposal, rancangan, dan rencana fase 2, lalu mengganti daftar "Selesai bila" issue #2 | [ISI: ditinjau tim] | Keputusan issue #2 |
 | 13 Des 2026 | Dion | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menulis keputusan jam kerja fleksibel ke indeks, `01`, catatan progres, dan rencana issue #2, lalu merge PR #55 dan menutup issue #2 | [ISI: ditinjau tim] | Penutupan issue #2 |
 | 13 Des 2026 | Dion | Claude (Anthropic) lewat Claude Code | Dokumentasi | Menyusun daftar cek pendaftaran untuk ketua (issue #4), lalu menulis jawabannya (status, nama tim, ketua, anggota, asal institusi) ke indeks, daftar periksa pengumpulan, kerangka proposal, dan catatan progres. Bukti pendaftaran tidak dibaca AI | [ISI: ditinjau tim] | Pencatatan issue #4 |
+| 13 Des 2026 | Dion | Claude (Anthropic) lewat Claude Code | Dokumentasi | Merapikan pesan ke panitia (issue #3), menulis konfirmasi asumsi kode inti, lalu menerapkan jawaban tertulis panitia (AI boleh ikut menulis kode inti) ke aturan tim, `AGENTS.md`, indeks, rancangan, `01`, `04`, rencana issue, rencana fase 1 sampai 4, dan catatan progres | [ISI: ditinjau tim] | Issue #3 |
 | | | | | | | |
 
 Catatan untuk baris 9 Desember: nama model yang persis bisa dilihat di aplikasi yang dipakai. Tulis apa yang tertera di sana.

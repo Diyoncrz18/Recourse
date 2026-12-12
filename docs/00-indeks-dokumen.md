@@ -8,9 +8,9 @@ Berkas ini peta untuk seluruh tim: dokumen apa saja yang ada, siapa yang perlu m
 
 Tim sudah menetapkan Ide A pada 11 Desember 2026, dan nama produknya **Recourse** pada 13 Desember 2026 (sebelumnya bernama kerja "Pulih"). Nama pasar simulasi tetap PasarSim. Rancangan ide lain sudah dihapus dari folder ini supaya fokus.
 
-Satu hal ini belum dikonfirmasi tim. Bila keliru, beri tahu sebelum pengerjaan dimulai.
+Satu asumsi awal sudah terjawab.
 
-1. **Kode inti ditulis anggota tim sendiri.** Guidebook mengizinkan alat AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Batas untuk menulis kode inti belum jelas, jadi rencana per fase memberi tanda tangan fungsi dan uji, bukan isi fungsi. Pertanyaan ke panitia ada di `lomba/catatan-pemakaian-ai.md` bagian 3.
+1. **Kode inti boleh ditulis bersama AI.** Panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3, dicatat 13 Desember 2026 lewat #3). Sebelum jawaban itu, ketua tim menetapkan kode inti ditulis anggota tim sendiri, jadi rencana per fase memberi tanda tangan fungsi dan uji, bukan isi fungsi. Orang yang meng-commit tetap harus bisa menjelaskan tiap barisnya kepada juri.
 
 Status semua dokumen: **draf, menunggu tinjauan tim.** Dokumen ini disusun dengan bantuan AI dan belum ada satu baris kode pun yang dijalankan untuk mengujinya.
 
@@ -110,8 +110,8 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 
 | No | Keputusan | Tenggat | Kalau terlambat |
 |---|---|---|---|
-| 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini | Sebelum mulai | Pembagian kerja bisa salah arah |
-| 2 | Kirim pertanyaan ke panitia soal AI dan kode inti | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
+| 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini. **Diputuskan 13 Des (#3):** dikonfirmasi ketua tim, lalu dilonggarkan oleh jawaban tertulis panitia di nomor 2 | Sebelum mulai | Pembagian kerja bisa salah arah |
+| 2 | Kirim pertanyaan ke panitia soal AI dan kode inti. **Tercatat 13 Des (#3):** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3) | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
 | 3 | Susunan tim. **Diputuskan 13 Des (#2):** empat orang, yaitu Dion (ketua), Jordan, Adit, dan Adriel. Semua bisa TypeScript. Tidak ada pemilik jalur tetap: setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri (`2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu, jadi garis potong diputuskan dari posisi M1 pada 17 Desember (`2026-12-13-rencana-issue-github.md` bagian 8) | 10 Des | Bila jam kerja sempit, mulai dari garis potong sejak awal |
 | 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
 | 5 | Pendaftaran lomba. **Selesai (#4):** status diterima per 13 Des 2026, dicek ketua di Dashboard Peserta. Bukti di folder tim, subfolder Pendaftaran. Tim terdaftar `git push --force`, ketua Dion Kobi, empat anggota tercantum. Nama persisnya ada di `lomba/daftar-periksa-pengumpulan.md` | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |

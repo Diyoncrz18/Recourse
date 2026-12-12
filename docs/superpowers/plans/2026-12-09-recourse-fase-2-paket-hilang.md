@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Catatan aturan lomba.** Sama dengan fase 1: sampai panitia menjawab, semua tugas ditulis anggota tim sendiri. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Rencana ini memberi tanda tangan fungsi dan uji, bukan isi fungsi.
+> **Catatan aturan lomba.** Sama dengan fase 1: AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Rencana ini memberi tanda tangan fungsi dan uji, bukan isi fungsi.
 
 **Goal:** Pada 22 Desember 2026, satu kasus paket hilang berjalan dari ditemukan sampai dana masuk di produksi: agen meminta bukti yang kurang, menyusun klaim, gerbang meminta izin, pemilik memutuskan lewat kartu perbandingan, pasar memutuskan, dan seluruh jejaknya bisa dibaca.
 
