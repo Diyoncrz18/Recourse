@@ -9,7 +9,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 Diperbarui terakhir: 13 Desember 2026, setelah issue #4 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #4 (13 Desember). Sebelumnya #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #4 lewat PR #56 (13 Desember). Sebelumnya #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #3, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
@@ -56,7 +56,7 @@ Terbaru di atas.
 
 ### #4 Selesaikan pendaftaran lomba (13 Desember 2026)
 
-- **PR:** (diisi saat PR dibuka), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk daftar cek dan menulis jawaban ketua ke dokumen
+- **PR:** #56, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk daftar cek dan menulis jawaban ketua ke dokumen
 - **Sekarang berfungsi:** status "diterima" tercatat di indeks bagian 5 nomor 5. Nama tim, nama ketua, dan contoh nama berkas lengkap ada di `daftar-periksa-pengumpulan.md`. Identitas tim untuk sampul ada di kerangka proposal bagian A.
 - **Keputusan saat mengerjakan:** bukti pendaftaran (tangkapan layar, tanda terima, dokumen persyaratan) disimpan di folder tim, subfolder Pendaftaran, dan tidak masuk repo karena memuat data pribadi.
 - **Beda dari rencana:** jawaban ketua tidak menyebut tanggal diterima, jadi yang ditulis tanggal dicek. `[NAMA TIM]` di `catatan-pemakaian-ai.md` bagian 3 tidak diisi di sini, karena #3 mengisinya di cabangnya sendiri.
