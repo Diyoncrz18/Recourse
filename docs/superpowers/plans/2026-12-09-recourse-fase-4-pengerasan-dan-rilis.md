@@ -797,11 +797,14 @@ Expected: semuanya bersih.
 
 - [ ] **Step 5: Bekukan pada 3 Januari**
 
+README final, daftar library, dan lisensi masuk lewat PR ke `development` seperti issue lain. Setelah itu buat rilis terakhir dan pasang tag di `main`:
+
 ```bash
-git add -A
-git commit -m "docs: README final, daftar library, dan lisensi"
+gh pr create --base main --head development --title "rilis: v1.0.0"
+# setelah PR rilis di-merge dengan merge commit
+git switch main && git pull
 git tag v1.0.0
-git push origin main --tags
+git push origin v1.0.0
 ```
 
 Pastikan *deployment* produksi dibangun dari commit bertanda `v1.0.0`, repo sudah publik, dan `npx tsx skrip/cek-kesehatan.ts https://<alamat-produksi>` lulus. Catat hash commit itu di `docs/lomba/daftar-periksa-pengumpulan.md`. Sesudah titik ini hanya perbaikan galat yang menghalangi demo yang boleh masuk, dan tidak ada commit sesudah 6 Januari.

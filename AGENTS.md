@@ -37,6 +37,7 @@ Bila sesi berhenti di tengah issue, centang langkah rencana fase yang sudah sele
 
 ## Batas tindakan
 
+- Cabang kerja dibuat dari `development`, dan PR menuju `development`. `main` adalah produksi dan hanya menerima rilis dari `development` (`05` bagian 14).
 - Commit, push, membuka PR, serta membuat atau menutup issue hanya dilakukan bila user memintanya.
 - Pesan commit dan badan PR tanpa trailer atau baris atribusi alat AI.
 - Rahasia hanya ada di `.env.local`, yang tidak pernah di-commit.
