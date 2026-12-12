@@ -1425,7 +1425,7 @@ git commit -m "feat(recourse): jejak agen, papan uang lengkap, dan halaman kasus
 - [ ] Di produksi dengan model sungguhan: skenario 1, 3, 4, 7, dan 8 dari `04-spesifikasi-agen.md` bagian 15 mencapai akhir yang diharapkan, dijalankan dengan tangan.
 - [ ] Tidak ada baris `catatan_aksi` berkeputusan `dijalankan` tanpa `persetujuan_id` (di fase ini belum ada mandat).
 - [ ] Waktu dari kasus dibuka sampai kartu pertama tercatat, dan di bawah 3 menit.
-- [ ] Prompt sistem sudah disunting tim berdasarkan hasil lima skenario itu, dan tiap anggota jalur agen bisa menjelaskan tiap kalimatnya.
+- [ ] Prompt sistem sudah disunting tim berdasarkan hasil lima skenario itu, dan minimal dua anggota tim bisa menjelaskan tiap kalimatnya.
 
 ## Pekerjaan nonkode minggu ini
 

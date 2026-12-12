@@ -3,6 +3,7 @@
 - Issue: https://github.com/Diyoncrz18/Recourse/issues/1 (milestone M0 Persiapan, target 14 Desember 2026)
 - Disusun: 13 Desember 2026, dengan bantuan AI (dicatat di `docs/lomba/catatan-pemakaian-ai.md`)
 - Pelaksana: tahap A dan C oleh sub sesi Claude Code, tahap B oleh semua anggota tim
+- Status: tahap A selesai lewat PR #53, lalu issue #1 ditutup pada 13 Desember atas keputusan ketua tim. Tahap B dan C dilanjutkan di issue #54 dengan isi yang sama.
 
 ## 1. Tujuan dan batas
 
@@ -60,7 +61,7 @@ Arti jenis: **salah** bertentangan dengan sumber yang lebih tinggi menurut indek
 2. Rapat singkat 30 sampai 45 menit. Setiap temuan dan setiap asumsi diberi keputusan: **terima**, **tolak**, atau **pindah** ke issue lain (sebut nomornya).
 3. Ketua tim mengisi kolom "Keputusan tim", lalu meminta sub sesi menjalankan tahap C.
 
-Membaca tidak menahan pekerjaan lain. Issue #6 tidak bergantung pada #1, jadi pemilik jalurnya boleh mulai setelah selesai membaca bagiannya sendiri.
+Membaca tidak menahan pekerjaan lain. Issue #6 tidak bergantung pada #1, jadi anggota yang mengambilnya boleh mulai setelah selesai membaca bagiannya sendiri.
 
 ## 4. Tahap C: menerapkan keputusan (sub sesi, setelah tahap B)
 

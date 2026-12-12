@@ -203,7 +203,7 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
   - Tanpa trailer alat AI. Pemakaian AI dicatat di `catatan-pemakaian-ai.md`.
 - **Commit kecil**, satu per siklus uji atau per langkah rencana. Setiap commit di `development` dan `main` lulus uji.
 - **PR** berjudul seperti pesan commit, dengan badan berisi `Closes #<nomor>`, ringkasan perubahan, cara mengujinya, dan daftar definisi selesai (bagian 15) yang dicentang.
-- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca oleh anggota dari jalur lain, supaya lebih dari satu orang bisa menjelaskannya kepada juri.
+- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca sampai peninjaunya bisa menjelaskan isinya, supaya setiap bagian inti bisa dijelaskan minimal oleh dua orang kepada juri.
 - **Merge ke `development`** dengan *squash and merge*, lalu cabang kerjanya dihapus.
 - **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default.
 - **Rilis ke `main`** lewat PR dari `development` ke `main` berjudul `rilis: <isi singkat>`, di-merge dengan *create a merge commit* supaya commit tiap issue tetap terbaca di `main`.

@@ -127,7 +127,7 @@ Bahan: rancangan bagian 12, dan tabel urutan di empat rencana fase.
   | 3 | 23 sampai 29 Des | Mandat, retur, batas keras | [ISI] |
   | 4 | 30 Des sampai 3 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan | [ISI] |
 
-- Pembagian peran anggota: [ISI: nama dan jalur kerja masing-masing].
+- Pembagian peran anggota: Dion (ketua), Jordan, Adit, dan Adriel. Tim tidak membagi jalur tetap, jadi peran tiap anggota ditulis dari issue yang ditutupnya: [ISI: bagian yang dikerjakan tiap anggota, dari `gh issue list --state closed --assignee <akun>`].
 - Satu paragraf tentang yang dipotong dan kenapa: [ISI: sebut garis potong yang benar-benar dipakai]. Proposal ditulis sesudah pengerjaan, jadi bagian ini melaporkan yang terjadi, bukan janji.
 
 ### F. Dampak dan keberlanjutan (1,25 halaman)

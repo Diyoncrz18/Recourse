@@ -112,7 +112,7 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 |---|---|---|---|
 | 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini | Sebelum mulai | Pembagian kerja bisa salah arah |
 | 2 | Kirim pertanyaan ke panitia soal AI dan kode inti | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
-| 3 | Susunan tim: berapa orang, bisa TypeScript atau tidak, berapa jam per minggu, siapa di jalur mana | 10 Des | Tidak ada pemilik tugas. Bila jam kerja sempit, mulai dari garis potong sejak awal |
+| 3 | Susunan tim. **Diputuskan 13 Des (#2):** empat orang, yaitu Dion (ketua), Jordan, Adit, dan Adriel. Semua bisa TypeScript. Tidak ada pemilik jalur tetap: setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri (`2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu, jadi garis potong diputuskan dari posisi M1 pada 17 Desember (`2026-12-13-rencana-issue-github.md` bagian 8) | 10 Des | Bila jam kerja sempit, mulai dari garis potong sejak awal |
 | 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
 | 5 | Pendaftaran lomba | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
 | 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |

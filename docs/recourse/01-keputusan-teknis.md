@@ -39,7 +39,7 @@ Sepuluh hal dari rancangan bagian 15:
 | 7 | Tempat berkas bukti | Kolom `bytea` di PostgreSQL untuk unggahan (maksimal 1 MB per berkas), berkas statis di `public/contoh/` untuk foto contoh | K-02 |
 | 8 | Cara masuk akun demo | Cookie berisi token toko. Pengunjung menekan "Coba demo". Juri memakai kode akses yang tercantum di README | K-07 |
 | 9 | Ambang hari dan toleransi berat | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim. Toleransi berat 200 gram | `02-model-data.md` bagian 6.1 |
-| 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya milik peran frontend | Bagian 9 |
+| 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya dikerjakan lewat issue berlabel `jalur:frontend` | Bagian 9 |
 
 Keputusan tambahan yang muncul saat merinci:
 
@@ -343,10 +343,10 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 | No | Pertanyaan | Dampak | Penanggung jawab |
 |---|---|---|---|
 | 1 | Bolehkah alat AI ikut menulis kode inti? | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
-| 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? | Pembagian tugas tiap fase dan garis potong | Tim |
+| 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? **Terjawab 13 Des (#2):** empat orang, semua bisa TypeScript, tanpa pemilik jalur tetap (indeks bagian 5 nomor 3). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu | Pembagian tugas tiap fase dan garis potong | Tim |
 | 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
 | 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
-| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? | Isi tabel `aturan_klaim` | Peran simulator dan data, paling lambat 15 Desember |
+| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
 | 6 | Jenis kasus ketiga tetap selisih berat? | Fase 4 tugas pertama | Tim, dikunci 16 Desember |
 
 ## 12. Sumber
