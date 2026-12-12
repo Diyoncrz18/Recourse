@@ -58,6 +58,8 @@ Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persi
 | [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
 | [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 7 |
 
+Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33.
+
 ### Dokumen lomba
 
 | Berkas | Isi | Dipakai kapan |
