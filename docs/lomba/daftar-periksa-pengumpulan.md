@@ -5,6 +5,12 @@ Sumber: guidebook Tech League 2026, bidang Software Development. Bila guidebook 
 
 `Nama Tim` dan `Nama Ketua Tim` di nama berkas diganti dengan nama yang sama persis dengan yang didaftarkan.
 
+Yang terdaftar, dicek ketua di Dashboard Peserta pada 13 Desember 2026 (#4):
+
+- Nama tim: `git push --force` (huruf kecil semua, dua tanda hubung sebelum `force`)
+- Nama ketua: `Dion Kobi`
+- Contoh nama berkas lengkap: `SoftDev_git push --force_Dion Kobi_Proposal.pdf`
+
 ## 1. Linimasa
 
 | Tanggal | Kejadian | Catatan |
