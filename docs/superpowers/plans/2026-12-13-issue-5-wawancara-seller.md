@@ -118,6 +118,8 @@ Target corong: minimal 16 calon dihubungi untuk mendapat 3 sampai 5 wawancara [a
 
 ### Tahap D: tim (15 sampai 20 Desember)
 
+**Status 15 Desember: tidak dijalankan.** Tim tidak menemukan seller yang bisa diwawancarai, dan ketua tim memutuskan menggantinya dengan catatan keterbatasan. Tahap E langsung menulis keterbatasan itu di `docs/lomba/sintesis-wawancara.md`, tanpa catatan S1 sampai S5. Langkah 1, 2, dan 4 tahap E tidak berlaku.
+
 1. Jalankan wawancara sesuai panduan bagian 3 sampai 5, berpasangan: satu bertanya, satu mencatat.
 2. Rapikan catatan memakai templat panduan bagian 6, paling lambat satu jam setelah wawancara, dengan kode S1, S2, dan seterusnya.
 3. Simpan catatan dan rekaman di folder tim.
@@ -134,13 +136,13 @@ Target corong: minimal 16 calon dihubungi untuk mendapat 3 sampai 5 wawancara [a
 ## 8. Selesai bila
 
 - [x] `02-model-data.md` bagian 6.1 memuat URL sumber resmi dan `dicek_pada` yang dicocokkan anggota tim (15 Des). Catatan: tahap B dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
-- [ ] Komentar hasil sementara ada di #5 dan #22 (15 Des)
-- [ ] Minimal 3 wawancara selesai, atau kekurangannya tertulis sebagai keterbatasan
-- [ ] `docs/lomba/sintesis-wawancara.md` selesai tanpa nama, nama toko, atau data pembeli (22 Des)
-- [ ] Keputusan panduan bagian 8 dijalankan atau diteruskan ke issue yang memilikinya
-- [ ] `git diff --stat` pada PR tidak memuat catatan mentah, rekaman, atau rekap calon
-- [ ] Pemakaian AI dicatat di log bagian 4
-- [ ] Catatan #5 ada di `docs/progres-pengerjaan.md`
+- [x] Komentar hasil sementara ada di #5 dan #22 (15 Des). Catatan: dipasang 14 Desember 2026.
+- [x] Minimal 3 wawancara selesai, atau kekurangannya tertulis sebagai keterbatasan. Catatan: 0 wawancara. Ketua tim memutuskan pada 15 Desember 2026 menggantinya dengan keterbatasan, karena tidak ada seller yang bisa diwawancarai.
+- [x] `docs/lomba/sintesis-wawancara.md` selesai tanpa nama, nama toko, atau data pembeli (22 Des). Catatan: selesai 15 Desember, berisi keterbatasan dan sumber pengganti.
+- [x] Keputusan panduan bagian 8 dijalankan atau diteruskan ke issue yang memilikinya. Catatan: tabelnya di sintesis bagian 4. Jenis kasus ketiga diteruskan ke #22 dan #44 lewat PR penutup #5.
+- [x] `git diff --stat` pada PR tidak memuat catatan mentah, rekaman, atau rekap calon
+- [x] Pemakaian AI dicatat di log bagian 4
+- [x] Catatan #5 ada di `docs/progres-pengerjaan.md`
 - [ ] Issue #5 ditutup setelah PR di-merge ke `development`
 
 ## 9. Risiko

@@ -346,7 +346,7 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 | 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? **Terjawab 13 Des (#2):** empat orang, semua bisa TypeScript, tanpa pemilik jalur tetap (indeks bagian 5 nomor 3). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu | Pembagian tugas tiap fase dan garis potong | Tim |
 | 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
 | 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
-| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
+| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? **Terjawab 14 Des (#5):** tidak. Angka diganti dengan halaman resmi publik Shopee dan TikTok Shop (`02-model-data.md` bagian 6.1). Seller Centre sendiri tidak dicek, karena tidak ada seller yang bisa diwawancarai | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
 | 6 | Jenis kasus ketiga tetap selisih berat? | Fase 4 tugas pertama | Tim, dikunci 16 Desember |
 
 ## 12. Sumber

@@ -40,7 +40,7 @@ Bagian D paling panjang karena agen AI dan arsitektur bersama-sama bernilai 40%.
 ## 3. Tiga aturan isi
 
 1. **Jujur soal simulasi.** Sebut di bagian C dan D bahwa marketplace-nya simulasi buatan tim, kenapa dipilih begitu (API seller resmi butuh akses mitra, dan demo harus bisa diulang juri), dan apa yang sudah disiapkan untuk sambungan ke API asli. Juri yang menemukannya sendiri akan lebih keras daripada juri yang diberi tahu.
-2. **Rupiah dari simulator bukan bukti dampak.** "Agen memulihkan Rp120.000" terjadi pada data buatan. Yang boleh diklaim: tolok ukur pada data simulasi, dan temuan wawancara. Tulis selalu "pada data simulasi".
+2. **Rupiah dari simulator bukan bukti dampak.** "Agen memulihkan Rp120.000" terjadi pada data buatan. Yang boleh diklaim: tolok ukur pada data simulasi. Wawancara seller tidak terlaksana, jadi tidak ada temuan lapangan yang boleh disebut. Tulis selalu "pada data simulasi".
 3. **Setiap fakta punya rujukan.** Angka tanpa nomor rujukan dihapus atau dicarikan sumbernya. Sumber yang tidak bisa dibuka tim tidak dikutip.
 
 ## 4. Kerangka per bagian
@@ -54,15 +54,14 @@ Pakai templat resmi panitia. Jangan membuat sampul sendiri.
 
 ### B. Latar belakang masalah (1,5 halaman)
 
-Bahan: rancangan bagian 2. Hasil wawancara: `docs/lomba/panduan-wawancara-seller.md` bagian 7.
+Bahan: rancangan bagian 2, dan `docs/lomba/sintesis-wawancara.md` (wawancara tidak terlaksana, dugaan yang belum tervalidasi, dan sumber pengganti).
 
 Susunan paragraf:
 
 1. **Siapa dan apa masalahnya, satu paragraf.** Pemilik toko online kecil yang mengurus sendiri. Uangnya bocor dari tiga arah: paket hilang yang tidak diklaim, retur yang lolos karena terlambat ditanggapi, dan potongan yang keliru.
 2. **Kenapa makin terasa pada 2026.** Margin menipis: total biaya marketplace bisa lebih dari 30% harga jual, biaya layanan logistik per pesanan Rp690 sampai Rp5.060, biaya pengiriman gagal dan retur dibebankan ke seller. Tiap fakta diberi rujukan.
 3. **Kenapa uang itu tidak dikejar.** Hak klaim ada, tetapi tenggatnya pendek dan berbeda per jasa kirim: 3, 7, 14, 15, 30, sampai 90 hari di satu marketplace, dihitung sejak paket dikirim, bukan sejak seharusnya tiba. Retur harus ditanggapi dalam 2 hari atau disetujui otomatis. Satu tabel kecil cukup.
-4. **Temuan lapangan.** [ISI: jumlah seller yang diwawancara, cara memilihnya, dua atau tiga temuan, satu kutipan tanpa nama. Bila tidak ada wawancara, hapus paragraf ini dan tulis keterbatasannya di bagian G.]
-5. **Celah pada alat yang ada.** Alat rekap dan rekonsiliasi menunjukkan selisih, tetapi berhenti di laporan: tidak mengumpulkan bukti, tidak menyusun klaim, tidak menghitung tenggat, tidak memantau sampai dana masuk. Tutup dengan satu kalimat rumusan masalah.
+4. **Celah pada alat yang ada.** Alat rekap dan rekonsiliasi menunjukkan selisih, tetapi berhenti di laporan: tidak mengumpulkan bukti, tidak menyusun klaim, tidak menghitung tenggat, tidak memantau sampai dana masuk. Tutup dengan satu kalimat rumusan masalah.
 
 Yang dihindari: angka besar ekonomi digital yang tidak berhubungan langsung dengan masalah, dan klaim "belum ada solusi serupa" tanpa bukti. Tulis "belum kami temukan".
 
@@ -86,7 +85,7 @@ Bahan: rancangan bagian 1, 6.4, 7.4. Rincian: `04-spesifikasi-agen.md` bagian 7 
 4. **Keunggulan**, tiga butir yang bisa dibuktikan di demo: bekerja sampai selesai bukan sampai laporan, kendali lewat mandat yang bisa dibaca, dan batas keras yang ditegakkan kode bukan prompt.
 5. **Kejujuran soal simulasi**, satu paragraf pendek: apa yang disimulasikan, kenapa, dan jembatan ke pemakaian nyata (tombol salin teks klaim dan unduh bukti).
 
-[ISI: bila wawancara menghasilkan kalimat mandat dari seller, pakai sebagai contoh di butir mandat.]
+Contoh kalimat mandat di butir mandat adalah buatan tim, karena wawancara seller tidak terlaksana. Sebut begitu di teksnya.
 
 ### D. Rancangan teknis (3,5 halaman)
 
@@ -157,10 +156,10 @@ Bahan: rancangan bagian 16, dan catatan jujur di rancangan bagian 7.2 dan 8.
 1. **Kesimpulan**, satu paragraf: apa yang dibangun dan apa yang terbukti berjalan.
 2. **Keterbatasan**, ditulis terang:
    - Marketplace disimulasikan.
-   - Aturan klaim bersumber dari artikel 2023 dan 2024. [ISI: sudah dicocokkan dengan Seller Centre lewat wawancara pada tanggal berapa, atau belum.]
+   - Aturan klaim bersumber dari halaman resmi publik Shopee dan TikTok Shop yang dibaca 13 Desember 2026, bukan dari Seller Centre. Tenggat J&T Express dan Ninja tetap asumsi.
    - Tenggat dan jalur klaim selisih berat adalah asumsi.
    - Mutu penerjemahan mandat diuji pada lima belas kalimat saja.
-   - [ISI: jumlah wawancara dan batasnya.]
+   - Tidak ada wawancara seller, karena tim tidak menemukan seller yang bisa diwawancarai. Seberapa sering seller kehilangan uang, dan apakah mereka benar-benar melewatkan tenggat klaim, belum dicek langsung. Kalimatnya ada di `docs/lomba/sintesis-wawancara.md` bagian 5.
 3. **Saran pengembangan**, tiga butir yang berangkat dari keterbatasan di atas.
 4. **Deklarasi pemakaian AI.** Ambil dari `docs/lomba/catatan-pemakaian-ai.md` bagian 6. Isinya harus sama dengan surat orisinalitas.
 
@@ -205,7 +204,7 @@ Catatan per entri:
 - [3] hanya dikutip bila tim membuka PDF-nya dan memakai angka dari sana.
 - [9] hanya dikutip bila paragraf "pola yang sama di tingkat global" dipertahankan. Dengan jatah 1,5 halaman, paragraf itu calon pertama untuk dibuang.
 - [11] dan dokumentasi teknis lain cukup satu atau dua. Daftar lengkapnya ada di `01-keputusan-teknis.md` bagian 12.
-- Hasil wawancara bukan entri daftar pustaka. Ia ditulis sebagai data primer di bagian B.
+- Halaman resmi Shopee dan TikTok Shop yang dipakai untuk tabel aturan (`docs/lomba/sintesis-wawancara.md` bagian 3) masuk daftar pustaka, cukup yang benar-benar dikutip.
 
 Satu halaman memuat kira-kira 10 sampai 12 entri. Bila lebih, buang yang paling lemah.
 
@@ -229,7 +228,7 @@ Wajib 3 sampai 6 tangkapan layar aplikasi yang sudah berjalan, tiap gambar berke
 ## 5. Urutan menulis
 
 1. Bagian D dulu (29 sampai 31 Desember), karena bahannya sudah ada dan paling panjang.
-2. Bagian B dan C (31 Desember sampai 2 Januari), sesudah sintesis wawancara selesai.
+2. Bagian B dan C (31 Desember sampai 2 Januari).
 3. Bagian E, F, G (3 sampai 4 Januari), sesudah pembekuan dan eval, karena memuat hasil.
 4. Lampiran dan daftar pustaka (4 Januari).
 5. Baca ulang seluruhnya oleh anggota yang tidak menulis (5 Januari), lalu jalankan `docs/lomba/daftar-periksa-pengumpulan.md` bagian 3.

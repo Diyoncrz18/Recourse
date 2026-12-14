@@ -2075,7 +2075,7 @@ git commit -m "feat(agen): loop agen dasar dengan kunci sewa dan batas giliran"
 Bukan bagian dari tugas kode, tetapi tenggatnya ada di minggu yang sama:
 
 - [ ] Kirim pertanyaan soal batas pemakaian AI ke panitia (draf di `docs/lomba/catatan-pemakaian-ai.md`).
-- [ ] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember.
+- [x] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember. Wawancara tidak terlaksana (#5): angka diambil dari halaman resmi publik, `dicek_pada` diisi 14 Desember, dan keterbatasannya di `docs/lomba/sintesis-wawancara.md`.
 - [ ] Putuskan jenis kasus ketiga paling lambat 16 Desember.
 - [ ] Putuskan pengisian saldo Gemini setelah perkiraan biaya per kasus diketahui.
 - [ ] Selesaikan pendaftaran lomba sesuai `docs/lomba/daftar-periksa-pengumpulan.md`.
