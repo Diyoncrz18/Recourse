@@ -10,10 +10,10 @@ Diperbarui terakhir: 15 Desember 2026, saat PR penutup issue #5 dibuka.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
 - **Issue terakhir ditutup:** #5 lewat PR #60 (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 sedang dikerjakan lewat PR #59. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 masih terbuka: bagian kodenya masuk lewat PR #59, tinggal langkah 10 (deploy Neon dan Vercel). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
-  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
+  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -21,7 +21,7 @@ Diperbarui terakhir: 15 Desember 2026, saat PR penutup issue #5 dibuka.
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan (sebagian sedang dikerjakan di PR #59)
+- **Belum ada:** proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, dan endpoint kesehatan
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
