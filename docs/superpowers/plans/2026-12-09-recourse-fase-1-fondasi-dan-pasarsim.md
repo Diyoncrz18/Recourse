@@ -75,9 +75,9 @@ Setelah Task 2, tiga jalur bisa berjalan bersamaan. Perintah uji selalu dijalank
   - `class GalatApi extends Error` dengan `constructor(status: number, kode: string, pesan: string)` dan properti publik `status` dan `kode`
   - `jawabJson(data: unknown, status?: number): Response`
   - `jawabGalat(e: unknown): Response`
-  - Skrip npm: `test` (`vitest run`), `typecheck` (`tsc --noEmit`), `lint` (`eslint .`)
+  - Skrip npm: `test` (`vitest run`), `typecheck` (`next typegen && tsc --noEmit`, karena `layout.tsx` memakai tipe global `LayoutProps` yang dibangkitkan Next.js), `lint` (`eslint .`)
 
-- [ ] **Step 1: Buat proyek dan pindahkan dokumen**
+- [x] **Step 1: Buat proyek dan pindahkan dokumen**
 
 Jalankan di folder yang berisi `docs/`, lalu pindahkan `docs/` ke dalam `recourse/`:
 
@@ -87,7 +87,7 @@ npx create-next-app@latest recourse --ts --tailwind --eslint --app --src-dir --i
 
 `AGENTS.md` dan `CLAUDE.md` di akar repo ditulis tim pada 13 Desember 2026 dan tetap dipakai. Bila templat menimpanya, kembalikan dari git.
 
-- [ ] **Step 2: Pasang dependensi dengan versi terkunci**
+- [x] **Step 2: Pasang dependensi dengan versi terkunci**
 
 Buat `.npmrc` berisi satu baris `save-exact=true`, lalu:
 
@@ -98,7 +98,7 @@ npm install -D drizzle-kit@0.31.11 @types/pg vitest vite-tsconfig-paths @electri
 
 Buka `package.json`, hapus tanda `^` yang tersisa dari templat, dan tambahkan tiga skrip di bagian Interfaces.
 
-- [ ] **Step 3: Tulis `vitest.config.ts`**
+- [x] **Step 3: Tulis `vitest.config.ts`**
 
 ```ts
 import { defineConfig } from 'vitest/config';
@@ -110,7 +110,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Tulis uji yang gagal di `tests/bersama/galat.test.ts`**
+- [x] **Step 4: Tulis uji yang gagal di `tests/bersama/galat.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -135,21 +135,21 @@ test('jawabJson mengirim data apa adanya', async () => {
 });
 ```
 
-- [ ] **Step 5: Jalankan, pastikan gagal**
+- [x] **Step 5: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/galat.test.ts`
 Expected: FAIL karena `@/bersama/galat` belum ada.
 
-- [ ] **Step 6: Tulis `src/bersama/galat.ts`** dengan tiga ekspor di bagian Interfaces. `jawabGalat` mencatat galat tak dikenal dengan `console.error` sebelum menjawab 500.
+- [x] **Step 6: Tulis `src/bersama/galat.ts`** dengan tiga ekspor di bagian Interfaces. `jawabGalat` mencatat galat tak dikenal dengan `console.error` sebelum menjawab 500.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama/galat.test.ts`
 Expected: PASS, 3 uji.
 
-- [ ] **Step 8: Tulis `src/app/api/kesehatan/route.ts`** yang mengekspor `GET` dan menjawab `jawabJson({ ok: true })`. Pengecekan basis data ditambahkan di Task 2.
+- [x] **Step 8: Tulis `src/app/api/kesehatan/route.ts`** yang mengekspor `GET` dan menjawab `jawabJson({ ok: true })`. Pengecekan basis data ditambahkan di Task 2.
 
-- [ ] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
+- [x] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
 
 - [ ] **Step 10: Repo publik dan deploy kosong**
 
