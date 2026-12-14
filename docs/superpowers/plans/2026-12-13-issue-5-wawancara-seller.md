@@ -143,7 +143,7 @@ Target corong: minimal 16 calon dihubungi untuk mendapat 3 sampai 5 wawancara [a
 - [x] `git diff --stat` pada PR tidak memuat catatan mentah, rekaman, atau rekap calon
 - [x] Pemakaian AI dicatat di log bagian 4
 - [x] Catatan #5 ada di `docs/progres-pengerjaan.md`
-- [ ] Issue #5 ditutup setelah PR di-merge ke `development`
+- [x] Issue #5 ditutup setelah PR di-merge ke `development`. Catatan: PR #60 di-merge sebagai `c771c12` dan #5 ditutup pada 15 Desember 2026.
 
 ## 9. Risiko
 
