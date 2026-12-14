@@ -22,9 +22,9 @@ Pekerjaan yang hanya menyentuh dokumen cukup langkah 1 dan 2, ditambah aturan me
 
 ## Aturan lomba
 
-Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring, dan melarang pihak luar tim menulis logika inti. Aturan tim lengkapnya ada di `docs/lomba/catatan-pemakaian-ai.md` bagian 2.
+Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Panitia menjawab tertulis bahwa AI juga boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3). Aturan tim lengkapnya ada di bagian 2 berkas yang sama.
 
-- **Issue berlabel `inti`**: peranmu menjelaskan, menelusuri galat, meninjau, dan merapikan kode yang sudah ditulis anggota tim. Anggota tim yang menulis isi fungsinya. Bila diminta menulis isinya, ingatkan aturan ini lalu tawarkan penjelasan atau tinjauan. Aturan ini berlaku sampai jawaban tertulis panitia tercatat di bagian 3 berkas yang sama.
+- **Issue berlabel `inti`**: kamu boleh ikut menulis isinya bersama anggota tim yang akan meng-commit. Pekerjaannya selesai bila anggota itu bisa menjelaskan setiap baris kepada juri tanpa melihat catatan, karena juri final menilai kepemilikan kode.
 - **Setiap sesi yang memakai AI** menambah satu baris di log bagian 4 `catatan-pemakaian-ai.md` pada hari itu juga.
 
 ## Selesai

@@ -6,19 +6,21 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
+Diperbarui terakhir: 13 Desember 2026, setelah issue #3 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #2 lewat PR #55 (13 Desember). Sebelumnya #1 lewat PR #53, dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #3, #4, #5, dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #3 lewat PR #57 (13 Desember). Sebelumnya #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #5 dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
+  - Pendaftaran lomba diterima. Nama tim dan nama ketua yang persis ada di `docs/lomba/daftar-periksa-pengumpulan.md`, dan identitas tim untuk sampul di kerangka proposal bagian A
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
 - **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
-- **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
+- **Penghalang terbuka:** saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -52,6 +54,24 @@ Diperbarui terakhir: 13 Desember 2026, setelah issue #2 ditutup.
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #3 Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti (13 Desember 2026)
+
+- **PR:** #57, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk merapikan pesan dan menulis jawaban panitia ke dokumen
+- **Sekarang berfungsi:** jawaban tertulis panitia tercatat di `catatan-pemakaian-ai.md` bagian 3: AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. `AGENTS.md`, aturan tim, indeks, rancangan, `01`, `04`, rencana issue, kepala rencana fase 1 sampai 4, dan deskripsi label `inti` di GitHub sudah mengikutinya.
+- **Keputusan saat mengerjakan:** ketua tim mengonfirmasi asumsi kode inti lebih dulu, lalu jawaban panitia melonggarkannya. Butir 3 aturan tim (setiap baris dipahami orang yang meng-commit) tetap berlaku.
+- **Beda dari rencana:** pesan dari #3 tidak dikirim, karena ketua tim sudah menanyakannya lewat WhatsApp sebelum #3 dan mendapat jawaban tertulis. Tahap B dilewati, dan tahap C serta D dikerjakan bersamaan. Selain empat tempat di tabel tahap D, rancangan, `01`, `04`, dan rencana fase 1 sampai 4 ikut diubah supaya tidak bertentangan.
+- **Jebakan:** tabel tahap D di rencana #3 hanya menyebut empat tempat, padahal aturan lama juga tertulis di rancangan, `01`, `04`, kepala rencana fase 1 sampai 4, tabel label di rencana issue, dan label di GitHub. Bila aturan AI berubah lagi, cari dulu dengan `git grep -i "ditulis anggota tim sendiri"`.
+- **Sisa:** tanggal tanya dan jawab, serta tangkapan layar jawaban di folder tim, menunggu Dion (penanda `[ISI]` di `catatan-pemakaian-ai.md` bagian 3). Jawaban untuk pertanyaan 3 dan 4 (letak dan rincian deklarasi) belum tercatat.
+
+### #4 Selesaikan pendaftaran lomba (13 Desember 2026)
+
+- **PR:** #56, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk daftar cek dan menulis jawaban ketua ke dokumen
+- **Sekarang berfungsi:** status "diterima" tercatat di indeks bagian 5 nomor 5. Nama tim, nama ketua, dan contoh nama berkas lengkap ada di `daftar-periksa-pengumpulan.md`. Identitas tim untuk sampul ada di kerangka proposal bagian A.
+- **Keputusan saat mengerjakan:** bukti pendaftaran (tangkapan layar, tanda terima, dokumen persyaratan) disimpan di folder tim, subfolder Pendaftaran, dan tidak masuk repo karena memuat data pribadi.
+- **Beda dari rencana:** jawaban ketua tidak menyebut tanggal diterima, jadi yang ditulis tanggal dicek. `[NAMA TIM]` di `catatan-pemakaian-ai.md` bagian 3 tidak diisi di sini, karena #3 mengisinya di cabangnya sendiri.
+- **Jebakan:** nama tim `git push --force` berhuruf kecil semua. Pengolah kata bisa mengubah `--` menjadi tanda pisah atau `git` menjadi `Git`, jadi salin nama berkas dari daftar periksa dan cek ulang sebelum mengunggah.
+- **Sisa:** tidak ada
 
 ### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
 

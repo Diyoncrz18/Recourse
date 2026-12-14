@@ -50,7 +50,7 @@ Bagian D paling panjang karena agen AI dan arsitektur bersama-sama bernilai 40%.
 Pakai templat resmi panitia. Jangan membuat sampul sendiri.
 
 - [ISI: judul karya. Usul: "Recourse: Agen AI Pemulih Dana untuk Seller Marketplace Kecil"]
-- [ISI: nama tim, nama ketua dan anggota, asal perguruan tinggi, sesuai pendaftaran]
+- Tim `git push --force`: Dion Kobi (ketua), Adriel Walintukan, Adithia Christian, dan Jordan Sutarto, semuanya dari Universitas Klabat. Sesuai pendaftaran, dicek 13 Desember 2026 (#4).
 
 ### B. Latar belakang masalah (1,5 halaman)
 

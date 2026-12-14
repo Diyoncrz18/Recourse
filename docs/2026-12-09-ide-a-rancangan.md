@@ -509,7 +509,7 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 
 ## 13. Kepatuhan lomba
 
-- Alat AI yang diizinkan guidebook: untuk brainstorming, dokumentasi, debugging, dan refactoring. Batas untuk menulis kode inti tidak jelas. **Tanyakan ke panitia**, dan sampai ada jawaban, logika inti dan arsitektur harus ditulis dan dipahami tim sendiri.
+- Alat AI yang diizinkan guidebook: untuk brainstorming, dokumentasi, debugging, dan refactoring. Panitia menjawab tertulis bahwa AI juga boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3). Logika inti dan arsitektur tetap harus dipahami tim, karena juri final menilai kepemilikan kode.
 - Dokumen ini dibuat dengan bantuan AI. Deklarasikan di Surat Pernyataan Orisinalitas dan di proposal.
 - Commit harus terjadi selama 7 Desember 2026 s.d. 6 Januari 2027 sebagai bukti pengerjaan.
 - README wajib memuat 9 bagian: project header, key features, tech stack, system prerequisites, environment variables, getting started, usage example, demo credentials, license and acknowledgments.
@@ -527,7 +527,7 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 | 5 | PasarSim satu deploy dengan aplikasi utama | Bisa dipisah menjadi dua deploy bila ingin terlihat lebih mandiri, dengan tambahan kerja |
 | 6 | Antarmuka berbahasa Indonesia | Guidebook tidak mengatur bahasa UI |
 | 7 | Nama kerja "PasarSim". Nama produk sudah ditetapkan: Recourse | Hanya nama |
-| 8 | Sampai panitia menjawab, tim menulis sendiri loop agen, pelaksana alat, mandat, dan detektor. AI dipakai untuk rencana, penjelasan, debugging, dan review | Bila panitia mengizinkan AI menulis kode inti, pengerjaan lebih cepat dan garis potong bisa digeser |
+| 8 | Sampai panitia menjawab, tim menulis sendiri loop agen, pelaksana alat, mandat, dan detektor. AI dipakai untuk rencana, penjelasan, debugging, dan review. **Terjawab 13 Des (#3):** panitia mengizinkan AI ikut menulis kode inti asal dideklarasikan | Bila panitia mengizinkan AI menulis kode inti, pengerjaan lebih cepat dan garis potong bisa digeser |
 | 9 | Tim punya waktu cukup untuk empat minggu penuh | Bila jam kerja sempit, mulai dari garis potong nomor 1 dan 2 sejak awal |
 
 ## 15. Yang diserahkan ke pembangun

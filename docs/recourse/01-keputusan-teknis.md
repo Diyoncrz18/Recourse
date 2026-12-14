@@ -342,7 +342,7 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 
 | No | Pertanyaan | Dampak | Penanggung jawab |
 |---|---|---|---|
-| 1 | Bolehkah alat AI ikut menulis kode inti? | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
+| 1 | Bolehkah alat AI ikut menulis kode inti? **Terjawab 13 Des (#3):** boleh, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3) | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
 | 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? **Terjawab 13 Des (#2):** empat orang, semua bisa TypeScript, tanpa pemilik jalur tetap (indeks bagian 5 nomor 3). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu | Pembagian tugas tiap fase dan garis potong | Tim |
 | 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
 | 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
