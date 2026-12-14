@@ -625,7 +625,7 @@ Kalimat masalah, dalam urutan ini:
 - [ ] **Step 1: Tulis uji yang gagal di `tests/inti/validator-klaim.test.ts`**
 
 ```ts
-const TEKS = 'Paket pesanan A1128 lewat J&T tidak bergerak di gudang Bekasi sejak 25 November 2026. '
+const TEKS = 'Paket pesanan A1128 lewat J&T tidak bergerak di gudang Bekasi sejak 27 November 2026. '
   + 'Kami mengajukan ganti rugi Rp120.000 sesuai ketentuan. Harga barang Rp185.000 dan ongkir Rp12.000. Bukti terlampir.';
 const SAH = [120000, 185000, 12000];
 
@@ -727,7 +727,7 @@ export function jalankanAksiBerpagar(l: Lingkungan, k: KonteksRun, p: PanggilanA
   pemutus: { oleh: 'pemilik'; persetujuan_id: string } | { oleh: 'mandat'; mandat_id: string }): Promise<HasilPelaksanaan>;
 
 // tests/bantuan/alur.ts
-export const AJUKAN: Naskah[number];     // [{ nama: 'ajukan_klaim', argumen: { alasan: 'Pelacakan berhenti 6 hari di gudang Bekasi.' } }]
+export const AJUKAN: Naskah[number];     // [{ nama: 'ajukan_klaim', argumen: { alasan: 'Pelacakan berhenti 4 hari di gudang Bekasi.' } }]
 export function sampaiKartu(nomor: string, lanjutan?: Naskah): Promise<KasusUji>;   // naskah [RENCANA, SUSUN, AJUKAN, ...lanjutan], tiga kali maju
 ```
 
@@ -802,7 +802,7 @@ test('tenggat hanya berlaku untuk ajukan_klaim dan tanggapi_retur', () => {
 
 ```ts
 test('kartu ajukan_klaim memuat angka dari kode dan alasan dari agen', () => {
-  expect(bangunKartu({ aksi: 'ajukan_klaim', sekarang: T0, bukti: LENGKAP, argumen: { alasan: 'Pelacakan berhenti 6 hari di gudang Bekasi.' },
+  expect(bangunKartu({ aksi: 'ajukan_klaim', sekarang: T0, bukti: LENGKAP, argumen: { alasan: 'Pelacakan berhenti 4 hari di gudang Bekasi.' },
     kasus: { jenis: 'paket_hilang', nomor_pesanan: ['A1128'], jasa_kirim: 'jnt', nilai_klaim: 120000, nilai_ditawarkan: null, draf_klaim: TEKS,
              rincian_nilai: { rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000, pengali_ongkir: 10, plafon: 1000000, pembatas: 'pengali_ongkir' } },
   })).toEqual({
@@ -811,7 +811,7 @@ test('kartu ajukan_klaim memuat angka dari kode dan alasan dari agen', () => {
     jika_disetujui: ['Klaim Rp120.000 diajukan ke J&T lewat PasarSim'],
     rumus: '10 x ongkir Rp12.000 = Rp120.000, lebih rendah daripada harga barang Rp185.000',
     bukti: LENGKAP.map(({ jenis, wajib, ada, meragukan }) => ({ jenis, wajib, ada, meragukan })),
-    teks_klaim: TEKS, alasan_agen: 'Pelacakan berhenti 6 hari di gudang Bekasi.' });
+    teks_klaim: TEKS, alasan_agen: 'Pelacakan berhenti 4 hari di gudang Bekasi.' });
 });
 test('rumus pesanan berasuransi', () => {
   // kasus A1124: rumus 'dengan_asuransi', nilai 450000, harga_barang 450000
@@ -834,7 +834,7 @@ test('dengan draf dan tanpa mandat: kartu izin dibuat dan belum ada yang dikirim
   expect((await k.langkah()).at(-1)).toMatchObject({ jenis: 'catatan', giliran: 3, indeks_panggilan: 0,
     gerbang: { hasil: 'minta_izin', alasan: 'TANPA_MANDAT' } });
   expect(await k.kartu()).toMatchObject({ jenis: 'izin', aksi: 'ajukan_klaim', alasan_gerbang: 'TANPA_MANDAT',
-    argumen: { alasan: 'Pelacakan berhenti 6 hari di gudang Bekasi.' },
+    argumen: { alasan: 'Pelacakan berhenti 4 hari di gudang Bekasi.' },
     kartu: { judul: 'Ajukan klaim paket hilang, pesanan A1128', teks_klaim: TEKS } });
   expect(await k.kasus()).toMatchObject({ status: 'terbuka', id_klaim_sim: null });
   expect(await k.catatanAksi()).toEqual([]);
@@ -1243,7 +1243,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('tanpa run_id, run bertenggat terdekat yang dimajukan', async () => {
-  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+8 hari
+  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+21 hari
   const badan = await (await maju({})).json();
   expect(badan).toMatchObject({ run_id: idRunA1128, ada_lagi: true });
 });
@@ -1376,7 +1376,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('antrian keputusan urut tenggat terdekat dan memakai judul kartu', async () => {
-  // siapkan satu toko: A1124 (tenggat T0+8 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
+  // siapkan satu toko: A1124 (tenggat T0+21 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
   const p = await hitungPapan(l, toko);
   expect(p.perlu_keputusan.map((x) => x.judul)).toEqual(
     ['Ajukan klaim paket hilang, pesanan A1128', 'Ajukan klaim paket hilang, pesanan A1124']);
