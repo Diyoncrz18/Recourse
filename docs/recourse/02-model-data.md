@@ -76,9 +76,11 @@ Satu-satunya tabel yang dibaca kedua sisi. Tidak punya `toko_id`.
 | `sumber` | text, wajib | Nama sumber dan tahunnya |
 | `url_sumber` | text, boleh kosong | |
 | `label_sumber` | text, wajib | `resmi`, `sekunder`, atau `asumsi` |
-| `dicek_pada` | date, boleh kosong | Diisi saat tim mengecek ke Seller Centre |
+| `dicek_pada` | date, boleh kosong | Diisi saat tim mengecek ke sumber resmi platform |
 
 Batasan: unik `(jasa_kirim, jenis)`. CHECK `ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari`. CHECK `tenggat_hari_berasuransi IS NULL OR ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari_berasuransi`.
+
+Tenggat paket hilang dihitung sejak paket dikirim, sedangkan ambang macet dihitung sejak estimasi tiba. Karena itu batasan di atas tidak menjamin kasus terdeteksi sebelum tenggat. Kasus yang terdeteksi setelah tenggat dibuka dengan `status_awal = 'hangus'` (`04-spesifikasi-agen.md` bagian 12).
 
 Pencarian aturan: cari baris `(jasa_kirim, jenis)` yang persis. Bila tidak ada, pakai baris `('*', jenis)`. Bila tetap tidak ada, kembalikan `null` dan kasus tidak dibuka.
 
@@ -293,7 +295,7 @@ Semua berawalan `sim_` dan hanya disentuh kode di `src/sim/`.
 |---|---|
 | `sim_toko` | `id` uuid PK, `nama` text, `kunci_api_hash` text unik, `token_panel` text unik, `url_webhook` text, `benih` integer, `dibuat_pada` [nyata] |
 | `sim_jam` | `sim_toko_id` uuid PK dan FK, `sekarang` timestamptz [sim] |
-| `sim_pesanan` | `id` uuid PK, `sim_toko_id` FK, `nomor` text, `dibuat_pada` [sim], `nama_produk` text, `harga_barang` integer, `ongkir` integer, `jasa_kirim` text, `berasuransi` boolean, `resi` text, `status` text, `estimasi_tiba` [sim], `macet` boolean bawaan false, `berat_produk_gram` integer, `berat_ditagih_gram` integer. Unik `(sim_toko_id, nomor)` |
+| `sim_pesanan` | `id` uuid PK, `sim_toko_id` FK, `nomor` text, `dibuat_pada` [sim], `nama_produk` text, `harga_barang` integer, `ongkir` integer, `jasa_kirim` text, `berasuransi` boolean, `resi` text, `status` text, `dikirim_pada` [sim], `estimasi_tiba` [sim], `macet` boolean bawaan false, `berat_produk_gram` integer, `berat_ditagih_gram` integer. Unik `(sim_toko_id, nomor)` |
 | `sim_pelacakan` | `id` bigint identitas PK, `sim_pesanan_id` FK, `waktu` [sim], `kode` text, `lokasi` text, `keterangan` text. Indeks `(sim_pesanan_id, waktu)` |
 | `sim_pencairan` | `id` bigint identitas PK, `sim_toko_id` FK, `nomor_pesanan` text boleh kosong, `jenis` text, `jumlah` integer bertanda, `keterangan` text, `dicatat_pada` [sim], `id_klaim` uuid boleh kosong. Indeks `(sim_toko_id, nomor_pesanan)` |
 | `sim_retur` | `id` uuid PK, `sim_toko_id` FK, `nomor_pesanan` text, `alasan` text, `foto` text[], `status` text, `dibuat_pada` [sim], `tenggat` [sim], `ditanggapi_pada` [sim] boleh kosong, `alasan_tanggapan` text boleh kosong |
@@ -316,23 +318,37 @@ Semua FK ke `sim_toko` memakai `ON DELETE CASCADE`.
 
 ### 6.1 Tabel aturan klaim
 
-Diisi oleh skrip `skrip/benih-aturan.ts` dari `src/bersama/aturan-benih.ts`. Semua baris `paket_hilang` memakai `pengali_ongkir = 10`, `plafon_tanpa_asuransi = 1000000`, `plafon_dengan_asuransi = 100000000`, `bukti_wajib = {resi, detail_pesanan, foto_paket}`, dan `bukti_pilihan = {video_kemas}`.
+Diisi oleh skrip `skrip/benih-aturan.ts` dari `src/bersama/aturan-benih.ts`. Semua baris `paket_hilang` memakai `plafon_dengan_asuransi = 100000000`, `bukti_wajib = {resi, detail_pesanan, foto_paket}`, dan `bukti_pilihan = {video_kemas}`. Kecuali disebut di kolom "Beda rumus", barisnya juga memakai `pengali_ongkir = 10` dan `plafon_tanpa_asuransi = 1000000`.
 
-| `jasa_kirim` | `tenggat_hari` | `tenggat_hari_berasuransi` | `ambang_macet_hari` |
-|---|---|---|---|
-| `bluebird`, `grab_sameday` | 3 | | 1 |
-| `jnt`, `jnt_cargo`, `sicepat`, `anteraja`, `gosend`, `spx` | 7 | | 3 |
-| `jne`, `ninja`, `indopaket`, `id_express`, `sentral_cargo` | 14 | | 5 |
-| `pos_aja` | 90 | 45 | 7 |
+| `jasa_kirim` | `tenggat_hari` | `tenggat_hari_berasuransi` | `ambang_macet_hari` | Beda rumus | `label_sumber` |
+|---|---|---|---|---|---|
+| `bluebird`, `grab_sameday` | 3 | | 1 | | `resmi` |
+| `gosend` | 7 | | 3 | `pengali_ongkir` kosong, `plafon_tanpa_asuransi = 10000000` | `resmi` |
+| `jnt` | 7 | | 3 | | `asumsi` |
+| `sicepat`, `anteraja` | 14 | | 3 | | `resmi` |
+| `ninja` | 14 | | 5 | | `asumsi` |
+| `spx` | 15 | | 3 | | `resmi` |
+| `jnt_cargo` | 15 | | 3 | `plafon_tanpa_asuransi = 2000000` | `resmi` |
+| `indopaket`, `id_express`, `sentral_cargo` | 15 | | 5 | | `resmi` |
+| `jne` | 30 | | 5 | | `resmi` |
+| `pos_aja` | 90 | 45 | 7 | | `resmi` |
 
-Sumber baris di atas: artikel Shopee tentang ganti rugi paket rusak atau hilang (2023, diperbarui 2024), `label_sumber = 'resmi'`, `dicek_pada` kosong sampai dicek lewat seller yang diwawancara. `ambang_macet_hari` adalah angka saya [asumsi]. Untuk SPX artikel itu menyebut 14 hari bagi paket rusak. Itu tidak dipakai karena produk ini hanya menangani paket hilang.
+Sumber baris `resmi`: Pusat Edukasi Penjual Shopee, "Aturan & Prosedur Klaim Barang Rusak/Hilang", diperbarui 27 November 2026, https://seller.shopee.co.id/edu/article/17986. `plafon_dengan_asuransi` berasal dari "Asuransi Pengiriman Shopee", diperbarui 19 Januari 2026, https://seller.shopee.co.id/edu/article/17345. Keduanya dibaca 13 Desember 2026. `dicek_pada` kosong sampai anggota tim membuka sendiri halaman itu dan mencocokkan angkanya (issue #5).
+
+- **Titik hitung.** Halaman itu menghitung tenggat sejak status pesanan 'Dikirim', dan untuk GoSend serta GrabExpress sejak paket diambil kurir. Di PasarSim keduanya adalah `dikirim_pada`, yaitu waktu baris pelacakan `dijemput`. `ambang_macet_hari` tetap dihitung dari `estimasi_tiba` dan tetap angka saya [asumsi].
+- **`jnt` dan `ninja`.** J&T Express dan Ninja Xpress tidak tercantum di halaman itu. Angkanya diambil dari artikel Shopee 2023 yang diperbarui 2024, sehingga diberi label `asumsi`.
+- **Kode dengan beberapa layanan** memakai layanan regulernya: `jne` adalah JNE Reguler dan YES, `spx` adalah SPX Hemat, Sameday, dan Standard (SPX Instant 7 hari), `grab_sameday` adalah GrabExpress Sameday. Untuk SPX, halaman itu menulis "15 hari kalender untuk barang rusak atau setelah status pesanan 'Dikirim'". Tabel ini membacanya sebagai 15 hari sejak 'Dikirim'.
+- **Belum dimodelkan** [penyederhanaan]: plafon Sentral Cargo Rp200.000 per kg (barisnya memakai rumus umum), plafon asuransi milik jasa kirim sendiri (ID Express dan J&T Cargo Rp20.000.000, Indopaket Rp1.000.000), JNE Trucking (plafon Rp2.000.000), dan KTP yang diwajibkan untuk GoSend, GrabExpress, dan JNE.
 
 Dua baris lain:
 
 | `jasa_kirim` | `jenis` | `tenggat_hari` | Lainnya | Sumber |
 |---|---|---|---|---|
-| `*` | `retur` | 2 | `bukti_wajib = {}` | BigSeller, Maret 2026, `sekunder` |
+| `*` | `retur` | 2 | `bukti_wajib = {}` | Seller Center TikTok Shop by Tokopedia, "Pengembalian Barang dan Pengembalian Dana", 10 Desember 2026, `resmi` |
 | `*` | `selisih_berat` | 7 | `toleransi_berat_gram = 200`, `bukti_wajib = {resi, detail_pesanan, foto_timbangan}` | `asumsi` |
+
+- **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada` kosong sampai dicocokkan anggota tim.
+- **Selisih berat** tetap `asumsi` sampai #44 memutuskan fitur ini dikerjakan atau dipotong. Sumber resmi yang sudah ditemukan: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini tetap dikerjakan, baris ini, skenario 6.3, `04-spesifikasi-agen.md` bagian 12, dan uji rencana fase 4 disesuaikan bersama.
 
 Tarif biaya layanan logistik simulasi, dipakai PasarSim dan kalkulator selisih berat, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
 
@@ -352,7 +368,7 @@ Hanya ujung bawah dan ujung atas yang meniru angka berita Kontan (rancangan bagi
 - Jam simulasi awal, disebut **T0**: `2026-12-01T09:00:00+07:00`.
 - 150 pesanan bernomor `A1001` sampai `A1150`. Pesanan ke-k (k = nomor dikurangi 1001) dibuat pada `T0 - 1080 jam + 7 jam x k`.
 - Pembangkit angka acak: mulberry32 dengan benih `20261209`, supaya setiap toko berisi data yang sama.
-- Pesanan acak (bukan skenario tertanam): produk dari katalog di bawah, jasa kirim dipilih dari `jnt`, `sicepat`, `spx`, `jne`, `anteraja`, `ninja`, 10% berasuransi, `estimasi_tiba = dibuat_pada + 72 jam`, `berat_ditagih_gram = berat_produk_gram`. Bila estimasi tiba tidak melewati T0, pesanan berstatus `terkirim` tepat pada estimasi tiba. Bila melewati T0, berstatus `dikirim`.
+- Pesanan acak (bukan skenario tertanam): produk dari katalog di bawah, jasa kirim dipilih dari `jnt`, `sicepat`, `spx`, `jne`, `anteraja`, `ninja`, 10% berasuransi, `dikirim_pada = dibuat_pada + 4 jam`, `estimasi_tiba = dibuat_pada + 72 jam`, `berat_ditagih_gram = berat_produk_gram`. Bila estimasi tiba tidak melewati T0, pesanan berstatus `terkirim` tepat pada estimasi tiba. Bila melewati T0, berstatus `dikirim`.
 - Dengan aturan itu **pesanan acak tidak pernah macet, hilang, atau salah timbang**. Semua kebocoran berasal dari skenario tertanam di 6.3.
 - Baris pencairan untuk tiap pesanan `terkirim`, dicatat 24 jam setelah tiba: `penjualan` (+harga barang), `biaya_admin` (minus 8% harga barang, dibulatkan ke rupiah terdekat), `biaya_logistik` (minus tarif menurut berat ditagih).
 - Pelacakan pesanan acak: `dijemput` (+4 jam), `transit` (+24 jam), `tiba_di_gudang` (+48 jam), `diantar` dan `terkirim` (saat tiba).
@@ -380,14 +396,16 @@ Skenario menimpa pesanan acak bernomor sama. Waktu ditulis relatif terhadap T0. 
 
 **Paket hilang yang belum diganti.** Enam kasus ini harus ditemukan detektor, tidak lebih dan tidak kurang.
 
-| Nomor | Jasa kirim | Asuransi | Harga | Ongkir | Pemicu | Estimasi tiba | Nilai klaim | Tenggat | Status awal | Foto paket |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `A1128` | `jnt` | tidak | 185.000 | 12.000 | macet, pelacakan terakhir T0-6 hari di gudang Bekasi | T0-5 hari | 120.000 | T0+2 hari | `terbuka` | ada |
-| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-6 hari | 450.000 | T0+8 hari | `terbuka` | ada |
-| `A1131` | `sicepat` | tidak | 64.000 | 9.000 | status `hilang` sejak T0-1 hari | T0-4 hari | 64.000 | T0+3 hari | `terbuka` | **tidak ada** |
-| `A1104` | `jnt` | tidak | 95.000 | 11.000 | status `hilang` | T0-12 hari | 95.000 | T0-5 hari | `hangus` | ada |
-| `A1094` | `anteraja` | tidak | 310.000 | 14.000 | macet | T0-15 hari | 140.000 | T0-8 hari | `hangus` | ada |
-| `A1086` | `grab_sameday` | tidak | 78.000 | 20.000 | status `hilang` | T0-20 hari | 78.000 | T0-17 hari | `hangus` | ada |
+| Nomor | Jasa kirim | Asuransi | Harga | Ongkir | Pemicu | Dikirim | Estimasi tiba | Nilai klaim | Tenggat | Status awal | Foto paket |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `A1128` | `jnt` | tidak | 185.000 | 12.000 | macet, pelacakan terakhir T0-4 hari di gudang Bekasi | T0-5 hari | T0-4 hari | 120.000 | T0+2 hari | `terbuka` | ada |
+| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-9 hari | T0-6 hari | 450.000 | T0+21 hari | `terbuka` | ada |
+| `A1131` | `sicepat` | tidak | 64.000 | 9.000 | status `hilang` sejak T0-1 hari | T0-11 hari | T0-9 hari | 64.000 | T0+3 hari | `terbuka` | **tidak ada** |
+| `A1104` | `jnt` | tidak | 95.000 | 11.000 | status `hilang` | T0-12 hari | T0-10 hari | 95.000 | T0-5 hari | `hangus` | ada |
+| `A1094` | `anteraja` | tidak | 310.000 | 14.000 | macet | T0-22 hari | T0-19 hari | 140.000 | T0-8 hari | `hangus` | ada |
+| `A1086` | `grab_sameday` | tidak | 78.000 | 20.000 | status `hilang` | T0-20 hari | T0-20 hari | 78.000 | T0-17 hari | `hangus` | ada |
+
+Tenggat adalah kolom Dikirim ditambah `tenggat_hari` jasa kirimnya (6.1). Pesanan skenario paket hilang memakai `dibuat_pada = dikirim_pada - 4 jam`, menimpa rumus nomor pesanan di 6.2, supaya tidak ada paket yang dikirim sebelum dipesan. Pelacakannya dimulai dengan baris `dijemput` pada waktu Dikirim.
 
 Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya status `hilang` dan satu baris pelacakan berkode `hilang`.
 

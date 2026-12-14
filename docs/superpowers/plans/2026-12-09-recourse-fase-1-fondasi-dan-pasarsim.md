@@ -406,14 +406,17 @@ test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
   expect(ATURAN_BENIH).toHaveLength(16);
   const hilang = ATURAN_BENIH.filter((a) => a.jenis === 'paket_hilang');
   expect(hilang).toHaveLength(14);
+  const bedaRumus: Record<string, (number | null)[]> = { gosend: [null, 10000000], jnt_cargo: [10, 2000000] };
   for (const a of hilang) {
     expect(a.ambang_macet_hari!).toBeLessThan(a.tenggat_hari);
     expect(a.bukti_wajib).toEqual(['resi', 'detail_pesanan', 'foto_paket']);
-    expect([a.pengali_ongkir, a.plafon_tanpa_asuransi, a.plafon_dengan_asuransi]).toEqual([10, 1000000, 100000000]);
+    expect(a.plafon_dengan_asuransi).toBe(100000000);
+    expect([a.pengali_ongkir, a.plafon_tanpa_asuransi], a.jasa_kirim).toEqual(bedaRumus[a.jasa_kirim] ?? [10, 1000000]);
   }
+  expect(hilang.filter((a) => a.label_sumber === 'asumsi').map((a) => a.jasa_kirim).sort()).toEqual(['jnt', 'ninja']);
 });
 
-test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['spx', 7, 3], ['jne', 14, 5], ['pos_aja', 90, 7]])(
+test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['sicepat', 14, 3], ['spx', 15, 3], ['jne', 30, 5], ['pos_aja', 90, 7]])(
   'tenggat dan ambang %s', (jasa, tenggat, ambang) => {
     const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
     expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
@@ -517,6 +520,14 @@ test.each([
   expect(gantiRugiPaketHilang(jnt, { harga_barang, ongkir, berasuransi })).toEqual({ nilai, rumus, pembatas });
 });
 
+test('tanpa pengali ongkir (GoSend): senilai harga barang sampai plafon', () => {
+  const gosend = cariAturan(ATURAN_BENIH, 'gosend', 'paket_hilang')!;
+  expect(gantiRugiPaketHilang(gosend, { harga_barang: 450000, ongkir: 20000, berasuransi: false }))
+    .toEqual({ nilai: 450000, rumus: 'tanpa_asuransi', pembatas: 'harga_barang' });
+  expect(gantiRugiPaketHilang(gosend, { harga_barang: 12000000, ongkir: 20000, berasuransi: false }))
+    .toEqual({ nilai: 10000000, rumus: 'tanpa_asuransi', pembatas: 'plafon' });
+});
+
 test('rincian nilai memuat semua masukan rumus', () => {
   expect(hitungNilaiPaketHilang(jnt, { harga_barang: 185000, ongkir: 12000, berasuransi: false })).toEqual({
     rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000,
@@ -538,7 +549,7 @@ test('tepat di tenggat masih boleh, satu milidetik sesudahnya lewat', () => {
 Run: `npx vitest run tests/inti/kalkulator.test.ts`
 Expected: FAIL karena fungsi belum ada.
 
-- [ ] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`.
+- [ ] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`. Bila `pengali_ongkir` kosong (GoSend), batas 10 kali ongkir dilewati dan `pengali_ongkir` tidak dimuat di rincian.
 
 - [ ] **Step 4: Jalankan, pastikan lulus**
 
@@ -571,7 +582,7 @@ export function mulberry32(benih: number): () => number;
 export type PesananBenih = {
   nomor: string; dibuat_pada: Date; nama_produk: string; harga_barang: number; ongkir: number;
   jasa_kirim: string; berasuransi: boolean; resi: string; status: 'dikirim' | 'terkirim' | 'hilang';
-  estimasi_tiba: Date; macet: boolean; berat_produk_gram: number; berat_ditagih_gram: number;
+  dikirim_pada: Date; estimasi_tiba: Date; macet: boolean; berat_produk_gram: number; berat_ditagih_gram: number;
 };
 export type DataBenih = {
   pesanan: PesananBenih[];
@@ -614,7 +625,7 @@ test('hanya pesanan skenario yang hilang atau macet', () => {
 test('A1128 sesuai tabel skenario', () => {
   expect(p('A1128')).toMatchObject({ jasa_kirim: 'jnt', berasuransi: false, harga_barang: 185000,
                                      ongkir: 12000, status: 'dikirim', macet: true });
-  expect(p('A1128').estimasi_tiba).toEqual(jam(-120));
+  expect([p('A1128').dibuat_pada, p('A1128').dikirim_pada, p('A1128').estimasi_tiba]).toEqual([jam(-124), jam(-120), jam(-96)]);
   expect(p('A1124')).toMatchObject({ jasa_kirim: 'jne', berasuransi: true, harga_barang: 450000 });
 });
 
@@ -649,6 +660,7 @@ test('retur benih: satu menunggu dengan sisa 31 jam', () => {
 test('tiga pesanan untuk tombol panel masih dalam pengiriman', () => {
   for (const n of ['A1148', 'A1149', 'A1150']) expect([p(n).status, p(n).macet]).toEqual(['dikirim', false]);
   expect(p('A1148').estimasi_tiba).toEqual(jam(24));
+  expect(p('A1148').dikirim_pada.getTime() - p('A1148').dibuat_pada.getTime()).toBe(4 * 3_600_000);
   expect(p('A1149')).toMatchObject({ jasa_kirim: 'spx', harga_barang: 240000, ongkir: 9600 });
 });
 ```

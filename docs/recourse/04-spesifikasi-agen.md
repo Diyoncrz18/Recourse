@@ -607,7 +607,7 @@ function deteksiSelisihBerat(pesanan: Pesanan[], pencairan: BarisPencairan[], at
 
 | Jenis | Syarat membuka kasus | `waktu_acuan` | Catatan |
 |---|---|---|---|
-| Paket hilang | Tidak ada baris `ganti_rugi` untuk pesanan itu, dan (status `hilang`, atau status bukan `terkirim` dan `sekarang >= estimasi_tiba + ambang_macet_hari x 24 jam`) | `estimasi_tiba` | Nilai Rp0 atau tanpa baris aturan: tidak dibuka. Tenggat sudah lewat: `status_awal = 'hangus'` |
+| Paket hilang | Tidak ada baris `ganti_rugi` untuk pesanan itu, dan (status `hilang`, atau status bukan `terkirim` dan `sekarang >= estimasi_tiba + ambang_macet_hari x 24 jam`) | `dikirim_pada` pesanan, sesuai titik hitung di aturan Shopee (`02-model-data.md` bagian 6.1) | Nilai Rp0 atau tanpa baris aturan: tidak dibuka. Tenggat sudah lewat: `status_awal = 'hangus'` |
 | Retur | Retur `menunggu`: kasus `terbuka`. Retur `diterima_otomatis` dalam 30 hari terakhir: kasus `lolos_otomatis` | `dibuat_pada` retur | `nilai_klaim` kosong. Retur yang sudah ditanggapi bukan kasus |
 | Selisih berat | `berat_ditagih_gram - berat_produk_gram > toleransi_berat_gram` dan selisih biayanya lebih dari 0 | Tanggal potongan paling awal di kelompoknya | Digabung per jasa kirim per minggu ISO (WIB) dari tanggal potongan. Tanggal potongan adalah `dicatat_pada` baris `biaya_logistik` terakhir pesanan itu |
 

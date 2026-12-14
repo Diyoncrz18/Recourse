@@ -255,7 +255,7 @@ Header `Authorization: Bearer <kunci_api>`. Kunci berbentuk `ps_` diikuti 48 kar
 type Pesanan = {
   nomor: string; dibuat_pada: string; nama_produk: string;
   harga_barang: number; ongkir: number; jasa_kirim: string; berasuransi: boolean; resi: string;
-  status: 'dikirim' | 'terkirim' | 'hilang'; estimasi_tiba: string;
+  status: 'dikirim' | 'terkirim' | 'hilang'; dikirim_pada: string; estimasi_tiba: string;
   berat_produk_gram: number; berat_ditagih_gram: number;
 };
 type BarisPelacakan = { waktu: string; kode: string; lokasi: string; keterangan: string };
@@ -390,7 +390,7 @@ Klaim `paket_hilang`:
 | 2 | Pesanan berstatus `terkirim` | ditolak | "Paket tercatat sudah terkirim." |
 | 3 | Pesanan `dikirim` dan tidak macet | ditolak | "Paket masih dalam pengiriman." |
 | 4 | Ada jenis bukti wajib yang tidak terlampir | ditolak | "Bukti wajib tidak lengkap: " diikuti daftarnya |
-| 5 | `diajukan_pada` melewati tenggat | ditolak | "Klaim diajukan setelah tenggat." |
+| 5 | `diajukan_pada` melewati tenggat, yaitu `dikirim_pada` ditambah tenggat jasa kirimnya | ditolak | "Klaim diajukan setelah tenggat." |
 | 6 | Selain itu | disetujui | kosong |
 
 Klaim `selisih_berat`:
