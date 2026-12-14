@@ -9,7 +9,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 Diperbarui terakhir: 15 Desember 2026, saat PR penutup issue #5 dibuka.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #5 lewat PR penutupnya (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #5 lewat PR #60 (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 sedang dikerjakan lewat PR #59. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
@@ -59,7 +59,7 @@ Terbaru di atas.
 
 ### #5 Wawancara 3 sampai 5 seller dan cocokkan aturan klaim (15 Desember 2026)
 
-- **PR:** #58 (aturan klaim, `Refs #5`) dan PR penutup (`Closes #5`), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk membaca halaman resmi, menulis aturan ke dokumen, dan menulis sintesis
+- **PR:** #58 (aturan klaim, `Refs #5`) dan PR #60 (`Closes #5`), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk membaca halaman resmi, menulis aturan ke dokumen, dan menulis sintesis
 - **Sekarang berfungsi:** `02` bagian 6.1 memuat tenggat, rumus, dan URL resmi per jasa kirim, dengan `dicek_pada = 2026-12-14` pada baris `resmi`. `sintesis-wawancara.md` mencatat bahwa wawancara tidak terlaksana, dugaan yang belum tervalidasi, dan kalimat keterbatasan untuk proposal bagian G.
 - **Keputusan saat mengerjakan:** tenggat paket hilang dihitung sejak `dikirim_pada`, mengikuti sumber. `jnt` dan `ninja` tetap dipakai dengan label `asumsi`. Tahap B dinyatakan selesai ketua tim tanpa catatan pencocokan per URL. Wawancara diganti keterbatasan karena tidak ada seller yang bisa diwawancarai.
 - **Beda dari rencana:** seller tidak dihubungi dan tahap D tidak dijalankan, jadi tidak ada catatan S1 sampai S5 atau kalimat mandat dari seller. Skenario 6.3 digeser supaya tenggat A1128 dan A1131 relatif T0 tetap, sedangkan A1124 menjadi T0+21 hari. Kolom baru `dikirim_pada` di `sim_pesanan` dan tipe `Pesanan`.
