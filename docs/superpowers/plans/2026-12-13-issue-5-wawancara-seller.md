@@ -110,7 +110,7 @@ Target corong: minimal 16 calon dihubungi untuk mendapat 3 sampai 5 wawancara [a
    - **Keputusan Dion, 13 Desember** (setelah tahap A menemukan angka 6.1 tidak cocok di hampir semua baris):
      - Tenggat paket hilang dihitung sejak paket dijemput kurir (status 'Dikirim' di sumber), bukan sejak `estimasi_tiba`. `04` bagian 12 ikut diubah.
      - Waktu masukan skenario 6.3 digeser supaya tenggat relatif T0 tetap sama (A1128 T0+2, A1131 T0+3), sehingga alur demo di rencana fase 2 sampai 4 tidak berubah. A1124 dibiarkan dikirim 3 hari sebelum estimasi tibanya, jadi tenggatnya menjadi T0+21 hari. Urutan tenggat ketiga kasus terbuka tetap sama.
-   - **Dikerjakan 14 Desember, sebelum hasil tahap B masuk.** `dicek_pada` sengaja masih kosong. Bila pemeriksa menemukan angka yang berbeda, baris 6.1 dan skenario yang memakainya disesuaikan lagi.
+   - **Status 14 Desember.** Tahap B dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL. Baris `resmi` di 6.1 memakai `dicek_pada = 2026-12-14`, dan baris `asumsi` dibiarkan kosong. Hasil titik periksa 1 masuk PR sendiri ke `development` dengan `Refs #5` (keputusan Dion: "Ya, PR sendiri").
      - `jnt` dan `ninja` tidak tercantum di halaman Shopee. Keduanya tetap dipakai dengan `label_sumber = 'asumsi'`.
      - Perubahan susulan (`02` bagian 3.2 dan 6.3, `04` bagian 12, uji rencana fase 1 sampai 4) dikerjakan di tahap ini juga, lalu masuk PR butir 3.
 2. Tulis komentar "hasil sementara" di #5 dan #22: aturan yang berubah, jumlah wawancara sejauh ini, dan apa yang diketahui soal selisih berat. Di #22 sebutkan bahwa #22 boleh diambil sebelum #5 ditutup.
@@ -133,7 +133,7 @@ Target corong: minimal 16 calon dihubungi untuk mendapat 3 sampai 5 wawancara [a
 
 ## 8. Selesai bila
 
-- [ ] `02-model-data.md` bagian 6.1 memuat URL sumber resmi dan `dicek_pada` yang dicocokkan anggota tim (15 Des)
+- [x] `02-model-data.md` bagian 6.1 memuat URL sumber resmi dan `dicek_pada` yang dicocokkan anggota tim (15 Des). Catatan: tahap B dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
 - [ ] Komentar hasil sementara ada di #5 dan #22 (15 Des)
 - [ ] Minimal 3 wawancara selesai, atau kekurangannya tertulis sebagai keterbatasan
 - [ ] `docs/lomba/sintesis-wawancara.md` selesai tanpa nama, nama toko, atau data pembeli (22 Des)
