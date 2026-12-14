@@ -6,7 +6,7 @@
 
 ## 1. Kenapa tidak ada wawancara
 
-Pada 15 Desember 2026 ketua tim memutuskan wawancara diganti catatan keterbatasan, karena tim tidak menemukan seller yang bisa diwawancarai. Sejak awal tim tidak punya kontak seller, dan tidak ada anggota yang punya toko online (rencana #5 bagian 1). Pesan ajakan sudah disiapkan pada 13 Desember (panduan bagian 2). Jumlah calon yang sempat dihubungi tidak tercatat.
+Pada 15 Desember 2026 ketua tim memutuskan wawancara diganti catatan keterbatasan, karena tim tidak menemukan seller yang bisa diwawancarai. Sejak awal tim tidak punya kontak seller (rencana #5 bagian 1). Satu anggota punya akun seller Shopee, tetapi tokonya belum pernah mendapat pesanan, jadi tidak ada pengalaman klaim yang bisa dipakai. Pesan ajakan sudah disiapkan pada 13 Desember (panduan bagian 2). Jumlah calon yang sempat dihubungi tidak tercatat.
 
 Karena itu tabel sintesis di panduan bagian 7 tidak diisi. Tidak ada catatan S1 sampai S5, temuan lapangan, kutipan seller, atau kalimat mandat dari seller. Dokumen ini tidak memuat cerita seller dalam bentuk apa pun.
 
