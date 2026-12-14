@@ -24,7 +24,23 @@ Kalau dugaan 1 atau 2 salah, masalah di proposal bagian B tidak punya dasar. Kal
 | Lama | 45 sampai 55 menit per orang, tatap muka atau panggilan video |
 | Pewawancara | Dua orang: satu bertanya, satu mencatat |
 
-Cara mencari: seller di sekitar kampus, grup komunitas seller, kenalan keluarga yang berjualan online. Minta izin lewat pesan singkat yang menyebut bahwa ini untuk lomba mahasiswa, tidak menjual apa pun, dan butuh waktu kira-kira 45 menit.
+Cara mencari: seller di sekitar kampus, grup komunitas seller, kenalan keluarga yang berjualan online. Minta izin memakai pesan ajakan di bawah, yang menyebut bahwa ini untuk lomba mahasiswa, tidak menjual apa pun, dan butuh waktu kira-kira 45 menit.
+
+### Pesan ajakan
+
+Isi bagian dalam kurung siku sebelum dipakai. Pesan ini sengaja tidak menjelaskan ide Recourse (bagian 3).
+
+**WhatsApp atau chat:**
+
+> "Halo Kak [nama], saya [nama], mahasiswa [kampus]. [Bila lewat penghubung: Saya dapat kontak Kakak dari [nama penghubung].] Tim kami sedang ikut lomba pengembangan perangkat lunak, dan kami ingin belajar dari pengalaman seller Shopee atau TikTok Shop mengurus pengiriman, retur, dan pencairan dana. Kami tidak menjual apa pun. Ngobrolnya kira-kira 45 menit, lewat panggilan video atau ketemu langsung, di waktu yang Kakak pilih. Nama Kakak dan nama toko tidak kami tulis di laporan. Kalau berkenan, kapan waktu yang cocok minggu ini?"
+
+**Versi lisan**, untuk toko yang didatangi langsung:
+
+> "Permisi, Bapak/Ibu. Saya [nama], mahasiswa [kampus]. Kami sedang ikut lomba membuat aplikasi, dan ingin belajar dari pengalaman Bapak/Ibu berjualan di Shopee atau TikTok Shop, terutama soal pengiriman, retur, dan pencairan dana. Kami tidak menjual apa-apa. Ngobrolnya sekitar 45 menit, bisa sekarang atau di lain waktu, bisa juga lewat panggilan video. Nama Bapak/Ibu dan nama toko tidak kami tulis di laporan. Kira-kira Bapak/Ibu berkenan?"
+
+- Kirim satu kali saja. Bila tidak dibalas, jangan mengirim ulang.
+- Di grup komunitas, minta izin admin dulu, lalu unggah pesan yang sama tanpa nama penerima.
+- Bila calon menolak, ucapkan terima kasih dan jangan membujuk.
 
 ## 3. Aturan main
 
@@ -38,7 +54,7 @@ Cara mencari: seller di sekitar kampus, grup komunitas seller, kenalan keluarga 
 
 Bacakan sebelum mulai, dan mulai hanya bila mereka setuju:
 
-> "Kami mahasiswa yang sedang mengerjakan lomba pengembangan perangkat lunak. Kami ingin belajar dari pengalaman Bapak/Ibu berjualan online. Tidak ada yang kami jual. Catatan ini hanya dipakai tim kami. Di laporan lomba, nama toko dan nama Bapak/Ibu tidak kami sebut, kecuali Bapak/Ibu mengizinkan. Bapak/Ibu boleh melewati pertanyaan apa pun dan boleh berhenti kapan saja. Boleh kami catat? Boleh kami rekam suaranya supaya catatan kami tidak keliru?"
+> "Kami mahasiswa yang sedang mengerjakan lomba pengembangan perangkat lunak. Kami ingin belajar dari pengalaman Bapak/Ibu berjualan online. Tidak ada yang kami jual. Catatan ini hanya dipakai tim kami. Catatan tanpa nama bisa kami rangkum dengan bantuan alat AI. Di laporan lomba, nama toko dan nama Bapak/Ibu tidak kami sebut, kecuali Bapak/Ibu mengizinkan. Bapak/Ibu boleh melewati pertanyaan apa pun dan boleh berhenti kapan saja. Boleh kami catat? Boleh kami rekam suaranya supaya catatan kami tidak keliru?"
 
 Aturan untuk tim:
 
@@ -47,6 +63,8 @@ Aturan untuk tim:
 - Rekaman suara disimpan di perangkat satu anggota, tidak diunggah ke layanan mana pun, dan dihapus sesudah lomba selesai.
 - Data dari wawancara tidak dimasukkan ke aplikasi. Guidebook mewajibkan data sintetis di video dan demo.
 - Catatan wawancara tidak di-commit ke repo publik. Simpan di folder bersama milik tim.
+- Alat AI hanya menerima catatan yang sudah memakai kode S1 sampai S5, tanpa nama orang, nama toko, atau data pembeli. AI tidak menerima rekaman atau catatan mentah, tidak menghubungi seller, dan tidak ikut wawancara.
+- Catatan seller yang keberatan dirangkum dengan AI dirangkum tim tanpa AI.
 
 ## 5. Skrip
 
@@ -139,7 +157,7 @@ Satu berkas per seller, diberi kode (S1, S2, dan seterusnya), bukan nama.
 
 Tanggal:                Pewawancara:              Pencatat:
 Cara: tatap muka / panggilan video               Direkam: ya / tidak
-Izin dikutip tanpa nama: ya / tidak
+Izin dikutip tanpa nama: ya / tidak              Izin dirangkum dengan AI: ya / tidak
 
 ## Profil
 Jualan:                 Marketplace:              Lama berjualan:
