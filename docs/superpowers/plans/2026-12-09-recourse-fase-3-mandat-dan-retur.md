@@ -1241,6 +1241,6 @@ git commit -m "feat(mandat): penolakan pemilik bisa dijadikan aturan"
 
 ## Pekerjaan nonkode minggu ini
 
-- [ ] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12), berdasarkan sisa waktu dan hasil wawancara seller.
+- [ ] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12), berdasarkan sisa waktu. Wawancara seller tidak terlaksana, jadi tidak ada data seller untuk keputusan ini (`docs/lomba/sintesis-wawancara.md`).
 - [ ] Mulai draf proposal bagian B, C, dan D dari `docs/lomba/kerangka-proposal.md`.
 - [ ] Perbarui `docs/lomba/catatan-pemakaian-ai.md` dengan pemakaian AI minggu ini.

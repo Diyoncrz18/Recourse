@@ -67,7 +67,8 @@ Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana
 
 | Berkas | Isi | Dipakai kapan |
 |---|---|---|
-| [lomba/panduan-wawancara-seller.md](lomba/panduan-wawancara-seller.md) | Skrip 50 menit, persetujuan dan privasi, templat catatan, sintesis, keputusan yang dipicu hasilnya | 9 sampai 15 Des |
+| [lomba/panduan-wawancara-seller.md](lomba/panduan-wawancara-seller.md) | Skrip 50 menit, persetujuan dan privasi, templat catatan, sintesis, keputusan yang dipicu hasilnya | Tidak dipakai: wawancara tidak terlaksana (15 Des) |
+| [lomba/sintesis-wawancara.md](lomba/sintesis-wawancara.md) | Hasil #5: wawancara tidak terlaksana, dugaan yang belum tervalidasi, sumber pengganti, dan kalimat keterbatasan untuk proposal | Proposal bagian B, D, dan G |
 | [lomba/catatan-pemakaian-ai.md](lomba/catatan-pemakaian-ai.md) | Log pemakaian AI, pertanyaan ke panitia, draf deklarasi | Tiap kali AI dipakai |
 | [lomba/kerangka-proposal.md](lomba/kerangka-proposal.md) | Kerangka A sampai I dengan jatah halaman, sumber bahan, dan draf daftar pustaka | 29 Des sampai 5 Jan |
 | [lomba/daftar-periksa-pengumpulan.md](lomba/daftar-periksa-pengumpulan.md) | Linimasa, format tiap berkas, pembekuan, persiapan final | 3 sampai 6 Jan, lalu final |
@@ -116,7 +117,7 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 | 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
 | 5 | Pendaftaran lomba. **Selesai (#4):** status diterima per 13 Des 2026, dicek ketua di Dashboard Peserta. Bukti di folder tim, subfolder Pendaftaran. Tim terdaftar `git push --force`, ketua Dion Kobi, empat anggota tercantum. Nama persisnya ada di `lomba/daftar-periksa-pengumpulan.md` | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
 | 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |
-| 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
+| 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara. **Diputuskan 15 Des (#5):** wawancara tidak terlaksana. Angka diambil dari halaman resmi publik Shopee dan TikTok Shop (PR #58), dan keterbatasannya ditulis di proposal (`lomba/sintesis-wawancara.md`) | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
 | 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
 | 9 | Selisih berat dikerjakan atau dipotong | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
 | 10 | Pembekuan fitur | 3 Jan | Tidak ada waktu untuk video, proposal, dan poster |

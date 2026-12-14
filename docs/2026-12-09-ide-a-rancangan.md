@@ -58,9 +58,9 @@ Itu enam tenggat berbeda dengan dua titik awal hitungan, baru untuk satu marketp
 **Pola yang sama di tingkat global.** Amazon mempersingkat batas klaim seller menjadi 60 hari [resmi, tanggal berlakunya berbeda antar wilayah, antara akhir 2024 dan awal 2025]. Setahu saya di sana sudah ada layanan khusus pemulihan dana untuk seller, tetapi pencarian saya hari ini tidak mengonfirmasinya. Untuk marketplace Indonesia, belum saya temukan padanannya.
 
 **Yang belum ada**
-- **Bukti lapangan.** Belum ada wawancara. Untuk ide ini wawancara mudah dilakukan karena seller online ada di sekitar kampus. Targetnya 3 sampai 5 seller pada minggu pertama.
+- **Bukti lapangan.** Tidak ada wawancara. Targetnya 3 sampai 5 seller pada minggu pertama, tetapi sampai 15 Desember 2026 tim tidak menemukan seller yang bisa diwawancarai. Ketua tim memutuskan menggantinya dengan catatan keterbatasan (`lomba/sintesis-wawancara.md`).
 - **Angka besarnya masalah.** Persentase paket hilang, retur, dan COD gagal tidak saya temukan. Jumlah usaha e-commerce ada di publikasi BPS "Statistik E-Commerce 2024", tetapi angkanya ada di dalam PDF yang belum dibuka.
-- **Aturan klaim terbaru.** Halaman Seller Centre hanya bisa dibuka dengan akun seller. Minta seller yang diwawancara menunjukkan halaman aturan klaim yang berlaku sekarang.
+- **Aturan klaim terbaru.** Halaman Seller Centre hanya bisa dibuka dengan akun seller. Tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim (toko tanpa pesanan) belum dipakai untuk mengecek. Sebagai gantinya, angka diambil dari halaman resmi publik Shopee dan TikTok Shop yang dibaca 13 Desember 2026 (issue #5, PR #58).
 
 ## 3. Tujuan, bukan tujuan, dan anti-tujuan
 
@@ -139,7 +139,7 @@ Alasannya mengikuti rubrik final: demo langsung 30% dan stabilitas 20% menuntut 
 | Retur dari pembeli | Pembeli mengajukan retur atau pengembalian dana | 48 jam untuk menanggapi | Pembeli | **Tidak, selalu manusia** |
 | Selisih berat | Biaya dipotong menurut berat yang jauh di atas berat produk | Aturan aslinya belum diketahui. Di simulasi: 7 hari sejak pencairan [asumsi] | Jasa kirim atau platform | Ya |
 
-Paket hilang dan retur bersifat tetap: yang pertama adalah tulang punggung produk, yang kedua memperlihatkan batas keras. Jenis ketiga adalah satu-satunya yang boleh diganti hasil wawancara, paling lambat 16 Desember 2026. Tidak ada mesin kasus yang serba umum: tiap jenis punya satu fungsi detektor dan baris aturannya sendiri.
+Paket hilang dan retur bersifat tetap: yang pertama adalah tulang punggung produk, yang kedua memperlihatkan batas keras. Jenis ketiga adalah satu-satunya yang boleh diganti, paling lambat 16 Desember 2026 (#22). Tidak ada mesin kasus yang serba umum: tiap jenis punya satu fungsi detektor dan baris aturannya sendiri.
 
 ### 6.2 Alur sebuah kasus
 
@@ -522,7 +522,7 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 |---|---|---|
 | 1 | Tim bisa TypeScript, jadi pakai Next.js | Bagian 9 saja. Alternatif: FastAPI dan React |
 | 2 | Marketplace disimulasikan, tidak ada sambungan ke API asli | Bila ada anggota yang sudah punya akses mitra Shopee atau TikTok Shop, sebagian alat bisa memakai data asli |
-| 3 | Paket hilang dan retur bersifat tetap. Jenis ketiga (selisih berat) boleh diganti hasil wawancara sampai 16 Desember | Setelah tanggal itu jenis kasus dikunci supaya minggu 2 s.d. 4 tidak terganggu |
+| 3 | Paket hilang dan retur bersifat tetap. Jenis ketiga (selisih berat) boleh diganti sampai 16 Desember (#22) | Setelah tanggal itu jenis kasus dikunci supaya minggu 2 s.d. 4 tidak terganggu |
 | 4 | Tim bersedia keluar sekitar US$5 s.d. 10 untuk Gemini berbayar | Tanpa ini, demo publik berisiko mati karena kuota |
 | 5 | PasarSim satu deploy dengan aplikasi utama | Bisa dipisah menjadi dua deploy bila ingin terlihat lebih mandiri, dengan tambahan kerja |
 | 6 | Antarmuka berbahasa Indonesia | Guidebook tidak mengatur bahasa UI |
@@ -536,11 +536,11 @@ ORM dan migrasi, struktur folder, pustaka komponen UI, bunyi prompt sistem, bent
 
 ## 16. Risiko yang masih terbuka
 
-1. **Dianggap "hanya simulasi".** Ini risiko terbesar ide ini. Penangkalnya: label yang jujur, tombol salin teks klaim untuk pemakaian nyata, tabel aturan yang bersumber, dan wawancara seller.
-2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Per 13 Desember 2026 angkanya sudah diganti dengan halaman resmi yang diperbarui 27 November 2026 (issue #5). Sisanya: anggota tim mencocokkan sendiri halaman itu, lalu dikonfirmasi lewat Seller Centre seller yang diwawancara bila diizinkan.
+1. **Dianggap "hanya simulasi".** Ini risiko terbesar ide ini. Penangkalnya: label yang jujur, tombol salin teks klaim untuk pemakaian nyata, dan tabel aturan yang bersumber halaman resmi platform. Wawancara seller tidak terlaksana, jadi penangkal ini tidak bisa memakai bukti lapangan.
+2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Per 13 Desember 2026 angkanya sudah diganti dengan halaman resmi yang diperbarui 27 November 2026 (issue #5). Tahap pencocokan dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL. Konfirmasi lewat Seller Centre belum dilakukan: tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim belum dipakai untuk mengecek.
 3. **Tenggat banding retur TikTok Shop** yang saya temukan berasal dari sumber Filipina. Seller Center Indonesia (10 Desember 2026) kini menyebut banding paling lambat 7 hari kalender sejak dana dikembalikan, maksimal satu kali.
 4. **Tenggat dan jalur klaim selisih berat** awalnya tidak saya temukan. Per 13 Desember 2026: Shopee menerimanya lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi 300 g, dan TikTok Shop memberi 40 hari kalender. Jenis kasus ini berada di garis potong nomor 2, dan keputusannya ada di issue #44.
-5. **Platform makin sering mengganti rugi otomatis.** Shopee disebut mengkreditkan kompensasi otomatis untuk sebagian pengiriman gagal. Halaman resmi membenarkannya: Shopee menangani sendiri pesanan 'Dikirim' yang dilaporkan tidak diterima pembeli, dan kompensasi kesalahan jasa kirim masuk ke Saldo Penjual tanpa banding (17 April 2026, besar kompensasinya tidak tercantum). TikTok Shop mengompensasi paket berstatus hilang secara otomatis dalam 5 hari kerja (15 Mei 2025). Wawancara harus memastikan kebocoran mana yang masih harus dikejar manual. Nilai agen tetap ada: mengecek apakah kompensasi otomatis itu benar-benar masuk. Bila wawancara menunjukkan sebagian besar paket hilang sudah diganti otomatis, kasus paket hilang digeser menjadi "kompensasi otomatis yang tidak masuk atau kurang". Detektor, alat, dan alurnya tetap sama, yang berubah hanya data benih dan teks klaimnya.
+5. **Platform makin sering mengganti rugi otomatis.** Shopee disebut mengkreditkan kompensasi otomatis untuk sebagian pengiriman gagal. Halaman resmi membenarkannya: Shopee menangani sendiri pesanan 'Dikirim' yang dilaporkan tidak diterima pembeli, dan kompensasi kesalahan jasa kirim masuk ke Saldo Penjual tanpa banding (17 April 2026, besar kompensasinya tidak tercantum). TikTok Shop mengompensasi paket berstatus hilang secara otomatis dalam 5 hari kerja (15 Mei 2025). Seberapa sering kompensasi otomatis menutup paket hilang belum diketahui, karena wawancara seller tidak terlaksana. Karena itu kasus paket hilang tidak digeser, dan risiko ini ditulis sebagai keterbatasan di proposal bagian G. Nilai agen tetap ada: mengecek apakah kompensasi otomatis itu benar-benar masuk. Bila kelak ada bukti bahwa sebagian besar paket hilang sudah diganti otomatis, kasus paket hilang bisa digeser menjadi "kompensasi otomatis yang tidak masuk atau kurang". Detektor, alat, dan alurnya tetap sama, yang berubah hanya data benih dan teks klaimnya.
 6. **Format berkas ekspor asli** belum saya ketahui. Fitur impor berada di garis potong nomor 1.
 7. **Penyalahgunaan.** Alat seperti ini bisa dipakai untuk klaim palsu. Penangkalnya ada di batas keras nomor 2 dan anti-tujuan pertama.
 8. **Mutu penerjemahan mandat** oleh LLM belum diuji. Penangkalnya: tafsiran ditampilkan balik dan diuji pada kasus lama sebelum aktif.

@@ -6,21 +6,23 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, setelah issue #3 ditutup.
+Diperbarui terakhir: 15 Desember 2026, saat PR penutup issue #5 dibuka.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #3 lewat PR #57 (13 Desember). Sebelumnya #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #5 dan #54 (nonkode dan keputusan), serta #6 (kode). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #5 lewat PR #60 (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 masih terbuka: bagian kodenya masuk lewat PR #59, tinggal langkah 10 (deploy Neon dan Vercel). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Yang sudah ada di repo:**
-  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
+  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
   - Pendaftaran lomba diterima. Nama tim dan nama ketua yang persis ada di `docs/lomba/daftar-periksa-pengumpulan.md`, dan identitas tim untuk sampul di kerangka proposal bagian A
+  - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
+  - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
-- **Penghalang terbuka:** saldo Gemini (#16), dan undangan repo untuk Jordan, Adit, dan Adriel yang belum diterima
+- **Belum ada:** proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, dan endpoint kesehatan
+- **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -54,6 +56,15 @@ Diperbarui terakhir: 13 Desember 2026, setelah issue #3 ditutup.
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #5 Wawancara 3 sampai 5 seller dan cocokkan aturan klaim (15 Desember 2026)
+
+- **PR:** #58 (aturan klaim, `Refs #5`) dan PR #60 (`Closes #5`), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk membaca halaman resmi, menulis aturan ke dokumen, dan menulis sintesis
+- **Sekarang berfungsi:** `02` bagian 6.1 memuat tenggat, rumus, dan URL resmi per jasa kirim, dengan `dicek_pada = 2026-12-14` pada baris `resmi`. `sintesis-wawancara.md` mencatat bahwa wawancara tidak terlaksana, dugaan yang belum tervalidasi, dan kalimat keterbatasan untuk proposal bagian G.
+- **Keputusan saat mengerjakan:** tenggat paket hilang dihitung sejak `dikirim_pada`, mengikuti sumber. `jnt` dan `ninja` tetap dipakai dengan label `asumsi`. Tahap B dinyatakan selesai ketua tim tanpa catatan pencocokan per URL. Wawancara diganti keterbatasan karena tidak ada seller yang bisa diwawancarai.
+- **Beda dari rencana:** seller tidak dihubungi dan tahap D tidak dijalankan, jadi tidak ada catatan S1 sampai S5 atau kalimat mandat dari seller. Skenario 6.3 digeser supaya tenggat A1128 dan A1131 relatif T0 tetap, sedangkan A1124 menjadi T0+21 hari. Kolom baru `dikirim_pada` di `sim_pesanan` dan tipe `Pesanan`.
+- **Jebakan:** angka lama di 6.1 salah di hampir semua baris, padahal rancangan, kerangka proposal, dan uji rencana fase menyalinnya. Bila aturan klaim berubah lagi, cari dulu dengan `git grep -n "tenggat_hari\|estimasi_tiba"`. Halaman Seller Centre tidak pernah dicek, hanya halaman publik.
+- **Sisa:** jenis kasus ketiga diputuskan di #22 (16 Desember) dan #44 (29 Desember). Selisih berat versi tim (7 hari, 200 g) tetap `asumsi` sampai #44, padahal halaman resmi menyebut 30 hari dan 300 g untuk Shopee. Tinjauan nomor 57 dan 62 tetap `asumsi` (#54).
 
 ### #3 Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti (13 Desember 2026)
 

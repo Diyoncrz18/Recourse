@@ -163,13 +163,13 @@ Sesudah batas pengumpulan, kode, arsitektur, dan fitur inti tidak boleh diubah.
 
 | Pertanyaan | Bahan jawaban |
 |---|---|
-| "Ini kan hanya simulasi?" | Rancangan bagian 8 dan bagian 16 nomor 1: alasan, label jujur, tombol salin teks klaim, tabel aturan bersumber, hasil wawancara |
+| "Ini kan hanya simulasi?" | Rancangan bagian 8 dan bagian 16 nomor 1: alasan, label jujur, tombol salin teks klaim, tabel aturan bersumber halaman resmi platform |
 | "Apa bedanya dengan chatbot?" | Loop bertahap, alat, jeda dan lanjut, aksi nyata ke PasarSim (`04-spesifikasi-agen.md` bagian 2 sampai 6) |
 | "Bagaimana kalau modelnya salah atau berhalusinasi?" | Angka dari kode, validator teks, gerbang, batas keras (`04` bagian 7 dan 10) |
 | "Bagaimana kalau pembeli menyuntikkan perintah?" | Adegan prasetel `suntikan`, `teks_pihak_luar`, retur selalu ke pemilik |
 | "Apa yang terjadi kalau server mati di tengah aksi?" | Jeda sebagai pemanggilan yang belum dijawab, kunci idempotensi, urutan tulis (`01` K-03) |
 | "Bagian mana yang kalian tulis sendiri?" | `docs/lomba/catatan-pemakaian-ai.md` bagian 5 |
-| "Dari mana kalian tahu ini masalah nyata?" | Hasil wawancara dan sumber di proposal bagian B |
+| "Dari mana kalian tahu ini masalah nyata?" | Jawab jujur: wawancara seller tidak terlaksana. Tunjukkan aturan resmi yang tenggatnya pendek dan beragam, sumber di proposal bagian B, dan keterbatasan di bagian G (`docs/lomba/sintesis-wawancara.md` bagian 5) |
 | "Bagaimana menyambungkannya ke marketplace asli?" | Batas modul PasarSim, `KlienPasar` sebagai satu-satunya pintu, rencana di proposal bagian F |
 
 ## 12. Rubrik sebagai alat periksa terakhir

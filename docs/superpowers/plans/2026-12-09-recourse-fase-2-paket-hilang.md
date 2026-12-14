@@ -1431,4 +1431,4 @@ git commit -m "feat(recourse): jejak agen, papan uang lengkap, dan halaman kasus
 
 - [ ] Ambil tangkapan layar dasbor, kartu perbandingan, dan jejak untuk lampiran proposal (boleh diganti versi akhir nanti).
 - [ ] Bila panitia sudah menjawab soal AI, catat jawabannya di `docs/lomba/catatan-pemakaian-ai.md` dan sesuaikan cara kerja fase 3.
-- [ ] Sintesis wawancara seller selesai, dan keputusannya dicatat (jenis kasus ketiga, risiko nomor 5 rancangan).
+- [x] Sintesis wawancara seller selesai, dan keputusannya dicatat (jenis kasus ketiga, risiko nomor 5 rancangan). Wawancara tidak terlaksana: jenis kasus ketiga diteruskan ke #22 dan #44, dan risiko nomor 5 ditulis sebagai keterbatasan (`docs/lomba/sintesis-wawancara.md` bagian 4).

@@ -1,6 +1,8 @@
 # Panduan Wawancara Seller
 
 Untuk: seluruh tim. Dipakai pada minggu pertama, 9 sampai 15 Desember 2026.
+
+**Status 15 Desember 2026: wawancara tidak dilakukan.** Tim tidak menemukan seller yang bisa diwawancarai, dan ketua tim memutuskan menggantinya dengan catatan keterbatasan. Hasilnya ada di `docs/lomba/sintesis-wawancara.md`. Aturan klaim dicek dari halaman resmi publik (PR #58), jadi kolom "Catatan kami" di bagian 5 sudah usang. Panduan ini disimpan untuk dipakai bila kelak ada seller yang bisa diwawancarai.
 Sumber: `docs/2026-12-09-ide-a-rancangan.md` bagian 2 ("Yang belum ada") dan bagian 16 (risiko nomor 1, 2, dan 5).
 
 ## 1. Kenapa wawancara ini wajib
