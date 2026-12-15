@@ -6,15 +6,17 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 15 Desember 2026, saat basis data diganti dari Neon ke Supabase.
+Diperbarui terakhir: 15 Desember 2026, saat #6 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** #5 lewat PR #60 (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 masih terbuka: bagian kodenya masuk lewat PR #59, tinggal langkah 10 (proyek Supabase dan deploy Vercel). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #15 (kode, `inti`), #22 (keputusan, dikunci 16 Desember), dan #54 (keputusan). Tipe `MetaLangkah` yang dipakai #15 sudah ada di `development`, tetapi percobaannya butuh kunci API Gemini. #7 dipegang Adriel: langkah 1 sampai 8 masuk lewat PR #61, tinggal migrasi ke Supabase, dua perbaikan `klien.ts` di komentar #7, dan cek produksi. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
+- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya masih halaman bawaan Next.js dan `/api/kesehatan` tanpa pemeriksaan basis data. Proyek Supabase ada di Singapura dan masih kosong
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
+  - Dari #7 lewat PR #61, baru di `development`: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -22,7 +24,7 @@ Diperbarui terakhir: 15 Desember 2026, saat basis data diganti dari Neon ke Supa
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** proyek Supabase, deploy Vercel, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, dan endpoint kesehatan
+- **Belum ada:** tabel di Supabase, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, dan lapisan basis data dari #7
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
@@ -57,6 +59,15 @@ Diperbarui terakhir: 15 Desember 2026, saat basis data diganti dari Neon ke Supa
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #6 Lengkapi kerangka: galat API, endpoint kesehatan, LICENSE, proyek Supabase, dan deploy Vercel (15 Desember 2026)
+
+- **PR:** #59 (kode, oleh Adriel) dan PR rilis #63. Proyek Supabase dan Vercel disiapkan Dion, dengan bantuan AI: ya, untuk kode langkah 4 sampai 9, panduan deploy, dan pengecekan
+- **Sekarang berfungsi:** https://recourse-lemon.vercel.app/api/kesehatan menjawab `{"ok":true}` dari region `sin1`. Kedua alamat Supabase bisa disambung dari lokal (PostgreSQL 17.12), dan transaksi Drizzle lewat port 6543 berhasil.
+- **Keputusan saat mengerjakan:** basis data memakai Supabase, bukan Neon (K-10, PR #62). Adriel mengerjakan #7 di lokal sebelum deploy selesai.
+- **Beda dari rencana:** skrip `typecheck` menjadi `next typegen && tsc --noEmit`. Deploy pertama lewat PR rilis, karena `main` hanya menerima rilis.
+- **Jebakan:** region bawaan fungsi Vercel adalah Washington (`iad1`). Paket Hobby hanya boleh satu region, jadi hilangkan centang `iad1` dulu, simpan, lalu redeploy. Region dicek dari kepala `x-vercel-id`: kode kedua adalah region fungsi. Perubahan variabel juga baru berlaku setelah redeploy. Region Supabase tidak bisa diganti setelah proyek dibuat.
+- **Sisa:** koneksi basis data dari Vercel belum teruji dan dicek di #7. Isi variabel di Vercel dan Data API yang dimatikan dikonfirmasi Dion, tidak dicek lewat alat. Variabel Gemini menyusul di #15 dan #16. Temuan 60 terjawab (pratinjau Vercel memakai login), tinggal dicatat di #54.
 
 ### #5 Wawancara 3 sampai 5 seller dan cocokkan aturan klaim (15 Desember 2026)
 

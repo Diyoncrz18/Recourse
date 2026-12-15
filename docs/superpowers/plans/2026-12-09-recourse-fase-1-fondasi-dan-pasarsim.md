@@ -151,7 +151,7 @@ Expected: PASS, 3 uji.
 
 - [x] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
 
-- [ ] **Step 10: Repo publik dan deploy kosong**
+- [x] **Step 10: Repo publik dan deploy kosong**
 
 Dikerjakan anggota tim dengan akun atas nama sendiri:
 1. Buat repo publik di GitHub, lalu `git push`.
@@ -161,7 +161,7 @@ Dikerjakan anggota tim dengan akun atas nama sendiri:
 
 Expected: `{"ok":true}`.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add -A

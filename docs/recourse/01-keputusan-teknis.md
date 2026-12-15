@@ -124,7 +124,7 @@ Keputusan tambahan yang muncul saat merinci:
 
 ### K-09 Dua lingkungan saja
 
-- **Masalah.** Aplikasi memanggil PasarSim lewat alamat publiknya sendiri. Deployment pratinjau Vercel biasanya berpelindung login, sehingga panggilan ke diri sendiri gagal [belum diuji].
+- **Masalah.** Aplikasi memanggil PasarSim lewat alamat publiknya sendiri. Deployment pratinjau Vercel berpelindung login (dicek 15 Desember 2026: pratinjau `development` dialihkan ke halaman login Vercel), sehingga panggilan ke diri sendiri gagal.
 - **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau. Cabang `development` (ditambahkan 13 Desember 2026) diuji di lokal dan masuk produksi lewat PR rilis ke `main` (`05-aturan-penulisan-kode.md` bagian 14).
 
 ### K-10 Basis data di Supabase
@@ -250,7 +250,7 @@ Angka tiga pagar terakhir adalah titik awal [asumsi]. Sesuaikan setelah tahu har
 
 1. Salin keduanya dari tombol **Connect** di dashboard proyek: *Transaction pooler* (port 6543) dan *Session pooler* (port 5432). Nama host tidak bisa ditebak dari region, jadi jangan diketik sendiri [resmi].
 2. Jangan memakai *Direct connection*. Di paket gratis alamat itu hanya bisa dijangkau lewat IPv6 [resmi].
-3. Tambahkan `?uselibpqcompat=true&sslmode=require` di ujung keduanya. Tanpa itu `pg` menyambung tanpa enkripsi. Dengan `sslmode=require` saja, `pg` 8 ikut memeriksa sertifikat dan diperkirakan menolak sertifikat Supabase [belum diuji]. Pilihan ini mengenkripsi koneksi tanpa memeriksa identitas server.
+3. Tambahkan `?uselibpqcompat=true&sslmode=require` di ujung keduanya. Tanpa itu `pg` menyambung tanpa enkripsi. Dengan `sslmode=require` saja, `pg` 8 ikut memeriksa sertifikat dan menolak sertifikat Supabase dengan galat `SELF_SIGNED_CERT_IN_CHAIN` (diuji 15 Desember 2026). Pilihan ini mengenkripsi koneksi tanpa memeriksa identitas server.
 4. Pakai kata sandi basis data yang hanya berisi huruf dan angka, supaya tidak perlu diubah ke bentuk aman URL.
 
 ## 7. Konvensi kode
