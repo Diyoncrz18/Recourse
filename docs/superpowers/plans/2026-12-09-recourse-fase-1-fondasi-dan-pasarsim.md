@@ -106,7 +106,8 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // Uji basis data menyalakan PGlite dan menjalankan migrasi tiap uji, 3 sampai 6 detik, melewati batas bawaan 5 detik.
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 20_000 },
 });
 ```
 
@@ -218,7 +219,16 @@ import { Pool } from 'pg';
 import * as skema from '@/db/skema';
 import type { Db } from '@/db/tipe';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Batas waktu supaya basis data yang diam berujung galat (503 di /api/kesehatan), bukan menggantung.
+// connectionTimeoutMillis untuk menyambung, query_timeout untuk kueri di koneksi yang sudah terbuka.
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 5000,
+  query_timeout: 10_000,
+});
+// Tanpa ini, koneksi menganggur yang putus menjadi uncaughtException.
+// Catat pesannya saja: pg-pool menempelkan objek klien (host, pengguna) ke galat ini.
+pool.on('error', (e) => console.error('Koneksi basis data menganggur putus:', e.message));
 // Vercel menutup koneksi menganggur sebelum fungsi dibekukan, supaya pool tidak bocor.
 attachDatabasePool(pool);
 export const db: Db = drizzle({ client: pool, schema: skema });
@@ -379,6 +389,8 @@ Expected: PASS, 12 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
+
+Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Langkah ini dicentang setelah rilis ke `main` dan produksi menjawab sama.
 
 - [ ] **Step 10: Commit**
 
