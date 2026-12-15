@@ -82,9 +82,9 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 
 | No | Judul | Rencana | Jalur | Label lain | Butuh | Selesai bila |
 |---|---|---|---|---|---|---|
-| 6 | Lengkapi kerangka: galat API, endpoint kesehatan, LICENSE, deploy Neon dan Vercel | F1 T1 | semua | | - | `/api/kesehatan` di produksi menjawab `{"ok":true}`. Langkah 1 sampai 3 dan sebagian langkah 9 sudah ada di commit `0ff2aa3` |
-| 7 | Skema basis data, migrasi, bantuan uji, dan uji batas modul | F1 T2 | semua | | 6 | Migrasi jalan di Neon, dan `/api/kesehatan` ikut memeriksa basis data |
-| 8 | Aturan klaim | F1 T3 | simulator-data | inti | 7 | Tabel aturan terisi di Neon |
+| 6 | Lengkapi kerangka: galat API, endpoint kesehatan, LICENSE, proyek Supabase, dan deploy Vercel | F1 T1 | semua | | - | `/api/kesehatan` di produksi menjawab `{"ok":true}`. Langkah 1 sampai 3 dan sebagian langkah 9 sudah ada di commit `0ff2aa3` |
+| 7 | Skema basis data, migrasi, bantuan uji, dan uji batas modul | F1 T2 | semua | | 6 | Migrasi jalan di Supabase, dan `/api/kesehatan` ikut memeriksa basis data |
+| 8 | Aturan klaim | F1 T3 | simulator-data | inti | 7 | Tabel aturan terisi di Supabase |
 | 9 | Kalkulator nilai klaim | F1 T4 | simulator-data | inti | 8 | Uji kalkulator lulus |
 | 10 | Data benih PasarSim | F1 T5 | simulator-data | | 8 | Uji benih lulus |
 | 11 | PasarSim: toko, otentikasi, jam, dan API baca | F1 T6 | simulator-data | | 7, 10 | Delapan Route Handler baca lulus uji |
@@ -163,7 +163,7 @@ Issue yang dipotong ditutup dengan alasan "dipotong", bukan dihapus, dan pemoton
 
 1. **Fase 4 diurutkan ulang supaya yang wajib lebih dulu.** Rencana fase 4 menaruh selisih berat di Task 1. Di sini selisih berat (#48) dikerjakan setelah pagar biaya, reset demo, dan beranda. Akibatnya #45 dan #46 memakai angka uji fase 3, lalu #48 memperbaruinya lewat langkah "perbarui angka di uji lama".
 2. **Task 4 fase 4 dipecah dua**: beranda (#47, wajib) dan putar ulang (#49, boleh dipotong). Uji `tests/app/halaman-publik.test.ts` ikut dibagi menurut halamannya. Pita pagar biaya di #45 menautkan ke `/putar-ulang`, jadi tautan itu baru hidup setelah #49.
-3. **Task 1 fase 1 (#6) sebagian sudah selesai** di commit `0ff2aa3`: proyek Next.js, dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara. Sisanya galat API, endpoint kesehatan, `LICENSE`, serta proyek Neon dan Vercel.
+3. **Task 1 fase 1 (#6) sebagian sudah selesai** di commit `0ff2aa3`: proyek Next.js, dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara. Sisanya galat API, endpoint kesehatan, `LICENSE`, serta proyek Supabase dan Vercel.
 4. **Sembilan issue nonkode ditambahkan** dari indeks bagian 5 dan bagian "Pekerjaan nonkode" di tiap rencana fase.
 
 ## 8. Risiko jadwal

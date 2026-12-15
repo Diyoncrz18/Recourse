@@ -8,7 +8,7 @@
 
 **Architecture:** Satu proyek Next.js berisi dua sisi yang hanya berbicara lewat HTTP: Recourse (detektor, agen, dasbor) dan PasarSim (pasar tiruan dan panelnya). Keduanya memakai satu PostgreSQL dengan tabel terpisah. Aturan bisnis ditulis sebagai fungsi murni di `src/inti/` dan diuji tanpa basis data.
 
-**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Neon, Drizzle ORM 0.45 dengan `pg`, Zod 4, `@google/genai` 3.8, Vitest 5 dengan PGlite, Vercel.
+**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, `@google/genai` 3.8, Vitest 5 dengan PGlite, Vercel.
 
 **Spec:** `docs/2026-12-09-ide-a-rancangan.md` (rancangan), dirinci oleh `docs/recourse/01-keputusan-teknis.md`, `02-model-data.md`, `03-kontrak-api.md`, dan `04-spesifikasi-agen.md`. Pelaksana membaca kelimanya. Bila rencana ini berbeda dengan dokumen itu, dokumen itu yang berlaku.
 
@@ -155,8 +155,8 @@ Expected: PASS, 3 uji.
 
 Dikerjakan anggota tim dengan akun atas nama sendiri:
 1. Buat repo publik di GitHub, lalu `git push`.
-2. Buat proyek Neon. Salin alamat koneksi *pooled* dan *unpooled*.
-3. Impor repo ke Vercel. Isi variabel lingkungan produksi. `APP_URL` berisi alamat produksi, `PASARSIM_URL` berisi alamat produksi ditambah `/sim/api/v1`.
+2. Buat proyek Supabase di region Singapura (`ap-southeast-1`), karena region tidak bisa diganti sesudahnya. Matikan Data API. Siapkan dua alamat koneksi menurut `01-keputusan-teknis.md` bagian 6.
+3. Impor repo ke Vercel, lalu atur region fungsi ke Singapura (`sin1`) supaya dekat dengan basis data. Isi variabel lingkungan produksi. `APP_URL` berisi alamat produksi, `PASARSIM_URL` berisi alamat produksi ditambah `/sim/api/v1`.
 4. Buka `https://<alamat-produksi>/api/kesehatan`.
 
 Expected: `{"ok":true}`.
@@ -345,7 +345,7 @@ Expected: PASS, 10 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi
 
 - [ ] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak.
 
-- [ ] **Step 9: Migrasi ke Neon dan cek produksi**
+- [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
@@ -462,7 +462,7 @@ Expected: FAIL karena modul belum ada.
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
 
-- [ ] **Step 6: Isi tabel di Neon**
+- [ ] **Step 6: Isi tabel di Supabase**
 
 Run: `npm run benih:aturan`
 Expected: keluaran "16 baris aturan".

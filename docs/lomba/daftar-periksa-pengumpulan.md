@@ -137,7 +137,8 @@ Sesudah batas pengumpulan, kode, arsitektur, dan fitur inti tidak boleh diubah.
 | Reset dan penambahan akun demo berdata *dummy* | |
 | Merekam video cadangan | |
 
-- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo Gemini. Bagi giliran antar anggota.
+- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo Gemini. Bagi giliran antar anggota. Jangan dilewati: pengecekan ini juga menjaga proyek Supabase gratis supaya tidak dijeda karena sepi (`docs/recourse/01-keputusan-teknis.md` K-10).
+- [ ] Bila basis data Supabase terlanjur dijeda, pemilik akun membuka dashboard dan menekan **Resume project**, lalu jalankan `cek-kesehatan` lagi.
 - [ ] Bila ragu apakah suatu tindakan termasuk perawatan, tanya panitia dulu.
 
 ## 11. Bila lolos final
