@@ -6,9 +6,10 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 15 Desember 2026, saat #6 ditutup.
+Diperbarui terakhir: 16 Desember 2026, saat #22 ditutup.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
+- **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup, dan #22 tidak lagi termasuk issue siap di bawah
 - **Issue terakhir ditutup:** #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #15 (kode, `inti`), #22 (keputusan, dikunci 16 Desember), dan #54 (keputusan). Tipe `MetaLangkah` yang dipakai #15 sudah ada di `development`, tetapi percobaannya butuh kunci API Gemini. #7 dipegang Adriel: langkah 1 sampai 8 masuk lewat PR #61, tinggal migrasi ke Supabase, dua perbaikan `klien.ts` di komentar #7, dan cek produksi. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
@@ -57,6 +58,15 @@ Diperbarui terakhir: 15 Desember 2026, saat #6 ditutup.
 **Bentrok saat merge:** simpan semua catatan dari kedua sisi, lalu tulis ulang bagian 1 dari keadaan issue di GitHub (`gh issue list --state all`).
 
 ## 3. Catatan per issue
+
+### #22 Kunci jenis kasus ketiga, beserta #44 dan #48 yang dipotong (16 Desember 2026)
+
+- **PR:** tidak ada, hanya dokumen dan langsung ke `development`. Diputuskan oleh Dion, dengan bantuan AI: ya, untuk menghitung dampak, memberi saran, dan menyesuaikan dokumen
+- **Sekarang berfungsi:** jenis kasus dikunci menjadi paket hilang dan retur. Selisih berat dipotong tanpa pengganti, jadi #44 dan #48 ikut ditutup. Alasan: M1 baru selesai 1 dari 17 issue, nilainya Rp4.140 dari Rp951.140 (sekitar 0,4%) di data demo, dan angka aturannya masih `asumsi`.
+- **Keputusan saat mengerjakan:** mandat hanya menerima `paket_hilang`. Kalimat mandat tentang selisih berat ditolak (kalimat uji 5). Nilai enum, kolom, baris aturan, dan data contoh salah timbang dibiarkan (`02` bagian 2 dan 6.3).
+- **Beda dari rencana:** angka uji memakai angka fase 3 sampai akhir: 8 kasus, 4 run, ditemukan Rp947.000. Isi Task 1 fase 4 dihapus dan masih ada di commit `9c1b0e3`. Tombol "Salah timbang", unggah `foto_timbangan`, dan webhook `pencairan.dipotong` ikut hilang dari `03`.
+- **Jebakan:** kolom `mandat.jenis_kasus` di `skema.ts` bertipe `JenisKasus[]`, lebih luas daripada `DrafMandat`. Sempitkan saat mengerjakan #35.
+- **Sisa:** aturan resmi Shopee dan TikTok Shop untuk selisih berat masuk saran pengembangan di proposal bagian G (#52). Bagian B (#34) hanya menyebut dua masalah, tanpa potongan yang keliru.
 
 Terbaru di atas.
 

@@ -59,7 +59,7 @@ Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persi
 | [fase 1: fondasi dan PasarSim](superpowers/plans/2026-12-09-recourse-fase-1-fondasi-dan-pasarsim.md) | 9 sampai 15 Des | Proyek ter-*deploy*, simulator pasar, detektor paket hilang, loop agen dengan satu alat | 15 |
 | [fase 2: paket hilang](superpowers/plans/2026-12-09-recourse-fase-2-paket-hilang.md) | 16 sampai 22 Des | Satu kasus paket hilang dari temuan sampai dana masuk, dengan kartu persetujuan | 11 |
 | [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
-| [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 7 |
+| [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 6 (Task 1 dipotong) |
 
 Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33. Posisi pengerjaan terakhir, beserta keputusan, jebakan, dan sisa pekerjaan tiap issue yang ditutup, dicatat di [progres-pengerjaan.md](progres-pengerjaan.md).
 
@@ -118,8 +118,8 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 | 5 | Pendaftaran lomba. **Selesai (#4):** status diterima per 13 Des 2026, dicek ketua di Dashboard Peserta. Bukti di folder tim, subfolder Pendaftaran. Tim terdaftar `git push --force`, ketua Dion Kobi, empat anggota tercantum. Nama persisnya ada di `lomba/daftar-periksa-pengumpulan.md` | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
 | 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |
 | 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara. **Diputuskan 15 Des (#5):** wawancara tidak terlaksana. Angka diambil dari halaman resmi publik Shopee dan TikTok Shop (PR #58), dan keterbatasannya ditulis di proposal (`lomba/sintesis-wawancara.md`) | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
-| 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
-| 9 | Selisih berat dikerjakan atau dipotong | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
+| 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong. **Diputuskan 16 Des (#22):** dipotong tanpa pengganti. Recourse menangani paket hilang dan retur (rancangan bagian 6.1) | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
+| 9 | Selisih berat dikerjakan atau dipotong. **Terjawab 16 Des (#22):** dipotong, #44 dan #48 ditutup | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
 | 10 | Pembekuan fitur | 3 Jan | Tidak ada waktu untuk video, proposal, dan poster |
 
 ## 6. Yang belum diuji

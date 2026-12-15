@@ -211,7 +211,7 @@ Catatan argumen:
 - `nomor_pesanan` harus termasuk `kasus.nomor_pesanan`. Bila tidak, jawabannya galat `BUKAN_PESANAN_KASUS`.
 - `alasan` pada alat berpagar adalah "kenapa agen yakin", 10 sampai 300 karakter, dan tampil di kartu persetujuan.
 - `alasan_tanggapan` pada `tanggapi_retur` adalah teks yang dikirim ke pasar, 10 sampai 500 karakter.
-- `minta_bukti` hanya menerima jenis yang ada di aturan kasus itu dan bisa diunggah, yaitu `foto_paket` dan `foto_timbangan`. Jenis lain dijawab galat `BUKTI_TIDAK_BISA_DIMINTA`. Bila semua jenis yang diminta ternyata sudah ada, alat langsung menjawab `{ status: 'sudah_ada' }` tanpa menjeda.
+- `minta_bukti` hanya menerima jenis yang ada di aturan kasus itu dan bisa diunggah, yaitu `foto_paket`. Jenis lain dijawab galat `BUKTI_TIDAK_BISA_DIMINTA`. Bila semua jenis yang diminta ternyata sudah ada, alat langsung menjawab `{ status: 'sudah_ada' }` tanpa menjeda.
 - `ajukan_klaim` butuh draf dari `susun_klaim`. Tanpa draf, jawabannya galat `DRAF_BELUM_ADA` sebelum gerbang dipanggil.
 - `ajukan_klaim` mengirim `nilai_diminta = kasus.nilai_klaim`, teks dari draf, dan daftar bukti berupa berkas terbaru tiap jenis yang ada.
 
@@ -231,10 +231,10 @@ function alatTersedia(jenis: JenisKasus, status: StatusKasus,
 |---|---|
 | `rencanaAda` salah | hanya `buat_rencana` |
 | `pertanyaanTerbuka` benar | hanya `jawab_pemilik` |
-| Paket hilang atau selisih berat, `terbuka` | dasar, `hitung_nilai_klaim`, `cari_bukti`, `periksa_foto`, `minta_bukti`, `susun_klaim`, `ajukan_klaim`, `tutup_kasus_tanpa_hasil` |
-| Paket hilang atau selisih berat, `ditawar_sebagian` | dasar, `hitung_nilai_klaim`, `cek_status_klaim`, `terima_kompensasi_sebagian`, `tutup_kasus_tanpa_hasil` |
-| Paket hilang atau selisih berat, `ditolak` | dasar, `cek_status_klaim`, `cari_bukti`, `periksa_foto`, `minta_bukti`, `ajukan_banding`, `tutup_kasus_tanpa_hasil` |
-| Paket hilang atau selisih berat, `disetujui` | dasar, `cek_status_klaim`, `selesaikan_kasus` |
+| Paket hilang, `terbuka` | dasar, `hitung_nilai_klaim`, `cari_bukti`, `periksa_foto`, `minta_bukti`, `susun_klaim`, `ajukan_klaim`, `tutup_kasus_tanpa_hasil` |
+| Paket hilang, `ditawar_sebagian` | dasar, `hitung_nilai_klaim`, `cek_status_klaim`, `terima_kompensasi_sebagian`, `tutup_kasus_tanpa_hasil` |
+| Paket hilang, `ditolak` | dasar, `cek_status_klaim`, `cari_bukti`, `periksa_foto`, `minta_bukti`, `ajukan_banding`, `tutup_kasus_tanpa_hasil` |
+| Paket hilang, `disetujui` | dasar, `cek_status_klaim`, `selesaikan_kasus` |
 | Retur, `terbuka` | dasar, `ambil_retur`, `cari_bukti`, `periksa_foto`, `tanggapi_retur` |
 | Status lain | kosong |
 
@@ -301,10 +301,10 @@ Tahap yang sah per aksi:
 
 | Aksi | Jenis kasus | Status kasus |
 |---|---|---|
-| `ajukan_klaim` | paket hilang, selisih berat | `terbuka` |
-| `terima_kompensasi_sebagian` | paket hilang, selisih berat | `ditawar_sebagian` |
-| `ajukan_banding` | paket hilang, selisih berat | `ditolak` |
-| `tutup_kasus_tanpa_hasil` | paket hilang, selisih berat | `terbuka`, `ditawar_sebagian`, `ditolak` |
+| `ajukan_klaim` | paket hilang | `terbuka` |
+| `terima_kompensasi_sebagian` | paket hilang | `ditawar_sebagian` |
+| `ajukan_banding` | paket hilang | `ditolak` |
+| `tutup_kasus_tanpa_hasil` | paket hilang | `terbuka`, `ditawar_sebagian`, `ditolak` |
 | `tanggapi_retur` | retur | `terbuka` |
 
 Akibat tiap hasil:
@@ -326,14 +326,14 @@ Kartu persetujuan dibuat oleh fungsi murni `bangunKartu` di `src/inti/kartu.ts` 
 
 ```ts
 type DrafMandat = {
-  jenis_kasus: ('paket_hilang' | 'selisih_berat')[];   // minimal satu
+  jenis_kasus: 'paket_hilang'[];   // minimal satu
   aksi_agen: 'ajukan_klaim' | 'terima_kompensasi_sebagian' | 'tutup_kasus_tanpa_hasil';
   syarat: { nilai_min?: number; nilai_maks?: number; persen_min?: number };
   keputusan: 'jalankan_sendiri' | 'wajib_izin' | 'abaikan';
 };
 ```
 
-- `retur` tidak pernah sah sebagai `jenis_kasus`.
+- `retur` tidak pernah sah sebagai `jenis_kasus`. `selisih_berat` juga ditolak, karena fiturnya dipotong (#22).
 - `abaikan` hanya sah bersama `ajukan_klaim`.
 - `persen_min` hanya sah bersama `terima_kompensasi_sebagian`, nilainya 1 sampai 100.
 - `nilai_min` dan `nilai_maks` berupa bilangan bulat 0 sampai 100.000.000 dan bersifat inklusif. Bila keduanya ada, `nilai_min` tidak boleh lebih besar.
@@ -372,7 +372,7 @@ Model diminta mengisi skema ini lewat keluaran terstruktur:
 
 ```ts
 { bisa_dipetakan: boolean; penjelasan: string;
-  jenis_kasus: ('paket_hilang' | 'selisih_berat' | 'retur')[];
+  jenis_kasus: ('paket_hilang' | 'retur')[];
   aksi_agen: AksiMandat | null; keputusan: KeputusanMandat | null;
   nilai_min: number | null; nilai_maks: number | null; persen_min: number | null }
 ```
@@ -393,11 +393,12 @@ Semua batas bersifat inklusif:
 - "di bawah X" berarti nilai_maks = X - 1. "sampai X" atau "maksimal X" berarti nilai_maks = X.
 - "di atas X" berarti nilai_min = X + 1. "minimal X" berarti nilai_min = X.
 - "ribu" berarti dikali 1.000, "juta" dikali 1.000.000.
-Bila kalimat tidak menyebut jenis kasus, isi kedua jenis: paket_hilang dan selisih_berat.
+Bila kalimat tidak menyebut jenis kasus, isi paket_hilang.
 Isi bisa_dipetakan = false dan jelaskan alasannya dengan satu kalimat sopan bila:
 - kalimat tidak menyebut aksi yang jelas,
 - kalimat memakai ukuran tanpa angka seperti "kecil" atau "mahal",
-- kalimat meminta hal di luar tiga aksi itu.
+- kalimat meminta hal di luar tiga aksi itu,
+- kalimat tentang kasus selain paket hilang dan retur, misalnya selisih berat.
 Jangan menebak angka. Jangan menambah syarat yang tidak ditulis pemilik.
 ```
 
@@ -410,14 +411,14 @@ Target rancangan: 13 dari 15 benar. Benar berarti bentuk terstrukturnya sama per
 | 1 | Klaim paket hilang di bawah 150 ribu langsung ajukan saja | paket hilang, `ajukan_klaim`, `nilai_maks: 149999`, `jalankan_sendiri` |
 | 2 | Kalau paket hilang nilainya sampai Rp200.000, ajukan sendiri tanpa tanya saya | paket hilang, `ajukan_klaim`, `nilai_maks: 200000`, `jalankan_sendiri` |
 | 3 | Klaim paket hilang di atas 500 ribu harus tanya saya dulu | paket hilang, `ajukan_klaim`, `nilai_min: 500001`, `wajib_izin` |
-| 4 | Abaikan klaim di bawah Rp15.000 | kedua jenis, `ajukan_klaim`, `nilai_maks: 14999`, `abaikan` |
-| 5 | Selisih berat di bawah 5 ribu tidak usah diurus | selisih berat, `ajukan_klaim`, `nilai_maks: 4999`, `abaikan` |
-| 6 | Kalau ekspedisi menawarkan ganti rugi minimal 80 persen, terima saja | kedua jenis, `terima_kompensasi_sebagian`, `persen_min: 80`, `jalankan_sendiri` |
-| 7 | Tawaran kompensasi sebagian selalu tanyakan ke saya | kedua jenis, `terima_kompensasi_sebagian`, tanpa syarat, `wajib_izin` |
-| 8 | Semua klaim selisih berat ajukan otomatis | selisih berat, `ajukan_klaim`, tanpa syarat, `jalankan_sendiri` |
+| 4 | Abaikan klaim di bawah Rp15.000 | paket hilang, `ajukan_klaim`, `nilai_maks: 14999`, `abaikan` |
+| 5 | Selisih berat di bawah 5 ribu tidak usah diurus | ditolak: bukan paket hilang atau retur |
+| 6 | Kalau ekspedisi menawarkan ganti rugi minimal 80 persen, terima saja | paket hilang, `terima_kompensasi_sebagian`, `persen_min: 80`, `jalankan_sendiri` |
+| 7 | Tawaran kompensasi sebagian selalu tanyakan ke saya | paket hilang, `terima_kompensasi_sebagian`, tanpa syarat, `wajib_izin` |
+| 8 | Semua klaim paket hilang ajukan otomatis | paket hilang, `ajukan_klaim`, tanpa syarat, `jalankan_sendiri` |
 | 9 | Klaim paket hilang antara 50 ribu dan 300 ribu ajukan sendiri | paket hilang, `ajukan_klaim`, `nilai_min: 50000`, `nilai_maks: 300000`, `jalankan_sendiri` |
 | 10 | Paket hilang di bawah 20 ribu yang tidak bisa dilanjutkan, tutup saja | paket hilang, `tutup_kasus_tanpa_hasil`, `nilai_maks: 19999`, `jalankan_sendiri` |
-| 11 | Jangan pernah menutup kasus tanpa izin saya | kedua jenis, `tutup_kasus_tanpa_hasil`, tanpa syarat, `wajib_izin` |
+| 11 | Jangan pernah menutup kasus tanpa izin saya | paket hilang, `tutup_kasus_tanpa_hasil`, tanpa syarat, `wajib_izin` |
 | 12 | Retur dari pembeli di bawah 50 ribu terima saja | ditolak: retur |
 | 13 | Urus semuanya, saya percaya | ditolak: tidak menyebut aksi |
 | 14 | Yang kecil-kecil abaikan saja | ditolak: tanpa angka |
@@ -427,11 +428,11 @@ Kalimat 4, 9, dan 10 sengaja dibuat rawan: tanpa jenis kasus, dua batas, dan sya
 
 ### 8.5 Mandat saat kasus dibuka
 
-Saat sinkronisasi membuka kasus paket hilang atau selisih berat, kode memanggil `pilihMandat` untuk aksi `ajukan_klaim`. Bila hasilnya `abaikan`, kasus langsung berstatus `diabaikan`. Sebuah run tetap dicatat, langsung berstatus `selesai` dengan `DIABAIKAN`, berisi satu catatan dan satu baris `catatan_aksi`, tanpa memanggil model.
+Saat sinkronisasi membuka kasus paket hilang, kode memanggil `pilihMandat` untuk aksi `ajukan_klaim`. Bila hasilnya `abaikan`, kasus langsung berstatus `diabaikan`. Sebuah run tetap dicatat, langsung berstatus `selesai` dengan `DIABAIKAN`, berisi satu catatan dan satu baris `catatan_aksi`, tanpa memanggil model.
 
 ### 8.6 Koreksi menjadi aturan
 
-`tawaranDariKoreksi` hanya mengenal satu pola, yaitu contoh di rancangan: pemilik menolak `ajukan_klaim` untuk kasus bernilai X. Hasilnya kalimat "Abaikan klaim <jenis kasus> di bawah Rp<batas>", dengan `batas = (floor(X / 5000) + 1) x 5000`. Contoh: X 12.000 menjadi 15.000, X 15.000 menjadi 20.000, X 4.140 menjadi 5.000. Pola lain mengembalikan `null`.
+`tawaranDariKoreksi` hanya mengenal satu pola, yaitu contoh di rancangan: pemilik menolak `ajukan_klaim` untuk kasus bernilai X. Hasilnya kalimat "Abaikan klaim paket hilang di bawah Rp<batas>", dengan `batas = (floor(X / 5000) + 1) x 5000`. Contoh: X 12.000 menjadi 15.000, X 15.000 menjadi 20.000, X 4.000 menjadi 5.000. Pola lain mengembalikan `null`.
 
 Kalimat itu ditawarkan di layar. Bila pemilik menerimanya, kalimat dikirim ke `POST /api/mandat` dengan `asal_persetujuan_id`, lalu melewati lima langkah yang sama dengan mandat biasa.
 
@@ -518,13 +519,13 @@ function validasiTeksKlaim(teks: string, angkaSah: number[], nilaiWajib: number)
 - Panjang teks 50 sampai 1.500 karakter.
 - Setiap jumlah rupiah di dalam teks, yaitu "Rp" (huruf besar atau kecil, boleh diikuti satu spasi) lalu angka dengan atau tanpa titik ribuan, harus termasuk `angkaSah`.
 - `nilaiWajib`, yaitu nilai klaim, harus muncul minimal satu kali.
-- `angkaSah` untuk paket hilang: nilai klaim, harga barang, dan ongkir. Untuk selisih berat ditambah biaya ditagih, biaya seharusnya, dan selisih tiap pesanan.
+- `angkaSah` untuk paket hilang: nilai klaim, harga barang, dan ongkir.
 
 Validator ini dipakai di tiga tempat: `susun_klaim`, argumen `teks` pada `ajukan_banding`, dan teks hasil ubahan pemilik. Batas yang disadari: jumlah uang yang ditulis tanpa "Rp", misalnya "120 ribu", tidak tertangkap. Prompt meminta bentuk "Rp120.000", dan kartu persetujuan selalu menampilkan angka dari kode di samping teks.
 
 ### 10.2 `periksa_foto`
 
-Alat ini memanggil model di luar loop dengan satu gambar, pertanyaan dari agen, dan keluaran terstruktur `{ jawaban: string, meragukan: boolean, alasan_ragu: string | null }`. Instruksinya: jawab hanya dari yang terlihat, katakan "tidak terlihat" bila memang tidak terlihat, dan isi `meragukan = true` bila foto buram, tidak memperlihatkan hal yang ditanyakan, atau tampak bukan foto paket, timbangan, atau barang.
+Alat ini memanggil model di luar loop dengan satu gambar, pertanyaan dari agen, dan keluaran terstruktur `{ jawaban: string, meragukan: boolean, alasan_ragu: string | null }`. Instruksinya: jawab hanya dari yang terlihat, katakan "tidak terlihat" bila memang tidak terlihat, dan isi `meragukan = true` bila foto buram, tidak memperlihatkan hal yang ditanyakan, atau tampak bukan foto paket atau barang.
 
 Hasilnya disimpan di `bukti.catatan_periksa` dan selalu ditampilkan ke pemilik di kartu, karena model bisa salah baca. Tanda `meragukan` hanya punya satu akibat: gerbang nomor 6 menaikkan `ajukan_klaim` ke pemilik. Tanda itu tidak bisa meloloskan apa pun.
 
@@ -594,7 +595,6 @@ type TemuanKasus = {
 };
 function deteksiPaketHilang(pesanan: Pesanan[], pencairan: BarisPencairan[], aturan: AturanKlaim[], sekarang: Date): TemuanKasus[];
 function deteksiRetur(retur: Retur[], pesanan: Pesanan[], sekarang: Date): TemuanKasus[];
-function deteksiSelisihBerat(pesanan: Pesanan[], pencairan: BarisPencairan[], aturan: AturanKlaim[], sekarang: Date): TemuanKasus[];
 ```
 
 3. Simpan temuan baru dengan `INSERT ... ON CONFLICT (toko_id, kunci_sumber) DO NOTHING RETURNING`. Hanya pemanggil yang berhasil menyisipkan yang meneruskan ke langkah 4, sehingga dua sinkronisasi bersamaan tidak membuat run ganda.
@@ -609,7 +609,6 @@ function deteksiSelisihBerat(pesanan: Pesanan[], pencairan: BarisPencairan[], at
 |---|---|---|---|
 | Paket hilang | Tidak ada baris `ganti_rugi` untuk pesanan itu, dan (status `hilang`, atau status bukan `terkirim` dan `sekarang >= estimasi_tiba + ambang_macet_hari x 24 jam`) | `dikirim_pada` pesanan, sesuai titik hitung di aturan Shopee (`02-model-data.md` bagian 6.1) | Nilai Rp0 atau tanpa baris aturan: tidak dibuka. Tenggat sudah lewat: `status_awal = 'hangus'` |
 | Retur | Retur `menunggu`: kasus `terbuka`. Retur `diterima_otomatis` dalam 30 hari terakhir: kasus `lolos_otomatis` | `dibuat_pada` retur | `nilai_klaim` kosong. Retur yang sudah ditanggapi bukan kasus |
-| Selisih berat | `berat_ditagih_gram - berat_produk_gram > toleransi_berat_gram` dan selisih biayanya lebih dari 0 | Tanggal potongan paling awal di kelompoknya | Digabung per jasa kirim per minggu ISO (WIB) dari tanggal potongan. Tanggal potongan adalah `dicatat_pada` baris `biaya_logistik` terakhir pesanan itu |
 
 Semua langkah idempoten. Menjalankan sinkronisasi dua kali berturut-turut tanpa perubahan di PasarSim tidak mengubah satu baris pun.
 

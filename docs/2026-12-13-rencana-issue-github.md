@@ -98,7 +98,7 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 | 19 | Panel PasarSim | F1 T13 | simulator-data, frontend | | 12, 18 | Di produksi, "Hilangkan paket" memunculkan kasus baru di dasbor lewat webhook |
 | 20 | Riwayat dan pemanggilan tertunda | F1 T14 | agen-backend | inti | 7 | Uji riwayat lulus |
 | 21 | Loop agen dasar | F1 T15 | agen-backend | inti | 15, 17, 20 | Di produksi, loop menulis rencana dan memanggil alat baca dengan model sungguhan |
-| 22 | Kunci jenis kasus ketiga | Indeks 5 no. 8 | semua | keputusan | 5 | Tetap selisih berat, diganti, atau dipotong. Dicatat paling lambat 16 Des |
+| 22 | Kunci jenis kasus ketiga | Indeks 5 no. 8 | semua | keputusan | 5 | Tetap selisih berat, diganti, atau dipotong. Dicatat paling lambat 16 Des. **Hasilnya: dipotong** |
 
 ### M2 MVP 2: Paket hilang ujung ke ujung (target 22 Des)
 
@@ -130,7 +130,7 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 | 41 | `tanggapi_retur` dan batas keras | F3 T7 | agen-backend | inti | 39 | Retur selalu berhenti di kartu, juga saat alasan retur berisi perintah untuk agen |
 | 42 | Tanya agen | F3 T8 | agen-backend, frontend | | 33 | Pemilik bisa bertanya dari kartu dan jawabannya masuk jejak |
 | 43 | Koreksi menjadi aturan | F3 T9 | frontend | garis-potong | 38 | Penolakan pemilik memunculkan tawaran mandat |
-| 44 | Putuskan selisih berat dikerjakan atau dipotong | Indeks 5 no. 9 | semua | keputusan | 22 | Keputusan tercatat paling lambat 29 Des |
+| 44 | Putuskan selisih berat dikerjakan atau dipotong | Indeks 5 no. 9 | semua | keputusan | 22 | Keputusan tercatat paling lambat 29 Des. **Ditutup 16 Des, terjawab di #22** |
 
 ### M4 Pengerasan dan rilis (beku 3 Jan, kumpul 6 Jan)
 
@@ -139,9 +139,9 @@ Kolom "Rencana" menunjuk task di rencana fase: F1 sampai F4 berarti fase 1 sampa
 | 45 | Pagar biaya | F4 T2 | agen-backend | | M3 | Batas panggilan LLM, run per toko, dan toko baru ditegakkan, dan keadaannya tampil di layar |
 | 46 | Kedaluwarsa, akun tetap, dan reset demo | F4 T3 | agen-backend, frontend | | 45 | Dua akun tetap bisa dipakai bersamaan, dan reset di satu akun tidak mengganggu akun lain |
 | 47 | Beranda publik dan jembatan ke dunia nyata | F4 T4 langkah 7 dan 8 | frontend | | M3 | Beranda tampil saat basis data dan Gemini dimatikan |
-| 48 | Selisih berat | F4 T1 | simulator-data, agen-backend | inti, garis-potong | 44 | Dikerjakan hanya bila #44 memutuskan begitu. Angka di uji lama sudah diperbarui |
+| 48 | Selisih berat | F4 T1 | simulator-data, agen-backend | inti, garis-potong | 44 | **Dipotong 16 Des (#22)** |
 | 49 | Putar ulang | F4 T4 langkah 1 sampai 6 | frontend | garis-potong | 47 | `/putar-ulang` tampil saat basis data dan Gemini dimatikan |
-| 50 | Eval dan cek kesehatan | F4 T5 | semua | | 45, 46, dan 48 bila dikerjakan | Sepuluh skenario eval sudah dijalankan terhadap produksi, dan hasilnya tercatat apa adanya di `docs/recourse/hasil-eval.md` |
+| 50 | Eval dan cek kesehatan | F4 T5 | semua | | 45, 46 | Sepuluh skenario eval sudah dijalankan terhadap produksi, dan hasilnya tercatat apa adanya di `docs/recourse/hasil-eval.md` |
 | 51 | README final dan pembekuan `v1.0.0` | F4 T6 | semua | | 45 sampai 50 | Tag `v1.0.0` pada 3 Jan, dan README sudah dicoba di mesin bersih |
 | 52 | Paket pengumpulan | F4 T7 | semua | | 51 | Video, proposal, poster, dan surat orisinalitas terkumpul sebelum pukul 15.00 WIB pada 6 Jan |
 
@@ -152,7 +152,7 @@ Urutan pemotongan mengikuti rancangan bagian 12. Yang paling atas dipotong lebih
 | Urutan | Yang dipotong | Issue | Gantinya |
 |---|---|---|---|
 | 1 | Impor berkas ekspor asli | Tidak ada issue | Memang tidak ada di rencana fase |
-| 2 | Jenis kasus ketiga | #48 | Angka uji kembali ke angka fase 3 (8 kasus, 4 run, ditemukan Rp947.000) |
+| 2 | Jenis kasus ketiga. **Dipotong 16 Des (#22)** | #48 | Angka uji kembali ke angka fase 3 (8 kasus, 4 run, ditemukan Rp947.000) |
 | 3 | Koreksi menjadi aturan | #43 | Mandat tetap ditulis lewat halaman `/mandat` |
 | 4 | Putar ulang publik | #49 | Halaman penjelasan dan video. Tautan ke `/putar-ulang` di pita pagar biaya (#45) ikut dihapus |
 | 5 | Pembacaan foto oleh model | #40 | Foto ditampilkan ke pemilik tanpa komentar agen. Pagar biaya di #45 melewati `foto.ts` |
@@ -161,7 +161,7 @@ Issue yang dipotong ditutup dengan alasan "dipotong", bukan dihapus, dan pemoton
 
 ## 7. Perbedaan dengan rencana fase
 
-1. **Fase 4 diurutkan ulang supaya yang wajib lebih dulu.** Rencana fase 4 menaruh selisih berat di Task 1. Di sini selisih berat (#48) dikerjakan setelah pagar biaya, reset demo, dan beranda. Akibatnya #45 dan #46 memakai angka uji fase 3, lalu #48 memperbaruinya lewat langkah "perbarui angka di uji lama".
+1. **Fase 4 diurutkan ulang supaya yang wajib lebih dulu.** Rencana fase 4 menaruh selisih berat di Task 1. Selisih berat (#48) dipotong pada 16 Desember (#22), jadi fase 4 mulai dari pagar biaya dan semua issue M4 memakai angka uji fase 3.
 2. **Task 4 fase 4 dipecah dua**: beranda (#47, wajib) dan putar ulang (#49, boleh dipotong). Uji `tests/app/halaman-publik.test.ts` ikut dibagi menurut halamannya. Pita pagar biaya di #45 menautkan ke `/putar-ulang`, jadi tautan itu baru hidup setelah #49.
 3. **Task 1 fase 1 (#6) sebagian sudah selesai** di commit `0ff2aa3`: proyek Next.js, dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara. Sisanya galat API, endpoint kesehatan, `LICENSE`, serta proyek Supabase dan Vercel.
 4. **Sembilan issue nonkode ditambahkan** dari indeks bagian 5 dan bagian "Pekerjaan nonkode" di tiap rencana fase.

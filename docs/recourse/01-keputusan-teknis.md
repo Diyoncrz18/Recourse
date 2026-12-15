@@ -38,7 +38,7 @@ Sepuluh hal dari rancangan bagian 15:
 | 6 | Isi data benih | `02-model-data.md` bagian 6 | |
 | 7 | Tempat berkas bukti | Kolom `bytea` di PostgreSQL untuk unggahan (maksimal 1 MB per berkas), berkas statis di `public/contoh/` untuk foto contoh | K-02 |
 | 8 | Cara masuk akun demo | Cookie berisi token toko. Pengunjung menekan "Coba demo". Juri memakai kode akses yang tercantum di README | K-07 |
-| 9 | Ambang hari dan toleransi berat | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim. Toleransi berat 200 gram | `02-model-data.md` bagian 6.1 |
+| 9 | Ambang hari | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim | `02-model-data.md` bagian 6.1 |
 | 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya dikerjakan lewat issue berlabel `jalur:frontend` | Bagian 9 |
 
 Keputusan tambahan yang muncul saat merinci:
@@ -73,7 +73,7 @@ Keputusan tambahan yang muncul saat merinci:
 
 ### K-02 Penyimpanan berkas bukti
 
-- **Masalah.** Foto paket, foto timbangan, dan foto dari pembeli harus bisa diunggah, ditampilkan, dan dikirim ke Gemini. Rancangan bagian 10 menjanjikan satu-satunya layanan luar adalah Gemini.
+- **Masalah.** Foto paket dan foto dari pembeli harus bisa diunggah, ditampilkan, dan dikirim ke Gemini. Rancangan bagian 10 menjanjikan satu-satunya layanan luar adalah Gemini.
 - **Pilihan.** (a) `bytea` di PostgreSQL. (b) Vercel Blob atau penyimpanan objek lain. (c) teks base64 di kolom `text`.
 - **Keputusan.** (a) untuk unggahan pengunjung, dibatasi 1 MB dan hanya JPEG, PNG, atau WebP. Foto bawaan toko demo tidak disalin per toko: barisnya menunjuk berkas statis di `public/contoh/`.
 - **Yang dikorbankan.** Video kemas tidak bisa diunggah. Jenis bukti `video_kemas` tetap ada di tabel aturan sebagai bukti pilihan, tetapi di demo hanya tampil sebagai kotak yang tidak tercentang.
@@ -356,7 +356,7 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 7. **Banding yang ditolak menutup kasus secara otomatis** dengan alasan tercatat, karena tidak ada jalur lain.
 8. **Detektor paket macet disederhanakan.** Paket dianggap macet bila belum berstatus terkirim saat jam simulasi mencapai estimasi tiba ditambah `ambang_macet_hari`. Rancangan menulis "pelacakan tidak bergerak". Di data simulasi keduanya sama.
 9. **Kasus bernilai Rp0 tidak dibuka.** Contohnya pesanan dengan ongkir Rp0 tanpa asuransi.
-10. **Mandat hanya untuk `paket_hilang` dan `selisih_berat`.** Kalimat mandat tentang retur ditolak penerjemah dengan penjelasan, sesuai batas keras nomor 1.
+10. **Mandat hanya untuk `paket_hilang`.** Kalimat mandat tentang retur ditolak penerjemah dengan penjelasan, sesuai batas keras nomor 1.
 11. **Batas `nilai_maks` dan `nilai_min` bersifat inklusif**, dan tafsiran yang ditampilkan ke pemilik dibuat oleh kode dari bentuk terstruktur, bukan oleh LLM. "Di bawah 150 ribu" menjadi `nilai_maks: 149999`.
 12. **Tawaran "koreksi menjadi aturan" dibuat oleh templat kode**, lalu melewati lima langkah mandat seperti biasa.
 13. **Tidak ada tabel baru di luar daftar rancangan.** Permintaan bukti disimpan di tabel `persetujuan` dengan `jenis = 'permintaan_bukti'`, dan pagar anggaran dihitung dari tabel `langkah`.
@@ -374,7 +374,7 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 | 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
 | 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
 | 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? **Terjawab 14 Des (#5):** tidak. Angka diganti dengan halaman resmi publik Shopee dan TikTok Shop (`02-model-data.md` bagian 6.1). Seller Centre sendiri belum dicek. Tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim belum dipakai untuk mengecek | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
-| 6 | Jenis kasus ketiga tetap selisih berat? | Fase 4 tugas pertama | Tim, dikunci 16 Desember |
+| 6 | Jenis kasus ketiga tetap selisih berat? **Terjawab 16 Des (#22):** tidak. Selisih berat dipotong tanpa pengganti, jadi Recourse hanya menangani paket hilang dan retur (rancangan bagian 6.1) | Fase 4 Task 1 tidak dikerjakan | Tim, dikunci 16 Desember |
 
 ## 12. Sumber
 

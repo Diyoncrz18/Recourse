@@ -110,7 +110,7 @@ Berkas yang tidak sesuai format dikurangi 5 poin. Video di luar rentang durasi d
 - [ ] `npx tsx skrip/cek-kesehatan.ts https://<alamat-produksi>` lulus pada hari pengumpulan.
 - [ ] "Coba demo" bekerja tanpa login dari jendela penyamaran.
 - [ ] Dua kode akses akun tetap bekerja dan tertulis di README serta di formulir pengumpulan.
-- [ ] Reset demo mengembalikan papan ke Rp951.140 ditemukan (atau Rp947.000 bila selisih berat dipotong).
+- [ ] Reset demo mengembalikan papan ke Rp947.000 ditemukan.
 - [ ] Saldo Gemini cukup untuk masa seleksi dan voting. Batas harian di variabel lingkungan sudah dipasang.
 - [ ] `/putar-ulang` tampil.
 - [ ] Label "SIMULASI, bukan marketplace sungguhan" terlihat di PasarSim.

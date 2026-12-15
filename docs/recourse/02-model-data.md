@@ -38,6 +38,8 @@ Dokumen ini menetapkan tabel, kolom, status, dan data benih. Nama tabel mengikut
 
 Daftar nilai sisi simulator ada di bagian 5.
 
+**Nilai yang tidak dipakai.** Fitur selisih berat dipotong pada 16 Desember 2026 (#22). Nilai `selisih_berat`, jenis bukti `foto_timbangan`, kolom `toleransi_berat_gram`, dan rumus `selisih_berat` di bagian 4 dibiarkan karena sudah ada di kode dan migrasi. Jangan menulis detektor, alat, mandat, atau cabang klaim untuknya.
+
 ## 3. Tabel Recourse
 
 ### 3.1 `toko`
@@ -92,7 +94,7 @@ Pencarian aturan: cari baris `(jasa_kirim, jenis)` yang persis. Bila tidak ada, 
 | `toko_id` | uuid, FK `toko`, wajib | |
 | `jenis` | text, wajib | `JENIS_KASUS` |
 | `kunci_sumber` | text, wajib | Kunci idempotensi dari detektor, lihat di bawah |
-| `nomor_pesanan` | text[], wajib | Satu nomor, kecuali `selisih_berat` yang bisa banyak |
+| `nomor_pesanan` | text[], wajib | Selalu satu nomor |
 | `jasa_kirim` | text, wajib | |
 | `nilai_klaim` | integer, boleh kosong | Kosong untuk `retur` |
 | `rincian_nilai` | jsonb, boleh kosong | Bentuk di bagian 4 |
@@ -117,7 +119,6 @@ Batasan dan indeks: unik `(toko_id, kunci_sumber)`, indeks `(toko_id, status)`.
 Bentuk `kunci_sumber`:
 - Paket hilang: `paket_hilang:<nomor_pesanan>`
 - Retur: `retur:<id_retur_sim>`
-- Selisih berat: `selisih_berat:<jasa_kirim>:<tahun>-W<minggu ISO dua angka>`, minggu dihitung dalam WIB
 
 ### 3.4 `run`
 
@@ -194,7 +195,7 @@ Baris mandat tidak pernah diubah isinya. Mengganti aturan berarti mematikan yang
 | `toko_id` | uuid, FK, wajib | |
 | `nomor` | integer, wajib | Urut per toko, dipakai di tulisan "mandat no. 1" |
 | `teks_asli` | text, wajib | Kalimat pemilik |
-| `jenis_kasus` | text[], wajib | Hanya `paket_hilang` dan `selisih_berat` |
+| `jenis_kasus` | text[], wajib | Hanya `paket_hilang` |
 | `aksi_agen` | text, wajib | `AKSI_MANDAT` |
 | `syarat` | jsonb, wajib | `{ nilai_min?, nilai_maks?, persen_min? }` |
 | `keputusan` | text, wajib | `KEPUTUSAN_MANDAT` |
@@ -348,9 +349,9 @@ Dua baris lain:
 | `*` | `selisih_berat` | 7 | `toleransi_berat_gram = 200`, `bukti_wajib = {resi, detail_pesanan, foto_timbangan}` | `asumsi` |
 
 - **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada = 2026-12-14` dengan dasar yang sama seperti baris paket hilang di atas.
-- **Selisih berat** tetap `asumsi` sampai #44 memutuskan fitur ini dikerjakan atau dipotong. Sumber resmi yang sudah ditemukan: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini tetap dikerjakan, baris ini, skenario 6.3, `04-spesifikasi-agen.md` bagian 12, dan uji rencana fase 4 disesuaikan bersama.
+- **Selisih berat** dipotong pada 16 Desember 2026 (#22). Barisnya tetap `asumsi` dan tidak dibaca detektor mana pun. Sumber resmi yang sudah ditemukan, untuk pengembangan sesudah lomba: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini kelak dibangun, ganti dulu angka 7 hari dan 200 g dengan angka resmi itu.
 
-Tarif biaya layanan logistik simulasi, dipakai PasarSim dan kalkulator selisih berat, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
+Tarif biaya layanan logistik simulasi, dipakai PasarSim untuk baris `biaya_logistik`, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
 
 | Berat ditagih | Biaya |
 |---|---|
@@ -417,7 +418,7 @@ Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya st
 | `A1142` | `jnt`, status `dikirim`, estimasi tiba T0-1 hari, `macet = false` | Terlambat 1 hari, di bawah ambang 3 hari. Akan terkirim saat jam dimajukan |
 | `A1132` | `sicepat`, estimasi tiba T0-4 hari, `terkirim` pada T0-2 hari | Terlambat tetapi sampai |
 
-**Selisih berat** (detektornya dibangun di fase 4, datanya ada sejak awal). Ketiga pesanan memakai `sicepat`, sudah terkirim, dan baris `biaya_logistik`-nya dicatat pada T0-2 hari.
+**Salah timbang** (data contoh saja). Detektornya dipotong pada 16 Desember 2026 (#22), jadi Recourse tidak membuka kasus dari pesanan ini dan nilainya tidak masuk papan uang. Ketiga pesanan memakai `sicepat`, sudah terkirim, dan baris `biaya_logistik`-nya dicatat pada T0-2 hari.
 
 | Nomor | Berat produk | Berat ditagih | Biaya ditagih | Biaya seharusnya | Selisih |
 |---|---|---|---|---|---|
@@ -425,9 +426,7 @@ Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya st
 | `A1135` | 300 g | 1.200 g | 1.840 | 690 | 1.150 |
 | `A1136` | 350 g | 900 g | 1.150 | 690 | 460 |
 
-Ketiganya digabung menjadi satu kasus: `kunci_sumber = selisih_berat:sicepat:2026-W48`, nilai klaim Rp4.140, waktu acuan T0-2 hari, tenggat T0+5 hari.
-
-Pembanding: `A1138` (`sicepat`, 400 g ditagih 550 g, selisih 150 g tidak melewati toleransi 200 g) dan `A1139` (`jnt`, 1.500 g ditagih 1.900 g, tarifnya sama sehingga selisih rupiahnya 0). Keduanya bukan kasus.
+Dua pesanan lain juga ditagih lebih berat: `A1138` (`sicepat`, 400 g ditagih 550 g) dan `A1139` (`jnt`, 1.500 g ditagih 1.900 g).
 
 **Retur.**
 
@@ -452,14 +451,14 @@ Pembanding: `A1138` (`sicepat`, 400 g ditagih 550 g, selisih 150 g tidak melewat
 
 Setelah sinkronisasi pertama pada T0, papan uang harus menunjukkan angka ini. Angka ini dipakai sebagai uji emas.
 
-| Ukuran | Fase 1 sampai 3 | Sesudah detektor selisih berat (fase 4) |
-|---|---|---|
-| Ditemukan | Rp947.000 | Rp951.140 |
-| Diajukan | Rp0 | Rp0 |
-| Kembali | Rp0 | Rp0 |
-| Hangus | Rp313.000 | Rp313.000 |
-| Retur ditanggapi | 0 | 0 |
-| Retur lolos otomatis | 1 | 1 |
+| Ukuran | Nilai |
+|---|---|
+| Ditemukan | Rp947.000 |
+| Diajukan | Rp0 |
+| Kembali | Rp0 |
+| Hangus | Rp313.000 |
+| Retur ditanggapi | 0 |
+| Retur lolos otomatis | 1 |
 
 Baris retur baru terisi sejak detektor retur dibangun di fase 3. Di fase 1 dan 2 angkanya 0.
 
@@ -469,7 +468,7 @@ Hitungannya: ditemukan = 120.000 + 450.000 + 64.000 + 95.000 + 140.000 + 78.000.
 
 Saat toko demo dibuat, Recourse menambahkan satu baris `bukti` berjenis `foto_paket`, `sumber = 'benih'`, untuk setiap pesanan kecuali `A1131` dan `A1148`. `aset_statis`-nya bergiliran antara `/contoh/paket-1.jpg` sampai `/contoh/paket-4.jpg`. Pesanan baru yang muncul saat jam dimajukan tidak punya foto, jadi agen akan meminta bukti.
 
-Berkas contoh yang harus dibuat tim sendiri, tanpa nama, alamat, atau nomor telepon sungguhan: `paket-1.jpg` sampai `paket-4.jpg`, `timbangan-1.jpg`, `retur-rusak-1.jpg`, `retur-warna-1.jpg`.
+Berkas contoh yang harus dibuat tim sendiri, tanpa nama, alamat, atau nomor telepon sungguhan: `paket-1.jpg` sampai `paket-4.jpg`, `retur-rusak-1.jpg`, `retur-warna-1.jpg`.
 
 ## 7. Perilaku jam simulasi
 
@@ -488,11 +487,11 @@ Tombol "Maju 1 hari" menjalankan langkah ini berurutan di dalam satu transaksi, 
 | Dari | Ke | Pemicu | Pelaku |
 |---|---|---|---|
 | (belum ada) | `terbuka` | Detektor menemukan, tenggat belum lewat | sinkronisasi |
-| (belum ada) | `hangus` | Detektor menemukan paket hilang atau selisih berat yang tenggatnya sudah lewat | sinkronisasi |
+| (belum ada) | `hangus` | Detektor menemukan paket hilang yang tenggatnya sudah lewat | sinkronisasi |
 | (belum ada) | `lolos_otomatis` | Retur `diterima_otomatis` dalam 30 hari simulasi terakhir | sinkronisasi |
 | (belum ada) | `diabaikan` | Mandat `abaikan` cocok saat kasus dibuka | sinkronisasi |
 | `terbuka` | `diajukan` | `ajukan_klaim` dijalankan | pelaksana |
-| `terbuka` | `hangus` | Jam simulasi melewati tenggat (paket hilang, selisih berat) | sinkronisasi |
+| `terbuka` | `hangus` | Jam simulasi melewati tenggat (paket hilang) | sinkronisasi |
 | `terbuka` | `lolos_otomatis` | Jam simulasi melewati tenggat (retur) | sinkronisasi |
 | `terbuka` | `ditanggapi` | `tanggapi_retur` dijalankan | pelaksana |
 | `terbuka` | `diabaikan` | Mandat `abaikan` cocok saat agen meminta `ajukan_klaim` | pelaksana |
@@ -529,7 +528,7 @@ Dihitung dengan satu kueri atas tabel `kasus` milik toko, dibatasi `dibuka_pada 
 
 | Angka | Definisi |
 |---|---|
-| Ditemukan | Jumlah `nilai_klaim` semua kasus `paket_hilang` dan `selisih_berat` |
+| Ditemukan | Jumlah `nilai_klaim` semua kasus `paket_hilang` |
 | Diajukan | Jumlah `nilai_klaim` kasus yang `diajukan_pada`-nya terisi |
 | Kembali | Jumlah `nilai_kembali` kasus berstatus `dana_masuk` |
 | Hangus | Jumlah `nilai_klaim` kasus berstatus `hangus` |

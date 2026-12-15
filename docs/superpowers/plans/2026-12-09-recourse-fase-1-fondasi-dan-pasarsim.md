@@ -857,7 +857,7 @@ git commit -m "feat(sim): toko simulasi, kunci API, dan API baca seller"
 // src/sim/keputusan-klaim.ts (murni)
 export type PutusanKlaim = { status: 'disetujui' | 'ditolak'; nilai_disetujui: number | null; alasan: string | null };
 export function putuskanKlaim(
-  k: { jenis: 'paket_hilang' | 'selisih_berat'; nomor_pesanan: string[]; nilai_diminta: number;
+  k: { jenis: 'paket_hilang'; nomor_pesanan: string[]; nilai_diminta: number;
        bukti: { jenis: string }[]; diajukan_pada: Date },
   pesanan: PesananBenih[],
   pencairan: { nomor_pesanan: string | null; jenis: string; jumlah: number; dicatat_pada: Date }[],
@@ -878,7 +878,7 @@ export function terapkanPutusan(db: Db, simTokoId: string, idKlaim: string,
 export function majukanJam(db: Db, simTokoId: string, jam?: number): Promise<KejadianWebhook[]>;   // bawaan 24
 ```
 
-Di fase ini `putuskanKlaim` hanya menangani `paket_hilang`. Cabang `selisih_berat` ditambahkan di fase 4.
+`putuskanKlaim` hanya menangani `paket_hilang`. Klaim selisih berat dipotong (#22).
 
 - [ ] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
 
@@ -1698,7 +1698,7 @@ export const KUKI_PANEL = 'pasarsim_panel';
 export function tokoDariPanel(db: Db): Promise<{ id: string; url_webhook: string }>;                       // GalatApi(401, 'PANEL_BELUM_MASUK')
 ```
 
-Kejadian `ajukan_retur` ditambahkan di fase 3 dan `salah_timbang` di fase 4.
+Kejadian `ajukan_retur` ditambahkan di fase 3.
 
 - [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
 
@@ -1954,9 +1954,6 @@ test('paket hilang terbuka', () => {
   expect(alatTersedia('paket_hilang', 'terbuka', biasa)).toEqual([...DASAR, 'hitung_nilai_klaim', 'cari_bukti',
     'periksa_foto', 'minta_bukti', 'susun_klaim', 'ajukan_klaim', 'tutup_kasus_tanpa_hasil']);
 });
-test('selisih berat memakai daftar yang sama dengan paket hilang', () => {
-  expect(alatTersedia('selisih_berat', 'ditolak', biasa)).toEqual(alatTersedia('paket_hilang', 'ditolak', biasa));
-});
 test('tiap tahap hanya membuka aksi berpagar yang sah', () => {
   expect(alatTersedia('paket_hilang', 'ditawar_sebagian', biasa)).toEqual(
     [...DASAR, 'hitung_nilai_klaim', 'cek_status_klaim', 'terima_kompensasi_sebagian', 'tutup_kasus_tanpa_hasil']);
@@ -2106,6 +2103,6 @@ Bukan bagian dari tugas kode, tetapi tenggatnya ada di minggu yang sama:
 
 - [ ] Kirim pertanyaan soal batas pemakaian AI ke panitia (draf di `docs/lomba/catatan-pemakaian-ai.md`).
 - [x] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember. Wawancara tidak terlaksana (#5): angka diambil dari halaman resmi publik, `dicek_pada` diisi 14 Desember, dan keterbatasannya di `docs/lomba/sintesis-wawancara.md`.
-- [ ] Putuskan jenis kasus ketiga paling lambat 16 Desember.
+- [x] Putuskan jenis kasus ketiga paling lambat 16 Desember. Diputuskan 16 Desember (#22): selisih berat dipotong tanpa pengganti.
 - [ ] Putuskan pengisian saldo Gemini setelah perkiraan biaya per kasus diketahui.
 - [ ] Selesaikan pendaftaran lomba sesuai `docs/lomba/daftar-periksa-pengumpulan.md`.

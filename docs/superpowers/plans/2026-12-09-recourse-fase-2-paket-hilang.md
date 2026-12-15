@@ -149,7 +149,7 @@ git commit -m "feat(agen): pindah ke model cadangan saat model utama galat"
 ### Task 2: Pustaka bukti
 
 **Files:**
-- Create: `src/inti/bukti.ts`, `src/layanan/repo-bukti.ts`, `public/contoh/paket-2.jpg`, `paket-3.jpg`, `paket-4.jpg`, `timbangan-1.jpg`
+- Create: `src/inti/bukti.ts`, `src/layanan/repo-bukti.ts`, `public/contoh/paket-2.jpg`, `paket-3.jpg`, `paket-4.jpg`
 - Modify: `src/layanan/sesi.ts`, `src/layanan/sinkron.ts`
 - Test: `tests/inti/bukti.test.ts`, `tests/layanan/repo-bukti.test.ts`
 
@@ -305,7 +305,6 @@ test('pesanan yang bukan milik toko dan jenis yang tidak bisa diunggah ditolak',
 test('"pakai foto contoh" menunjuk berkas statis', async () => {
   const r = await contoh({ nomor_pesanan: 'A1131', jenis: 'foto_paket' });
   expect(await r.json()).toMatchObject({ sumber: 'contoh', nama_berkas: 'paket-1.jpg' });
-  expect((await contoh({ nomor_pesanan: 'A1134', jenis: 'foto_timbangan' }).then((x) => x.json())).nama_berkas).toBe('timbangan-1.jpg');
 });
 test('isi berkas dikirim dengan nosniff, dan berkas statis dialihkan', async () => {
   const { id } = await (await unggah('A1131', 'foto_paket', PNG)).json();
@@ -704,7 +703,7 @@ git commit -m "feat(inti): validator teks klaim dan alat susun_klaim"
 
 ```ts
 // src/inti/tipe.ts
-export type DrafMandat = { jenis_kasus: ('paket_hilang' | 'selisih_berat')[]; aksi_agen: AksiMandat;
+export type DrafMandat = { jenis_kasus: 'paket_hilang'[]; aksi_agen: AksiMandat;
                            syarat: Syarat; keputusan: KeputusanMandat };
 export type KodeTolak = 'AKSI_TIDAK_SESUAI_TAHAP' | 'TENGGAT_LEWAT' | 'BUKTI_TIDAK_LENGKAP';
 export type KodeIzin = 'MENYANGKUT_PEMBELI' | 'BUKTI_MERAGUKAN' | 'TIDAK_BISA_DIMANDATKAN' | 'MANDAT_WAJIB_IZIN' | 'TANPA_MANDAT';
@@ -779,7 +778,7 @@ test.each([
   ['terima_kompensasi_sebagian', 'paket_hilang', 'ditawar_sebagian', 'minta_izin', 'TANPA_MANDAT'],
   ['ajukan_banding', 'paket_hilang', 'ditolak', 'minta_izin', 'TIDAK_BISA_DIMANDATKAN'],
   ['ajukan_banding', 'paket_hilang', 'terbuka', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],
-  ['tutup_kasus_tanpa_hasil', 'selisih_berat', 'ditolak', 'minta_izin', 'TANPA_MANDAT'],
+  ['tutup_kasus_tanpa_hasil', 'paket_hilang', 'ditolak', 'minta_izin', 'TANPA_MANDAT'],
   ['tutup_kasus_tanpa_hasil', 'paket_hilang', 'diajukan', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],
   ['tanggapi_retur', 'retur', 'terbuka', 'minta_izin', 'MENYANGKUT_PEMBELI'],
   ['tanggapi_retur', 'paket_hilang', 'terbuka', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],

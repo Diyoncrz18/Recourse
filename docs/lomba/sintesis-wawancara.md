@@ -47,7 +47,7 @@ Halaman resmi hanya bisa menunjukkan aturan. Halaman itu tidak bisa menunjukkan 
 |---|---|---|
 | Aturan di Seller Centre berbeda dengan tabel kami | Terbukti berbeda, tetapi dari halaman resmi publik, bukan Seller Centre | Dijalankan lewat PR #58: tabel 6.1 diganti, titik hitung pindah ke `dikirim_pada`, label sumbernya `resmi` |
 | Sebagian besar paket hilang sudah diganti otomatis | Tidak bisa dinilai tanpa wawancara. Mekanisme otomatisnya memang ada | Paket hilang tidak digeser. Risikonya tetap tercatat di rancangan bagian 16 nomor 5 dan ditulis di proposal bagian G |
-| Tidak ada seller yang pernah mengalami selisih berat | Tidak ada data seller | Diteruskan ke #22 (dikunci 16 Desember) dan #44 (29 Desember). Bahan dari halaman resmi sudah ada di komentar #22 tanggal 14 Desember |
+| Tidak ada seller yang pernah mengalami selisih berat | Tidak ada data seller | Diteruskan ke #22, yang pada 16 Desember memutuskan selisih berat dipotong. Bahan dari halaman resmi sudah ada di komentar #22 tanggal 14 Desember |
 | Seller menolak alat yang mengajukan klaim sendiri | Tidak ada data | Rancangan mandat tidak diubah. Demo dan proposal tidak boleh menyebut seller menginginkan mode otomatis |
 | Tidak ada seller yang merasa ini masalah | Tidak bisa dinilai | Ide tidak ditimbang ulang. Ketua tim memilih lanjut dengan catatan keterbatasan |
 
