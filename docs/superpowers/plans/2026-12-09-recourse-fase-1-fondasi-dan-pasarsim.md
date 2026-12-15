@@ -188,15 +188,19 @@ git commit -m "chore: kerangka proyek, alat uji, dan endpoint kesehatan"
   - `tests/bantuan/db.ts`: `dbUji(): Promise<Db>` (PGlite di memori yang sudah dimigrasi), `tokoUji(db: Db): Promise<BarisToko>`, dan `kosongkan(db: Db): Promise<void>` (mengosongkan semua tabel kecuali `aturan_klaim`)
   - Skrip npm: `db:buat` (`drizzle-kit generate`), `db:migrasi` (`drizzle-kit migrate`)
 
-- [ ] **Step 1: Tulis `src/bersama/nilai.ts`**, lalu `src/db/skema.ts` dan `src/db/tipe.ts`.
+- [x] **Step 1: Tulis `src/bersama/nilai.ts`**, lalu `src/db/skema.ts` dan `src/db/tipe.ts`.
 
 Catatan Drizzle 0.45: kolom `bytea` didefinisikan dengan `customType`. `type Db` ditulis sebagai `PgDatabase<PgQueryResultHKT, typeof skema>` supaya klien `pg` dan klien PGlite sama-sama cocok. Bila `tsc` menolak, ikuti pesan galatnya dan catat bentuk akhirnya di `01-keputusan-teknis.md` K-01.
 
-- [ ] **Step 2: Tulis `drizzle.config.ts` dan `src/db/klien.ts`**
+- [x] **Step 2: Tulis `drizzle.config.ts` dan `src/db/klien.ts`**
 
 ```ts
 // drizzle.config.ts
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'drizzle-kit';
+
+// drizzle-kit tidak membaca .env.local sendiri, padahal db:migrasi butuh DATABASE_URL_UNPOOLED dari sana.
+if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
 export default defineConfig({
   out: './drizzle',
@@ -211,21 +215,23 @@ export default defineConfig({
 import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as skema from './skema';
+import * as skema from '@/db/skema';
+import type { Db } from '@/db/tipe';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Vercel menutup koneksi menganggur sebelum fungsi dibekukan, supaya pool tidak bocor.
 attachDatabasePool(pool);
-export const db = drizzle({ client: pool, schema: skema });
+export const db: Db = drizzle({ client: pool, schema: skema });
 ```
 
-- [ ] **Step 3: Buat berkas migrasi**
+- [x] **Step 3: Buat berkas migrasi**
 
 Run: `npm run db:buat`
 Expected: satu berkas SQL baru di `drizzle/` yang memuat 16 pernyataan `CREATE TABLE`.
 
-- [ ] **Step 4: Tulis `tests/bantuan/db.ts`**
+- [x] **Step 4: Tulis `tests/bantuan/db.ts`**
 
-`dbUji` membuat `new PGlite()`, membungkusnya dengan `drizzle` dari `drizzle-orm/pglite`, lalu menjalankan `migrate` dari `drizzle-orm/pglite/migrator` dengan `migrationsFolder: './drizzle'`. `tokoUji` menyisipkan satu toko berjenis `pengunjung` dengan `token_sesi`, `sim_toko_id`, dan `sim_kunci_api` acak.
+`dbUji` membuat `new PGlite()`, membungkusnya dengan `drizzle` dari `drizzle-orm/pglite`, lalu menjalankan `migrate` dari `drizzle-orm/pglite/migrator` dengan `migrationsFolder: './drizzle'`. `tokoUji` menyisipkan satu toko berjenis `pengunjung` dengan `token_sesi`, `sim_toko_id`, dan `sim_kunci_api` acak. `kosongkan` mengosongkan semua tabel kecuali `aturan_klaim` dengan `TRUNCATE ... RESTART IDENTITY CASCADE`, supaya nomor `id` identitas kembali ke 1 di setiap uji.
 
 Uji yang memanggil Route Handler memakai pola ini di baris teratas berkasnya, sehingga handler memakai basis data uji. Basis data itu dipakai bersama oleh semua uji dalam satu berkas, jadi berkas seperti ini memanggil `kosongkan(db)` di `beforeEach`:
 
@@ -233,13 +239,13 @@ Uji yang memanggil Route Handler memakai pola ini di baris teratas berkasnya, se
 vi.mock('@/db/klien', async () => ({ db: await (await import('../bantuan/db')).dbUji() }));
 ```
 
-- [ ] **Step 5: Tulis uji yang gagal di `tests/db/skema.test.ts`**
+- [x] **Step 5: Tulis uji yang gagal di `tests/db/skema.test.ts`**
 
 ```ts
 import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 import { aturanKlaim, bukti, kasus, langkah, run, toko } from '@/db/skema';
-import { dbUji, tokoUji } from '../bantuan/db';
+import { dbUji, kosongkan, tokoUji } from '../bantuan/db';
 
 const kasusBaru = (toko_id: string) => ({
   toko_id, jenis: 'paket_hilang' as const, kunci_sumber: 'paket_hilang:A1128', nomor_pesanan: ['A1128'],
@@ -298,9 +304,33 @@ test('menghapus toko menghapus kasusnya', async () => {
   await db.delete(toko).where(eq(toko.id, t.id));
   expect(await db.select().from(kasus)).toHaveLength(0);
 });
+
+test('memperbarui run mengisi ulang diperbarui_pada', async () => {
+  const db = await dbUji();
+  const t = await tokoUji(db);
+  const [k] = await db.insert(kasus).values(kasusBaru(t.id)).returning();
+  const lama = new Date('2026-01-01T00:00:00Z');
+  const [r] = await db.insert(run).values({ kasus_id: k.id, toko_id: t.id, model: 'm', status: 'berjalan', diperbarui_pada: lama }).returning();
+  const [baru] = await db.update(run).set({ status: 'selesai' }).where(eq(run.id, r.id)).returning();
+  expect(baru.diperbarui_pada.getTime()).toBeGreaterThan(lama.getTime());
+});
+
+test('kosongkan mengulang nomor id identitas dari 1', async () => {
+  const db = await dbUji();
+  const isiLangkah = async () => {
+    const t = await tokoUji(db);
+    const [k] = await db.insert(kasus).values(kasusBaru(t.id)).returning();
+    const [r] = await db.insert(run).values({ kasus_id: k.id, toko_id: t.id, model: 'm', status: 'berjalan' }).returning();
+    const [l] = await db.insert(langkah).values({ run_id: r.id, nomor: 1, jenis: 'pengantar', giliran: 0 }).returning();
+    return l.id;
+  };
+  expect(await isiLangkah()).toBe(1);
+  await kosongkan(db);
+  expect(await isiLangkah()).toBe(1);
+});
 ```
 
-- [ ] **Step 6: Tulis `tests/batas-modul.test.ts`**
+- [x] **Step 6: Tulis `tests/batas-modul.test.ts`**
 
 ```ts
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -338,12 +368,12 @@ test('folder inti tidak menyentuh basis data', () => {
 });
 ```
 
-- [ ] **Step 7: Jalankan, perbaiki skema sampai lulus**
+- [x] **Step 7: Jalankan, perbaiki skema sampai lulus**
 
 Run: `npx vitest run tests/db tests/batas-modul.test.ts`
-Expected: PASS, 10 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi `npm run db:buat`, dan ulangi.
+Expected: PASS, 12 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi `npm run db:buat`, dan ulangi.
 
-- [ ] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak.
+- [x] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak. Kedua cabang diuji di `tests/app/api/kesehatan.test.ts` dengan pola `vi.mock` di langkah 4.
 
 - [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
 
