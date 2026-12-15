@@ -7,7 +7,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import * as skema from '@/db/skema';
 import type { BarisToko, Db } from '@/db/tipe';
 
-// PostgreSQL di memori, sudah dimigrasi dengan berkas yang sama seperti Neon.
+// PostgreSQL di memori, sudah dimigrasi dengan berkas yang sama seperti basis data produksi di Supabase.
 export async function dbUji(): Promise<Db> {
   const db = drizzle({ client: new PGlite(), schema: skema });
   await migrate(db, { migrationsFolder: './drizzle' });
