@@ -106,7 +106,7 @@ export const run = pgTable('run', {
   dikunci_sampai: waktu(),
   dikunci_oleh: text(),
   dibuat_pada: dibuatPada(),
-  diperbarui_pada: dibuatPada(),
+  diperbarui_pada: dibuatPada().$onUpdate(() => new Date()),
 }, (t) => [
   uniqueIndex('run_hidup_per_kasus').on(t.kasus_id)
     .where(sql`${t.status} IN ('berjalan', 'menunggu_manusia', 'menunggu_pihak_luar')`),

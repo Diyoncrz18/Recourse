@@ -31,5 +31,5 @@ export async function kosongkan(db: Db): Promise<void> {
   const tabel = Object.values(skema)
     .filter((t) => is(t, PgTable) && t !== skema.aturanKlaim)
     .map((t) => `"${getTableName(t as PgTable)}"`);
-  await db.execute(sql.raw(`TRUNCATE ${tabel.join(', ')} CASCADE`));
+  await db.execute(sql.raw(`TRUNCATE ${tabel.join(', ')} RESTART IDENTITY CASCADE`));
 }
