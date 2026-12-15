@@ -146,7 +146,7 @@ Cabang kerja dibuat dari `development` terbaru. Nama yang diminta dokumen adalah
 
 **Berhenti di sini.** Commit, push, dan PR menunggu persetujuan Dion (`AGENTS.md`, Batas tindakan).
 
-- [ ] **Langkah 8: commit dan PR**, setelah Dion setuju. Pesan commit: `feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat`. Ruang `aturan` di Task 3 tidak ada di daftar ruang `05` bagian 14. PR menuju `development`, memuat `Closes #8`, dan dibaca minimal satu anggota lain.
+- [x] **Langkah 8: commit dan PR**, setelah Dion setuju. Pesan commit: `feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat`. Ruang `aturan` di Task 3 tidak ada di daftar ruang `05` bagian 14. PR menuju `development`, memuat `Closes #8`, dan dibaca minimal satu anggota lain.
 - [ ] **Langkah 9: isi tabel di Supabase**, setelah PR digabung. Dijalankan Dion dari folder utama yang punya `.env.local`, atau oleh AI bila Dion menyetujuinya secara khusus: `npm run benih:aturan`. Diharapkan tercetak "16 baris aturan".
 - [ ] **Langkah 10: tutup #8** dengan `gh issue close 8`, setelah langkah 9 berhasil dan Dion setuju.
 

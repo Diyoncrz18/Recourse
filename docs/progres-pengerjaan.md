@@ -15,11 +15,11 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya masih halaman bawaan Next.js dan `/api/kesehatan` tanpa pemeriksaan basis data. Proyek Supabase ada di Singapura dan sudah berisi 16 tabel dari migrasi pertama (15 Desember)
-- **Sedang diselesaikan:** #8, dipegang Dion. Sisanya PR ke `development`, `npm run benih:aturan` ke Supabase, dan penutupan issue
+- **Sedang diselesaikan:** #8, dipegang Dion. PR #65 menunggu dibaca satu anggota. Sesudah digabung, sisanya `npm run benih:aturan` ke Supabase dan penutupan issue
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61, baru di `development`: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
-  - Dari #8 lewat PR #[ISI: nomor PR]: aturan klaim (`src/bersama/aturan.ts`, `aturan-benih.ts`), pengisian dan pembacaan tabelnya (`src/db/aturan.ts`), dan skrip `npm run benih:aturan`. `dbUji` sudah berisi 16 baris aturan
+  - Dari #8 lewat PR #65: aturan klaim (`src/bersama/aturan.ts`, `aturan-benih.ts`), pengisian dan pembacaan tabelnya (`src/db/aturan.ts`), dan skrip `npm run benih:aturan`. `dbUji` sudah berisi 16 baris aturan
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -63,7 +63,7 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
 
 ### #8 Aturan klaim (16 Desember 2026)
 
-- **PR:** #[ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI walau issue ini berlabel `inti`
+- **PR:** #65, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI walau issue ini berlabel `inti`
 - **Sekarang berfungsi:** 16 baris aturan klaim tersedia sebagai `ATURAN_BENIH` dan bisa diisi ke tabel lewat `npm run benih:aturan`. `cariAturan`, `tenggatKlaim`, dan `biayaLogistik` lulus uji, dan setiap `dbUji` sudah berisi tabel aturan.
 - **Keputusan saat mengerjakan:** dikerjakan sebelum #7 ditutup atas permintaan ketua tim, karena kode yang dipakai sudah ada di `development`. Upsert memperbarui semua kolom selain kunci dan `id`, jadi mengubah `ATURAN_BENIH` lalu menjalankan skrip lagi sudah cukup.
 - **Beda dari rencana:** tipe `LabelSumber` di `nilai.ts`, `--env-file=.env.local` di skrip npm, uji tenggat untuk keempat belas jasa kirim, dan uji untuk berat `NaN` serta isi `dbUji`. Task 3 fase 1 sudah diperbarui. Uji Task 4 fase 2 kini mengharapkan label `asumsi` untuk `jnt`.
