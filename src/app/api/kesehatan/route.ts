@@ -1,6 +1,14 @@
+import { sql } from 'drizzle-orm';
 import { jawabJson } from '@/bersama/galat';
+import { db } from '@/db/klien';
 
-// TODO(#7): tambahkan pemeriksaan basis data sesuai 03-kontrak-api.md bagian A.8.
+// 03-kontrak-api.md bagian A.8. Tidak memanggil LLM.
 export async function GET() {
-  return jawabJson({ ok: true });
+  try {
+    await db.execute(sql`select 1`);
+    return jawabJson({ ok: true, db: true });
+  } catch (e) {
+    console.error(e);
+    return jawabJson({ ok: false, db: false }, 503);
+  }
 }
