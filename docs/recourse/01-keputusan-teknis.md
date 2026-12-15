@@ -1,7 +1,7 @@
 # Recourse: Keputusan Teknis dan Struktur Proyek
 
 - Dokumen induk: `../2026-12-09-ide-a-rancangan.md` (selanjutnya disebut "rancangan")
-- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 7 dan 9 diperbarui 13 Desember 2026.
+- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 7 dan 9 diperbarui 13 Desember 2026. Basis data diganti dari Neon ke Supabase pada 15 Desember 2026 (K-10).
 - Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis dan belum ada perintah di dokumen ini yang dijalankan.
 - Tujuan: menutup sepuluh hal yang oleh rancangan bagian 15 diserahkan ke pembangun, supaya tiap anggota tim menulis kode di atas keputusan yang sama.
 
@@ -39,7 +39,7 @@ Sepuluh hal dari rancangan bagian 15:
 | 7 | Tempat berkas bukti | Kolom `bytea` di PostgreSQL untuk unggahan (maksimal 1 MB per berkas), berkas statis di `public/contoh/` untuk foto contoh | K-02 |
 | 8 | Cara masuk akun demo | Cookie berisi token toko. Pengunjung menekan "Coba demo". Juri memakai kode akses yang tercantum di README | K-07 |
 | 9 | Ambang hari dan toleransi berat | `ambang_macet_hari` 1, 3, 5, atau 7 menurut tenggat jasa kirim. Toleransi berat 200 gram | `02-model-data.md` bagian 6.1 |
-| 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya milik peran frontend | Bagian 9 |
+| 10 | Desain visual | Huruf dan warna mengikuti situs contoh pilihan tim (ditetapkan 13 Desember 2026), token dan aturannya di bagian 9. Penerapannya dikerjakan lewat issue berlabel `jalur:frontend` | Bagian 9 |
 
 Keputusan tambahan yang muncul saat merinci:
 
@@ -51,6 +51,7 @@ Keputusan tambahan yang muncul saat merinci:
 | K-06 | Memakai `generateContent` dengan riwayat yang disimpan sendiri | Jejak dan putar ulang butuh riwayat mentah di basis data kita |
 | K-08 | Cache Components Next.js dimatikan saat membuat proyek | Semua halaman bergantung pada cookie pengunjung |
 | K-09 | Hanya ada dua lingkungan: lokal dan produksi | PasarSim dipanggil lewat alamat publik, dan deployment pratinjau Vercel berpelindung |
+| K-10 | PostgreSQL di Supabase, bukan Neon | Ketua tim yang menyiapkan akunnya belum pernah memakai Neon, dan kode tidak perlu berubah |
 
 ## 3. Catatan keputusan
 
@@ -61,12 +62,12 @@ Keputusan tambahan yang muncul saat merinci:
 
 | Pilihan | Untung | Rugi |
 |---|---|---|
-| Drizzle 0.45 dengan `pg` (dipilih) | Mirip SQL sehingga mudah dijelaskan saat tanya jawab. Mendukung `db.transaction`. Panduan Neon untuk Vercel memakai susunan ini [resmi]. Bisa diuji dengan PGlite | Situs dokumentasi Drizzle kini menulis untuk jalur 1.0 `@rc`, jadi ada contoh yang tidak cocok persis |
-| Drizzle dengan `neon-http` | Cepat untuk kueri tunggal | Tidak mendukung transaksi interaktif [resmi], dan `db.batch` tidak ada di PGlite sehingga sulit diuji |
+| Drizzle 0.45 dengan `pg` (dipilih) | Mirip SQL sehingga mudah dijelaskan saat tanya jawab. Mendukung `db.transaction`. Jalan di transaction pooler Supabase tanpa setelan tambahan, selama kueri tidak diberi nama [resmi]. Bisa diuji dengan PGlite | Situs dokumentasi Drizzle kini menulis untuk jalur 1.0 `@rc`, jadi ada contoh yang tidak cocok persis |
+| Drizzle dengan `postgres` (postgres.js) | Dipakai panduan Drizzle milik Supabase [resmi] | Perlu `prepare: false` di transaction pooler [resmi], dan `pg` sudah terpasang |
 | Prisma | Alat migrasi matang | Lebih berat, dan lapisan kliennya lebih jauh dari SQL |
 
 - **Keputusan.** `drizzle-orm@0.45`, `drizzle-kit@0.31`, `pg`, dan `attachDatabasePool` dari `@vercel/functions`. Uji memakai `@electric-sql/pglite` lewat `drizzle-orm/pglite`.
-- **Yang dikorbankan.** Jalur 1.0 `@rc`. Alasannya: masih kandidat rilis, dan panduan Neon sendiri mengunci 0.45 [resmi].
+- **Yang dikorbankan.** Jalur 1.0 `@rc`. Alasannya: masih kandidat rilis.
 - **Jebakan yang perlu diketahui** [resmi, dari perbandingan paket]: di 0.45 `bytea` belum diekspor (definisikan dengan `customType`), opsi klien bernama `schema` (di 1.0 menjadi `relations`), dan `.array()` masih bisa dirantai. Bila contoh di orm.drizzle.team tidak jalan, buka halaman perbedaan v0 dan v1 di sumber bagian 12.
 - **Tinjau ulang bila** Drizzle 1.0 rilis stabil sebelum 16 Desember. Setelah tanggal itu jangan ganti versi mayor.
 
@@ -76,7 +77,7 @@ Keputusan tambahan yang muncul saat merinci:
 - **Pilihan.** (a) `bytea` di PostgreSQL. (b) Vercel Blob atau penyimpanan objek lain. (c) teks base64 di kolom `text`.
 - **Keputusan.** (a) untuk unggahan pengunjung, dibatasi 1 MB dan hanya JPEG, PNG, atau WebP. Foto bawaan toko demo tidak disalin per toko: barisnya menunjuk berkas statis di `public/contoh/`.
 - **Yang dikorbankan.** Video kemas tidak bisa diunggah. Jenis bukti `video_kemas` tetap ada di tabel aturan sebagai bukti pilihan, tetapi di demo hanya tampil sebagai kotak yang tidak tercentang.
-- **Hitungan kasar.** Paket gratis Neon memberi 1 GB per proyek [resmi]. Dengan batas 1 MB per berkas dan toko pengunjung yang dihapus setelah 24 jam, ruang itu cukup. Batas badan permintaan fungsi Vercel juga di atas 1 MB.
+- **Hitungan kasar.** Paket gratis Supabase memberi 500 MB per proyek [resmi]. Dengan batas 1 MB per berkas, itu kira-kira 400 unggahan yang tersimpan bersamaan, sesudah disisihkan untuk data lain. Toko pengunjung dihapus setelah 24 jam, jadi ruang itu cukup. Pantau ukurannya di dashboard Supabase selama masa penjurian. Batas badan permintaan fungsi Vercel juga di atas 1 MB.
 - **Tinjau ulang bila** produk dipakai seller sungguhan. Saat itu pindah ke penyimpanan objek.
 
 ### K-03 Jeda run sama dengan pemanggilan alat yang belum dijawab
@@ -124,7 +125,26 @@ Keputusan tambahan yang muncul saat merinci:
 ### K-09 Dua lingkungan saja
 
 - **Masalah.** Aplikasi memanggil PasarSim lewat alamat publiknya sendiri. Deployment pratinjau Vercel biasanya berpelindung login, sehingga panggilan ke diri sendiri gagal [belum diuji].
-- **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau.
+- **Keputusan.** Kerja di lokal, lalu `main` langsung ke produksi. `APP_URL` dan `PASARSIM_URL` diisi alamat produksi. Jangan mengandalkan tautan pratinjau. Cabang `development` (ditambahkan 13 Desember 2026) diuji di lokal dan masuk produksi lewat PR rilis ke `main` (`05-aturan-penulisan-kode.md` bagian 14).
+
+### K-10 Basis data di Supabase
+
+- **Masalah.** Aplikasi di Vercel butuh PostgreSQL dengan paket gratis, yang tetap bisa dibuka juri sampai 19 Januari.
+- **Pilihan.**
+
+| Pilihan | Untung | Rugi |
+|---|---|---|
+| Supabase (dipilih) | Tidak tidur di sela pemakaian, sehingga permintaan pertama tidak menunggu basis data bangun | 500 MB per proyek. Proyek gratis dijeda bila aktivitasnya terlalu sedikit selama seminggu, dan hanya bisa dilanjutkan dengan tangan [resmi] |
+| Neon (pilihan awal) | 1 GB per proyek. Bangun sendiri saat ada kueri [resmi] | Tidur setelah 5 menit diam [resmi]. Ketua tim belum pernah memakainya |
+
+- **Keputusan.** Supabase, ditetapkan ketua tim pada 15 Desember 2026. Keduanya PostgreSQL, jadi skema, migrasi, uji PGlite, dan `src/db/klien.ts` tidak berubah. Yang berbeda hanya isi `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` (bagian 6). Auth, Storage, dan Data API Supabase tidak dipakai: K-02 dan K-07 tetap berlaku.
+- **Yang dikorbankan.** Separuh ruang penyimpanan, dan basis data yang bangun sendiri.
+- **Menjaga proyek tidak dijeda.** Beberapa permintaan nyata per hari biasanya cukup, tetapi tidak dijamin [resmi]. Pengecekan tiap pagi di `../lomba/daftar-periksa-pengumpulan.md` bagian 10 memenuhi itu, jadi tidak perlu tugas terjadwal. Supabase mengirim email ke pemilik akun kira-kira seminggu sebelum menjeda. Bila terlanjur dijeda, buka proyek di dashboard lalu tekan **Resume project**. Datanya tetap utuh.
+- **Jebakan yang perlu diketahui:**
+  - Matikan Data API saat proyek dibuat. Bila menyala, tabel baru di skema `public` bisa terjangkau lewat REST kalau tidak dilindungi RLS [resmi], dan skema kita tidak memakai RLS.
+  - Transaction pooler tidak mendukung *prepared statement* bernama [resmi]. Jangan memakai `.prepare('nama')` dari Drizzle. Kueri biasa dan `db.transaction` tidak memakai nama.
+  - Keadaan sesi (`SET`, *advisory lock* tingkat sesi, `LISTEN`) hilang di antara transaksi [resmi]. Kunci run memakai `db.transaction`, jadi aman.
+- **Tinjau ulang bila** proyek pernah dijeda sebelum 3 Januari, atau ukuran basis data melewati 400 MB.
 
 ## 4. Tech stack dan versi
 
@@ -140,7 +160,7 @@ Versi terbaru menurut dokumentasi dan registri npm per 9 Desember 2026 [resmi, b
 | UI | React | ikut templat | |
 | Gaya | Tailwind CSS | 4.3.x | |
 | Komponen | shadcn/ui (CLI `shadcn`) | 4.24.1 | Kode komponen disalin ke repo, lisensi MIT |
-| Basis data | PostgreSQL di Neon | paket gratis | 1 GB per proyek, 100 CU-jam per bulan, tidur setelah 5 menit diam |
+| Basis data | PostgreSQL di Supabase | paket gratis | 500 MB per proyek, egress 5 GB, 2 proyek aktif, dijeda bila sepi seminggu. Lihat K-10 |
 | ORM | `drizzle-orm`, `drizzle-kit` | 0.45.4, 0.31.11 | Lihat K-01 |
 | Driver | `pg`, `@vercel/functions` | terbaru | |
 | LLM | Gemini lewat `@google/genai` | 3.8.0 | Lihat K-06 |
@@ -211,8 +231,8 @@ Semua hanya ada di server. Repo hanya berisi `.env.example` tanpa nilai rahasia.
 
 | Nama | Contoh | Guna |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://...-pooler...` | Koneksi aplikasi (pooled) |
-| `DATABASE_URL_UNPOOLED` | `postgresql://...` | Koneksi langsung untuk `drizzle-kit migrate` |
+| `DATABASE_URL` | `postgresql://...pooler.supabase.com:6543/postgres?...` | Koneksi aplikasi, lewat *transaction pooler* |
+| `DATABASE_URL_UNPOOLED` | `postgresql://...pooler.supabase.com:5432/postgres?...` | Koneksi `drizzle-kit migrate`, lewat *session pooler* |
 | `GEMINI_API_KEY` | | Kunci Gemini API |
 | `GEMINI_MODEL_UTAMA` | `gemini-4-hydrogen` | Diputuskan di tugas uji model |
 | `GEMINI_MODEL_CADANGAN` | `gemini-3.5-flash-lite` | Dipakai bila model utama kena kuota atau galat |
@@ -225,6 +245,13 @@ Semua hanya ada di server. Repo hanya berisi `.env.example` tanpa nilai rahasia.
 | `BATAS_TOKO_BARU_PER_HARI` | `300` | Pagar jumlah toko pengunjung baru per hari |
 
 Angka tiga pagar terakhir adalah titik awal [asumsi]. Sesuaikan setelah tahu harga per kasus dari tugas uji model.
+
+**Mengisi dua alamat Supabase:**
+
+1. Salin keduanya dari tombol **Connect** di dashboard proyek: *Transaction pooler* (port 6543) dan *Session pooler* (port 5432). Nama host tidak bisa ditebak dari region, jadi jangan diketik sendiri [resmi].
+2. Jangan memakai *Direct connection*. Di paket gratis alamat itu hanya bisa dijangkau lewat IPv6 [resmi].
+3. Tambahkan `?uselibpqcompat=true&sslmode=require` di ujung keduanya. Tanpa itu `pg` menyambung tanpa enkripsi. Dengan `sslmode=require` saja, `pg` 8 ikut memeriksa sertifikat dan diperkirakan menolak sertifikat Supabase [belum diuji]. Pilihan ini mengenkripsi koneksi tanpa memeriksa identitas server.
+4. Pakai kata sandi basis data yang hanya berisi huruf dan angka, supaya tidak perlu diubah ke bentuk aman URL.
 
 ## 7. Konvensi kode
 
@@ -247,7 +274,7 @@ Sketsa papan uang dan kartu persetujuan ada di rancangan bagian 6.3 dan tetap me
 
 Halaman adalah Server Component yang membaca data lewat fungsi di `src/layanan/`. Bagian interaktif (kartu persetujuan, pemompa run, panel) adalah Client Component yang memanggil Route Handler lalu `router.refresh()`. Tidak ada pustaka pengambilan data tambahan.
 
-**Pemompa run.** Selama tab dasbor atau halaman kasus terlihat dan masih ada run berstatus `berjalan`, peramban memanggil `POST /api/maju` berulang-ulang. Saat tab disembunyikan pemompa berhenti. Dengan begitu pengunjung yang langsung pergi hampir tidak memakan kuota LLM, dan basis data Neon bisa tidur.
+**Pemompa run.** Selama tab dasbor atau halaman kasus terlihat dan masih ada run berstatus `berjalan`, peramban memanggil `POST /api/maju` berulang-ulang. Saat tab disembunyikan pemompa berhenti. Dengan begitu pengunjung yang langsung pergi hampir tidak memakan kuota LLM dan egress basis data.
 
 ## 9. Arah desain visual
 
@@ -342,11 +369,11 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 
 | No | Pertanyaan | Dampak | Penanggung jawab |
 |---|---|---|---|
-| 1 | Bolehkah alat AI ikut menulis kode inti? | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
-| 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? | Pembagian tugas tiap fase dan garis potong | Tim |
+| 1 | Bolehkah alat AI ikut menulis kode inti? **Terjawab 13 Des (#3):** boleh, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3) | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
+| 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? **Terjawab 13 Des (#2):** empat orang, semua bisa TypeScript, tanpa pemilik jalur tetap (indeks bagian 5 nomor 3). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu | Pembagian tugas tiap fase dan garis potong | Tim |
 | 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
 | 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
-| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? | Isi tabel `aturan_klaim` | Peran simulator dan data, paling lambat 15 Desember |
+| 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? **Terjawab 14 Des (#5):** tidak. Angka diganti dengan halaman resmi publik Shopee dan TikTok Shop (`02-model-data.md` bagian 6.1). Seller Centre sendiri belum dicek. Tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim belum dipakai untuk mengecek | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
 | 6 | Jenis kasus ketiga tetap selisih berat? | Fase 4 tugas pertama | Tim, dikunci 16 Desember |
 
 ## 12. Sumber
@@ -358,9 +385,6 @@ Dibaca pada 9 Desember 2026. Halaman dokumentasi sering berubah, jadi buka ulang
 - Next.js, `after`: https://nextjs.org/docs/app/api-reference/functions/after
 - Next.js, panduan Vitest: https://nextjs.org/docs/app/guides/testing/vitest
 - Vercel, batas fungsi dan Fluid compute: https://vercel.com/docs/functions/limitations dan https://vercel.com/docs/fluid-compute
-- Neon, cara koneksi di Vercel: https://neon.com/docs/guides/vercel-connection-methods
-- Neon, panduan Drizzle: https://neon.com/docs/guides/drizzle
-- Neon, paket harga: https://neon.com/pricing
 - Drizzle, perbedaan v0 dan v1: https://orm.drizzle.team/docs/v0-v1-changes
 - Drizzle, PGlite: https://orm.drizzle.team/docs/connect-pglite
 - Gemini, daftar model: https://aistudio.google.com/docs/models
@@ -372,6 +396,17 @@ Dibaca pada 9 Desember 2026. Halaman dokumentasi sering berubah, jadi buka ulang
 - Zod 4: https://zod.dev/
 - shadcn/ui untuk Next.js: https://ui.shadcn.com/docs/installation/next
 - Vitest: https://vitest.dev/guide/
+
+Ditambahkan 15 Desember 2026 untuk K-10:
+
+- Supabase, cara koneksi: https://supabase.com/docs/guides/database/connecting-to-postgres
+- Supabase, panduan Drizzle: https://supabase.com/docs/guides/database/drizzle
+- Supabase, *prepared statement*: https://supabase.com/kb/troubleshooting/disabling-prepared-statements-qL8lEL
+- Supabase, batas paket gratis: https://supabase.com/docs/guides/platform/billing-on-supabase
+- Supabase, jeda proyek gratis: https://supabase.com/docs/guides/platform/free-project-pausing dan https://supabase.com/kb/faqs/platform/free-project-pausing
+- Supabase, mematikan Data API: https://supabase.com/docs/guides/api/securing-your-api
+- Supabase, region: https://supabase.com/docs/guides/platform/regions
+- Neon, paket dan batas (pembanding): https://neon.com/docs/introduction/plans
 
 Ditambahkan 13 Desember 2026 untuk bagian 9:
 

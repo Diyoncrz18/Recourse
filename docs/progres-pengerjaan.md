@@ -6,16 +6,24 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 13 Desember 2026, sebelum issue pertama ditutup.
+Diperbarui terakhir: 15 Desember 2026, saat basis data diganti dari Neon ke Supabase.
 
 - **Milestone aktif:** M0 Persiapan, lalu M1 MVP 1
-- **Issue terakhir ditutup:** belum ada
-- **Issue yang siap dikerjakan:** #1 sampai #5 (nonkode, tanpa ketergantungan) dan #6 (kode, tanpa ketergantungan)
+- **Issue terakhir ditutup:** #5 lewat PR #60 (15 Desember), dengan angka aturan klaim lebih dulu masuk lewat PR #58. Sebelumnya #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #22 (keputusan, dikunci 16 Desember) dan #54 (keputusan). #6 masih terbuka: bagian kodenya masuk lewat PR #59, tinggal langkah 10 (proyek Supabase dan deploy Vercel). Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
+- **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Yang sudah ada di repo:**
-  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Ini sebagian dari #6.
+  - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
-- **Belum ada:** `LICENSE`, `src/bersama/galat.ts`, endpoint kesehatan, proyek Neon, deploy Vercel, dan semua kode di `src/` selain halaman bawaan
-- **Penghalang terbuka:** jawaban panitia soal AI dan kode inti (#3), susunan tim (#2), saldo Gemini (#16)
+  - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
+  - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
+  - Pendaftaran lomba diterima. Nama tim dan nama ketua yang persis ada di `docs/lomba/daftar-periksa-pengumpulan.md`, dan identitas tim untuk sampul di kerangka proposal bagian A
+  - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
+  - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
+  - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
+- **Belum ada:** proyek Supabase, deploy Vercel, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, dan endpoint kesehatan
+- **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -48,4 +56,49 @@ Diperbarui terakhir: 13 Desember 2026, sebelum issue pertama ditutup.
 
 ## 3. Catatan per issue
 
-Terbaru di atas. Belum ada issue yang ditutup.
+Terbaru di atas.
+
+### #5 Wawancara 3 sampai 5 seller dan cocokkan aturan klaim (15 Desember 2026)
+
+- **PR:** #58 (aturan klaim, `Refs #5`) dan PR #60 (`Closes #5`), dikerjakan oleh Dion, dengan bantuan AI: ya, untuk membaca halaman resmi, menulis aturan ke dokumen, dan menulis sintesis
+- **Sekarang berfungsi:** `02` bagian 6.1 memuat tenggat, rumus, dan URL resmi per jasa kirim, dengan `dicek_pada = 2026-12-14` pada baris `resmi`. `sintesis-wawancara.md` mencatat bahwa wawancara tidak terlaksana, dugaan yang belum tervalidasi, dan kalimat keterbatasan untuk proposal bagian G.
+- **Keputusan saat mengerjakan:** tenggat paket hilang dihitung sejak `dikirim_pada`, mengikuti sumber. `jnt` dan `ninja` tetap dipakai dengan label `asumsi`. Tahap B dinyatakan selesai ketua tim tanpa catatan pencocokan per URL. Wawancara diganti keterbatasan karena tidak ada seller yang bisa diwawancarai.
+- **Beda dari rencana:** seller tidak dihubungi dan tahap D tidak dijalankan, jadi tidak ada catatan S1 sampai S5 atau kalimat mandat dari seller. Skenario 6.3 digeser supaya tenggat A1128 dan A1131 relatif T0 tetap, sedangkan A1124 menjadi T0+21 hari. Kolom baru `dikirim_pada` di `sim_pesanan` dan tipe `Pesanan`.
+- **Jebakan:** angka lama di 6.1 salah di hampir semua baris, padahal rancangan, kerangka proposal, dan uji rencana fase menyalinnya. Bila aturan klaim berubah lagi, cari dulu dengan `git grep -n "tenggat_hari\|estimasi_tiba"`. Halaman Seller Centre tidak pernah dicek, hanya halaman publik.
+- **Sisa:** jenis kasus ketiga diputuskan di #22 (16 Desember) dan #44 (29 Desember). Selisih berat versi tim (7 hari, 200 g) tetap `asumsi` sampai #44, padahal halaman resmi menyebut 30 hari dan 300 g untuk Shopee. Tinjauan nomor 57 dan 62 tetap `asumsi` (#54).
+
+### #3 Kirim pertanyaan batas AI ke panitia dan konfirmasi asumsi kode inti (13 Desember 2026)
+
+- **PR:** #57, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk merapikan pesan dan menulis jawaban panitia ke dokumen
+- **Sekarang berfungsi:** jawaban tertulis panitia tercatat di `catatan-pemakaian-ai.md` bagian 3: AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan. `AGENTS.md`, aturan tim, indeks, rancangan, `01`, `04`, rencana issue, kepala rencana fase 1 sampai 4, dan deskripsi label `inti` di GitHub sudah mengikutinya.
+- **Keputusan saat mengerjakan:** ketua tim mengonfirmasi asumsi kode inti lebih dulu, lalu jawaban panitia melonggarkannya. Butir 3 aturan tim (setiap baris dipahami orang yang meng-commit) tetap berlaku.
+- **Beda dari rencana:** pesan dari #3 tidak dikirim, karena ketua tim sudah menanyakannya lewat WhatsApp sebelum #3 dan mendapat jawaban tertulis. Tahap B dilewati, dan tahap C serta D dikerjakan bersamaan. Selain empat tempat di tabel tahap D, rancangan, `01`, `04`, dan rencana fase 1 sampai 4 ikut diubah supaya tidak bertentangan.
+- **Jebakan:** tabel tahap D di rencana #3 hanya menyebut empat tempat, padahal aturan lama juga tertulis di rancangan, `01`, `04`, kepala rencana fase 1 sampai 4, tabel label di rencana issue, dan label di GitHub. Bila aturan AI berubah lagi, cari dulu dengan `git grep -i "ditulis anggota tim sendiri"`.
+- **Sisa:** tanggal tanya dan jawab, serta tangkapan layar jawaban di folder tim, menunggu Dion (penanda `[ISI]` di `catatan-pemakaian-ai.md` bagian 3). Jawaban untuk pertanyaan 3 dan 4 (letak dan rincian deklarasi) belum tercatat.
+
+### #4 Selesaikan pendaftaran lomba (13 Desember 2026)
+
+- **PR:** #56, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk daftar cek dan menulis jawaban ketua ke dokumen
+- **Sekarang berfungsi:** status "diterima" tercatat di indeks bagian 5 nomor 5. Nama tim, nama ketua, dan contoh nama berkas lengkap ada di `daftar-periksa-pengumpulan.md`. Identitas tim untuk sampul ada di kerangka proposal bagian A.
+- **Keputusan saat mengerjakan:** bukti pendaftaran (tangkapan layar, tanda terima, dokumen persyaratan) disimpan di folder tim, subfolder Pendaftaran, dan tidak masuk repo karena memuat data pribadi.
+- **Beda dari rencana:** jawaban ketua tidak menyebut tanggal diterima, jadi yang ditulis tanggal dicek. `[NAMA TIM]` di `catatan-pemakaian-ai.md` bagian 3 tidak diisi di sini, karena #3 mengisinya di cabangnya sendiri.
+- **Jebakan:** nama tim `git push --force` berhuruf kecil semua. Pengolah kata bisa mengubah `--` menjadi tanda pisah atau `git` menjadi `Git`, jadi salin nama berkas dari daftar periksa dan cek ulang sebelum mengunggah.
+- **Sisa:** tidak ada
+
+### #2 Tetapkan susunan tim dan pemilik tiap jalur (13 Desember 2026)
+
+- **PR:** #55, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk menyusun rencana dan menulis keputusan ke dokumen
+- **Sekarang berfungsi:** susunan tim dan aturan mengambil issue tertulis di indeks bagian 5 dan rencana issue bagian 3 butir 1. `AGENTS.md` langkah 3 mengusulkan issue siap, lalu meng-assign user setelah ia setuju.
+- **Keputusan saat mengerjakan:** tidak ada pemilik jalur tetap. Setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri, supaya tidak ada yang menunggu orang lain. Label jalur hanya penanda bagian kode. Jam kerja fleksibel, tanpa jumlah jam tetap per minggu.
+- **Beda dari rencana:** "Selesai bila" #2 tidak lagi meminta nama pemilik tiga jalur. Tinjauan PR `inti` di `05` bagian 14 tidak lagi memakai "anggota dari jalur lain", dan penanggung jawab aturan klaim menjadi pengambil #5.
+- **Jebakan:** anggota yang belum menerima undangan repo tidak bisa di-assign. `--search "no:assignee"` hanya menyaring assign, jadi kolom "Butuh" tetap dicek sendiri.
+- **Sisa:** undangan repo Jordan, Adit, dan Adriel belum diterima.
+
+### #1 Tinjau rancangan, dokumen teknis, dan rencana fase (13 Desember 2026)
+
+- **PR:** #53, dikerjakan oleh Dion, dengan bantuan AI: ya, untuk pra-tinjau dokumen dan penulisan alur cabang
+- **Sekarang berfungsi:** 64 temuan tinjauan (12 salah, 25 selisih, 12 basi, 15 asumsi) dan lembar tinjauan per anggota ada di `docs/tinjauan/`. Alur cabang `development` dan `main` tertulis di `05` bagian 14.
+- **Keputusan saat mengerjakan:** cabang `development` dibuat dari `main` sebagai tujuan semua PR. Issue ditutup manual setelah merge karena `development` bukan cabang default.
+- **Beda dari rencana:** rencana #1 menutup issue setelah tahap C. Ketua tim menutupnya setelah tahap A, dan tahap B serta C dipindah ke #54.
+- **Jebakan:** `Closes #n` tidak menutup issue lewat PR ke `development`. Kolom "Butuh" fase 1 belum lengkap untuk #13, #14, #15, dan #17 (temuan 1), jadi cek juga baris "Consumes" di task rencananya sebelum mengambil issue itu.
+- **Sisa:** keputusan atas 64 temuan dan persetujuan dokumen (#54)

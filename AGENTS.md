@@ -8,7 +8,7 @@ Sebelum menulis, mengubah, atau menyarankan kode, kerjakan langkah ini berurutan
 
 1. **Baca `docs/00-indeks-dokumen.md`.** Langkah ini selesai bila kamu tahu dokumen mana yang mengatur permintaan ini.
 2. **Baca `docs/progres-pengerjaan.md`**: bagian 1 dan tiga catatan teratas di bagian 3. Langkah ini selesai bila kamu tahu issue terakhir yang ditutup, sisa pekerjaan yang ditinggalkannya, dan jebakan yang sudah dicatat.
-3. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue terbuka bernomor terkecil yang semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3). Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui.
+3. **Pegang satu issue.** Pekerjaan kode berangkat dari satu issue GitHub, dibaca dengan `gh issue view <nomor>`. Bila user tidak menyebut nomornya, usulkan issue siap bernomor terkecil: terbuka, belum di-assign, dan semua issue di bagian "Butuh"-nya sudah ditutup (`docs/2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Setelah user setuju, assign user ke issue itu dengan `gh issue edit <nomor> --add-assignee @me` sebelum membuat cabang. Langkah ini selesai bila nomor issue, labelnya, dan task rencana fasenya diketahui, dan issue itu ter-assign ke user.
 4. **Baca task rencana fase** yang ditautkan issue itu sampai habis, termasuk Interfaces, uji, dan semua langkahnya.
 5. **Baca `docs/recourse/05-aturan-penulisan-kode.md`.** Semua aturan menulis kode, uji, commit, dan PR ada di sana, termasuk pola aksi.
 6. **Baca dokumen teknis yang disentuh tugas ini**:
@@ -22,9 +22,9 @@ Pekerjaan yang hanya menyentuh dokumen cukup langkah 1 dan 2, ditambah aturan me
 
 ## Aturan lomba
 
-Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring, dan melarang pihak luar tim menulis logika inti. Aturan tim lengkapnya ada di `docs/lomba/catatan-pemakaian-ai.md` bagian 2.
+Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Panitia menjawab tertulis bahwa AI juga boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3). Aturan tim lengkapnya ada di bagian 2 berkas yang sama.
 
-- **Issue berlabel `inti`**: peranmu menjelaskan, menelusuri galat, meninjau, dan merapikan kode yang sudah ditulis anggota tim. Anggota tim yang menulis isi fungsinya. Bila diminta menulis isinya, ingatkan aturan ini lalu tawarkan penjelasan atau tinjauan. Aturan ini berlaku sampai jawaban tertulis panitia tercatat di bagian 3 berkas yang sama.
+- **Issue berlabel `inti`**: kamu boleh ikut menulis isinya bersama anggota tim yang akan meng-commit. Pekerjaannya selesai bila anggota itu bisa menjelaskan setiap baris kepada juri tanpa melihat catatan, karena juri final menilai kepemilikan kode.
 - **Setiap sesi yang memakai AI** menambah satu baris di log bagian 4 `catatan-pemakaian-ai.md` pada hari itu juga.
 
 ## Selesai
@@ -37,6 +37,7 @@ Bila sesi berhenti di tengah issue, centang langkah rencana fase yang sudah sele
 
 ## Batas tindakan
 
+- Cabang kerja dibuat dari `development`, dan PR menuju `development`. `main` adalah produksi dan hanya menerima rilis dari `development` (`05` bagian 14).
 - Commit, push, membuka PR, serta membuat atau menutup issue hanya dilakukan bila user memintanya.
 - Pesan commit dan badan PR tanpa trailer atau baris atribusi alat AI.
 - Rahasia hanya ada di `.env.local`, yang tidak pernah di-commit.

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Catatan aturan lomba.** Sama dengan fase 1 sampai 3: sampai panitia menjawab, semua tugas ditulis anggota tim sendiri. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Sesudah 6 Januari 2027 pukul 23.59 WIB kode, arsitektur, dan fitur inti tidak boleh diubah, jadi fase ini berakhir dengan pembekuan pada 3 Januari.
+> **Catatan aturan lomba.** Sama dengan fase 1 sampai 3: AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Sesudah 6 Januari 2027 pukul 23.59 WIB kode, arsitektur, dan fitur inti tidak boleh diubah, jadi fase ini berakhir dengan pembekuan pada 3 Januari.
 
 **Goal:** Pada 3 Januari 2027 fitur dibekukan dalam keadaan tahan dipakai juri (jenis kasus ketiga, pagar biaya, akun demo yang bisa direset, putar ulang yang tetap hidup saat kuota habis), dan pada 6 Januari siang semua berkas lomba sudah terkumpul.
 
@@ -767,7 +767,7 @@ git commit -m "test(eval): sepuluh skenario ujung ke ujung, daftar centang, dan 
 | Project header | Nama, satu kalimat, tautan *deployment*, tautan video, label simulasi |
 | Key features | Lima fitur utama dari rancangan bagian 1, tiap fitur satu kalimat |
 | Tech stack | Tabel dari `01-keputusan-teknis.md` bagian 4, dengan versi |
-| System prerequisites | Node.js 24, akun Neon, kunci API Gemini |
+| System prerequisites | Node.js 24, akun Supabase, kunci API Gemini |
 | Environment variables | Dua belas variabel dari `.env.example`, tiap variabel satu baris guna, tanpa nilai rahasia |
 | Getting started | Perintah dari klon sampai `npm run dev`, termasuk migrasi dan pembuatan akun tetap |
 | Usage example | Alur tiga menit yang sama dengan video, sebagai langkah bernomor |
@@ -797,11 +797,14 @@ Expected: semuanya bersih.
 
 - [ ] **Step 5: Bekukan pada 3 Januari**
 
+README final, daftar library, dan lisensi masuk lewat PR ke `development` seperti issue lain. Setelah itu buat rilis terakhir dan pasang tag di `main`:
+
 ```bash
-git add -A
-git commit -m "docs: README final, daftar library, dan lisensi"
+gh pr create --base main --head development --title "rilis: v1.0.0"
+# setelah PR rilis di-merge dengan merge commit
+git switch main && git pull
 git tag v1.0.0
-git push origin main --tags
+git push origin v1.0.0
 ```
 
 Pastikan *deployment* produksi dibangun dari commit bertanda `v1.0.0`, repo sudah publik, dan `npx tsx skrip/cek-kesehatan.ts https://<alamat-produksi>` lulus. Catat hash commit itu di `docs/lomba/daftar-periksa-pengumpulan.md`. Sesudah titik ini hanya perbaikan galat yang menghalangi demo yang boleh masuk, dan tidak ada commit sesudah 6 Januari.

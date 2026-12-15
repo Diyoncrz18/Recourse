@@ -36,30 +36,31 @@ Kalimat inti untuk juri: **agen yang mengejar uang seller sampai kembali, dalam 
 | Sejak 1 Juni 2026 TikTok Shop membebankan biaya pengiriman gagal dan retur ke seller | Bisnis.com, 31 Mei 2026 [sekunder, artikelnya tidak bisa saya buka, hanya ringkasan pencarian] |
 | BPS menyebut risiko ketimpangan kuasa di marketplace: "akses data terbatas, manipulasi algoritma, persaingan tak seimbang, dan delisting sepihak" | BPS, Cerita Data Statistik, 30 September 2025 [resmi] |
 
-*Lapis 2: hak klaim ada, tetapi tenggatnya pendek dan berbeda-beda.* Menurut artikel Shopee sendiri [resmi, tetapi bertanggal 2023 dan 2024]:
+*Lapis 2: hak klaim ada, tetapi tenggatnya pendek dan berbeda-beda.* Menurut Pusat Edukasi Penjual Shopee [resmi, diperbarui 27 November 2026, dibaca 13 Desember 2026]:
 
-| Jasa kirim | Tenggat klaim |
+| Jasa kirim | Tenggat klaim paket hilang |
 |---|---|
-| Bluebird Kirim, GrabExpress Sameday | 3 hari |
-| J&T, J&T Cargo, SiCepat, Anteraja, GoSend | 7 hari |
-| SPX Express | 7 hari untuk paket hilang, 14 hari untuk paket rusak |
-| JNE, Ninja Xpress, Indopaket, ID Express, Sentral Cargo | 14 hari |
-| Pos Aja! | 90 hari tanpa asuransi, 45 hari dengan asuransi |
+| Bluebird, GrabExpress Instant dan Sameday | 3 hari |
+| GoSend, SPX Instant | 7 hari |
+| SiCepat, Anteraja | 14 hari |
+| SPX Hemat, Sameday, dan Standard, J&T Cargo, Indopaket, ID Express, Sentral Cargo | 15 hari |
+| JNE Reguler dan YES | 30 hari |
+| Pos Reguler | 90 hari tanpa asuransi, 45 hari dengan asuransi |
 
-Ganti rugi tanpa asuransi: yang lebih rendah antara 10 kali ongkir dan harga barang, paling banyak Rp1.000.000. Dengan asuransi: 100% harga jual, paling banyak Rp100.000.000.
+Tenggat itu dihitung sejak pesanan berstatus 'Dikirim' (GoSend dan GrabExpress sejak paket diambil kurir), bukan sejak paket seharusnya tiba. Ganti rugi tanpa asuransi: yang lebih rendah antara 10 kali ongkir dan harga barang, paling banyak Rp1.000.000, dengan beberapa pengecualian per jasa kirim. Dengan Asuransi Pengiriman Shopee: 100% harga jual, paling banyak Rp100.000.000.
 
-Untuk retur di TikTok Shop by Tokopedia [sekunder, BigSeller Maret 2026]: seller punya 48 jam untuk menanggapi permintaan retur. Kalau tidak ditanggapi, pengembalian dana disetujui otomatis.
+Untuk retur di TikTok Shop by Tokopedia [resmi, Seller Center, 10 Desember 2026]: seller punya 2 hari kalender untuk menanggapi permintaan retur. Kalau tidak ditanggapi, pengembalian dana disetujui otomatis.
 
-Itu 14 jasa kirim dengan lima tenggat berbeda, baru untuk satu marketplace. Tidak ada pemilik toko yang hafal semuanya sambil mengemas pesanan. Inilah pekerjaan yang cocok untuk agen: banyak langkah, banyak aturan, dan ada batas waktu.
+Itu enam tenggat berbeda dengan dua titik awal hitungan, baru untuk satu marketplace. Tidak ada pemilik toko yang hafal semuanya sambil mengemas pesanan. Inilah pekerjaan yang cocok untuk agen: banyak langkah, banyak aturan, dan ada batas waktu.
 
 *Lapis 3: alat yang ada berhenti di laporan.* BigSeller dan Jurnal menunjukkan selisih pencairan, tetapi tidak mengumpulkan bukti, tidak menyusun klaim, tidak menghitung tenggat, dan tidak memantau sampai dana masuk.
 
 **Pola yang sama di tingkat global.** Amazon mempersingkat batas klaim seller menjadi 60 hari [resmi, tanggal berlakunya berbeda antar wilayah, antara akhir 2024 dan awal 2025]. Setahu saya di sana sudah ada layanan khusus pemulihan dana untuk seller, tetapi pencarian saya hari ini tidak mengonfirmasinya. Untuk marketplace Indonesia, belum saya temukan padanannya.
 
 **Yang belum ada**
-- **Bukti lapangan.** Belum ada wawancara. Untuk ide ini wawancara mudah dilakukan karena seller online ada di sekitar kampus. Targetnya 3 sampai 5 seller pada minggu pertama.
+- **Bukti lapangan.** Tidak ada wawancara. Targetnya 3 sampai 5 seller pada minggu pertama, tetapi sampai 15 Desember 2026 tim tidak menemukan seller yang bisa diwawancarai. Ketua tim memutuskan menggantinya dengan catatan keterbatasan (`lomba/sintesis-wawancara.md`).
 - **Angka besarnya masalah.** Persentase paket hilang, retur, dan COD gagal tidak saya temukan. Jumlah usaha e-commerce ada di publikasi BPS "Statistik E-Commerce 2024", tetapi angkanya ada di dalam PDF yang belum dibuka.
-- **Aturan klaim terbaru.** Halaman Seller Centre hanya bisa dibuka dengan akun seller. Minta seller yang diwawancara menunjukkan halaman aturan klaim yang berlaku sekarang.
+- **Aturan klaim terbaru.** Halaman Seller Centre hanya bisa dibuka dengan akun seller. Tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim (toko tanpa pesanan) belum dipakai untuk mengecek. Sebagai gantinya, angka diambil dari halaman resmi publik Shopee dan TikTok Shop yang dibaca 13 Desember 2026 (issue #5, PR #58).
 
 ## 3. Tujuan, bukan tujuan, dan anti-tujuan
 
@@ -138,7 +139,7 @@ Alasannya mengikuti rubrik final: demo langsung 30% dan stabilitas 20% menuntut 
 | Retur dari pembeli | Pembeli mengajukan retur atau pengembalian dana | 48 jam untuk menanggapi | Pembeli | **Tidak, selalu manusia** |
 | Selisih berat | Biaya dipotong menurut berat yang jauh di atas berat produk | Aturan aslinya belum diketahui. Di simulasi: 7 hari sejak pencairan [asumsi] | Jasa kirim atau platform | Ya |
 
-Paket hilang dan retur bersifat tetap: yang pertama adalah tulang punggung produk, yang kedua memperlihatkan batas keras. Jenis ketiga adalah satu-satunya yang boleh diganti hasil wawancara, paling lambat 16 Desember 2026. Tidak ada mesin kasus yang serba umum: tiap jenis punya satu fungsi detektor dan baris aturannya sendiri.
+Paket hilang dan retur bersifat tetap: yang pertama adalah tulang punggung produk, yang kedua memperlihatkan batas keras. Jenis ketiga adalah satu-satunya yang boleh diganti, paling lambat 16 Desember 2026 (#22). Tidak ada mesin kasus yang serba umum: tiap jenis punya satu fungsi detektor dan baris aturannya sendiri.
 
 ### 6.2 Alur sebuah kasus
 
@@ -186,7 +187,7 @@ Kartu persetujuan berbentuk perbandingan:
 +--------------------------------+--------------------------------------+
 | Bukti: [v] resi  [v] detail pesanan  [v] foto paket  [ ] video kemas  |
 | Teks klaim (bisa diubah): "Paket dengan resi ..."                     |
-| Kenapa agen yakin: pelacakan berhenti 6 hari di gudang Bekasi [jejak] |
+| Kenapa agen yakin: pelacakan berhenti 4 hari di gudang Bekasi [jejak] |
 | [Setujui] [Ubah lalu setujui] [Tolak] [Tanya agen]                    |
 +-----------------------------------------------------------------------+
 ```
@@ -333,13 +334,13 @@ tenggat = waktu_acuan + tenggat_hari(jasa_kirim, jenis)
 Contoh: ongkir Rp12.000 dan harga barang Rp185.000 menghasilkan klaim Rp120.000.
 
 `waktu_acuan` per jenis kasus:
-- Paket hilang: tanggal estimasi tiba pesanan.
+- Paket hilang: saat pesanan dikirim (dijemput kurir).
 - Retur: saat permintaan retur dibuat.
 - Selisih berat: tanggal pencairan yang memuat potongan itu.
 
-Ini penyederhanaan. Menurut artikel Shopee, titik awal hitungan yang asli berbeda antar jasa kirim (ada yang dari status terkirim, ada yang dari penjemputan kurir). Jumlah harinya meniru artikel itu, titik awalnya tidak.
+Titik awal paket hilang mengikuti halaman Shopee yang diperbarui 27 November 2026: status 'Dikirim', atau penjemputan kurir untuk GoSend dan GrabExpress. Di PasarSim keduanya jatuh pada waktu yang sama. Titik awal selisih berat masih penyederhanaan sampai issue #44 diputuskan.
 
-Tabel aturan klaim hanya mendukung dua bentuk rumus di atas. Angka di dalamnya meniru aturan Shopee menurut artikel tahun 2024 dan diberi label begitu. Pasar simulasi memakai tabel yang sama untuk memutuskan klaim, sehingga agen dan simulator tidak pernah berselisih soal aturan.
+Tabel aturan klaim hanya mendukung dua bentuk rumus di atas, dengan pengali ongkir yang boleh kosong (GoSend). Angkanya diambil dari halaman resmi Shopee dan TikTok Shop yang dibaca Desember 2026, dan setiap baris diberi label sumbernya (`recourse/02-model-data.md` bagian 6.1). Pasar simulasi memakai tabel yang sama untuk memutuskan klaim, sehingga agen dan simulator tidak pernah berselisih soal aturan.
 
 ## 8. Pasar simulasi (PasarSim)
 
@@ -397,7 +398,7 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
 |---|---|---|
 | Bahasa | TypeScript | Satu bahasa untuk UI, API, agen, dan simulator |
 | Aplikasi | Next.js (App Router), React, Tailwind CSS | Satu repo, satu deploy |
-| Basis data | PostgreSQL di Neon | Ada paket gratis (batasnya perlu dicek saat mendaftar) |
+| Basis data | PostgreSQL di Supabase | Ada paket gratis. Batas dan alasannya di `recourse/01-keputusan-teknis.md` K-10 |
 | LLM | Gemini API lewat SDK resmi `@google/genai` | Function calling dan masukan gambar, selaras dengan penyelenggara |
 | Validasi | Zod | Skema alat, mandat, dan webhook |
 | Uji | Vitest | Ringan |
@@ -424,7 +425,7 @@ Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal
 - Kuota gratis Gemini tidak cukup untuk demo publik dan datanya dipakai Google untuk memperbaiki produk. Saran: aktifkan tagihan (Tier 1, isi saldo minimal US$5). US$10 cukup untuk kira-kira 300 s.d. 400 kasus.
 - Pagar biaya: batas kasus per pengunjung per hari, batas anggaran harian global, dan batas langkah per run.
 - Bila anggaran harian habis, pengunjung tetap bisa menonton putar ulang sebuah kasus asli.
-- Akun Gemini, Vercel, dan Neon dibuat atas nama anggota tim.
+- Akun Gemini, Vercel, dan Supabase dibuat atas nama anggota tim.
 - **Bila tim tidak mau membayar:** jawaban LLM direkam sekali lalu dipakai ulang selama pengembangan, dan halaman publik hanya menampilkan putar ulang. Demo langsung untuk juri tetap memakai kuota gratis dan berisiko gagal.
 
 **Akses publik dan voting**
@@ -508,7 +509,7 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 
 ## 13. Kepatuhan lomba
 
-- Alat AI yang diizinkan guidebook: untuk brainstorming, dokumentasi, debugging, dan refactoring. Batas untuk menulis kode inti tidak jelas. **Tanyakan ke panitia**, dan sampai ada jawaban, logika inti dan arsitektur harus ditulis dan dipahami tim sendiri.
+- Alat AI yang diizinkan guidebook: untuk brainstorming, dokumentasi, debugging, dan refactoring. Panitia menjawab tertulis bahwa AI juga boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3). Logika inti dan arsitektur tetap harus dipahami tim, karena juri final menilai kepemilikan kode.
 - Dokumen ini dibuat dengan bantuan AI. Deklarasikan di Surat Pernyataan Orisinalitas dan di proposal.
 - Commit harus terjadi selama 7 Desember 2026 s.d. 6 Januari 2027 sebagai bukti pengerjaan.
 - README wajib memuat 9 bagian: project header, key features, tech stack, system prerequisites, environment variables, getting started, usage example, demo credentials, license and acknowledgments.
@@ -521,12 +522,12 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 |---|---|---|
 | 1 | Tim bisa TypeScript, jadi pakai Next.js | Bagian 9 saja. Alternatif: FastAPI dan React |
 | 2 | Marketplace disimulasikan, tidak ada sambungan ke API asli | Bila ada anggota yang sudah punya akses mitra Shopee atau TikTok Shop, sebagian alat bisa memakai data asli |
-| 3 | Paket hilang dan retur bersifat tetap. Jenis ketiga (selisih berat) boleh diganti hasil wawancara sampai 16 Desember | Setelah tanggal itu jenis kasus dikunci supaya minggu 2 s.d. 4 tidak terganggu |
+| 3 | Paket hilang dan retur bersifat tetap. Jenis ketiga (selisih berat) boleh diganti sampai 16 Desember (#22) | Setelah tanggal itu jenis kasus dikunci supaya minggu 2 s.d. 4 tidak terganggu |
 | 4 | Tim bersedia keluar sekitar US$5 s.d. 10 untuk Gemini berbayar | Tanpa ini, demo publik berisiko mati karena kuota |
 | 5 | PasarSim satu deploy dengan aplikasi utama | Bisa dipisah menjadi dua deploy bila ingin terlihat lebih mandiri, dengan tambahan kerja |
 | 6 | Antarmuka berbahasa Indonesia | Guidebook tidak mengatur bahasa UI |
 | 7 | Nama kerja "PasarSim". Nama produk sudah ditetapkan: Recourse | Hanya nama |
-| 8 | Sampai panitia menjawab, tim menulis sendiri loop agen, pelaksana alat, mandat, dan detektor. AI dipakai untuk rencana, penjelasan, debugging, dan review | Bila panitia mengizinkan AI menulis kode inti, pengerjaan lebih cepat dan garis potong bisa digeser |
+| 8 | Sampai panitia menjawab, tim menulis sendiri loop agen, pelaksana alat, mandat, dan detektor. AI dipakai untuk rencana, penjelasan, debugging, dan review. **Terjawab 13 Des (#3):** panitia mengizinkan AI ikut menulis kode inti asal dideklarasikan | Bila panitia mengizinkan AI menulis kode inti, pengerjaan lebih cepat dan garis potong bisa digeser |
 | 9 | Tim punya waktu cukup untuk empat minggu penuh | Bila jam kerja sempit, mulai dari garis potong nomor 1 dan 2 sejak awal |
 
 ## 15. Yang diserahkan ke pembangun
@@ -535,11 +536,11 @@ ORM dan migrasi, struktur folder, pustaka komponen UI, bunyi prompt sistem, bent
 
 ## 16. Risiko yang masih terbuka
 
-1. **Dianggap "hanya simulasi".** Ini risiko terbesar ide ini. Penangkalnya: label yang jujur, tombol salin teks klaim untuk pemakaian nyata, tabel aturan yang bersumber, dan wawancara seller.
-2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Wajib dicek ke Seller Centre lewat seller yang diwawancara. Penanggung jawab: peran simulator dan data, paling lambat 15 Desember 2026.
-3. **Tenggat banding retur TikTok Shop** yang saya temukan berasal dari sumber Filipina. Untuk Indonesia hanya angka 48 jam yang bersumber lokal.
-4. **Tenggat dan jalur klaim selisih berat** tidak saya temukan. Jenis kasus ini berada di garis potong nomor 2.
-5. **Platform makin sering mengganti rugi otomatis.** Shopee disebut mengkreditkan kompensasi otomatis untuk sebagian pengiriman gagal. Wawancara harus memastikan kebocoran mana yang masih harus dikejar manual. Nilai agen tetap ada: mengecek apakah kompensasi otomatis itu benar-benar masuk. Bila wawancara menunjukkan sebagian besar paket hilang sudah diganti otomatis, kasus paket hilang digeser menjadi "kompensasi otomatis yang tidak masuk atau kurang". Detektor, alat, dan alurnya tetap sama, yang berubah hanya data benih dan teks klaimnya.
+1. **Dianggap "hanya simulasi".** Ini risiko terbesar ide ini. Penangkalnya: label yang jujur, tombol salin teks klaim untuk pemakaian nyata, dan tabel aturan yang bersumber halaman resmi platform. Wawancara seller tidak terlaksana, jadi penangkal ini tidak bisa memakai bukti lapangan.
+2. **Aturan klaim Shopee berasal dari artikel 2023 dan 2024.** Per 13 Desember 2026 angkanya sudah diganti dengan halaman resmi yang diperbarui 27 November 2026 (issue #5). Tahap pencocokan dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL. Konfirmasi lewat Seller Centre belum dilakukan: tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim belum dipakai untuk mengecek.
+3. **Tenggat banding retur TikTok Shop** yang saya temukan berasal dari sumber Filipina. Seller Center Indonesia (10 Desember 2026) kini menyebut banding paling lambat 7 hari kalender sejak dana dikembalikan, maksimal satu kali.
+4. **Tenggat dan jalur klaim selisih berat** awalnya tidak saya temukan. Per 13 Desember 2026: Shopee menerimanya lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi 300 g, dan TikTok Shop memberi 40 hari kalender. Jenis kasus ini berada di garis potong nomor 2, dan keputusannya ada di issue #44.
+5. **Platform makin sering mengganti rugi otomatis.** Shopee disebut mengkreditkan kompensasi otomatis untuk sebagian pengiriman gagal. Halaman resmi membenarkannya: Shopee menangani sendiri pesanan 'Dikirim' yang dilaporkan tidak diterima pembeli, dan kompensasi kesalahan jasa kirim masuk ke Saldo Penjual tanpa banding (17 April 2026, besar kompensasinya tidak tercantum). TikTok Shop mengompensasi paket berstatus hilang secara otomatis dalam 5 hari kerja (15 Mei 2025). Seberapa sering kompensasi otomatis menutup paket hilang belum diketahui, karena wawancara seller tidak terlaksana. Karena itu kasus paket hilang tidak digeser, dan risiko ini ditulis sebagai keterbatasan di proposal bagian G. Nilai agen tetap ada: mengecek apakah kompensasi otomatis itu benar-benar masuk. Bila kelak ada bukti bahwa sebagian besar paket hilang sudah diganti otomatis, kasus paket hilang bisa digeser menjadi "kompensasi otomatis yang tidak masuk atau kurang". Detektor, alat, dan alurnya tetap sama, yang berubah hanya data benih dan teks klaimnya.
 6. **Format berkas ekspor asli** belum saya ketahui. Fitur impor berada di garis potong nomor 1.
 7. **Penyalahgunaan.** Alat seperti ini bisa dipakai untuk klaim palsu. Penangkalnya ada di batas keras nomor 2 dan anti-tujuan pertama.
 8. **Mutu penerjemahan mandat** oleh LLM belum diuji. Penangkalnya: tafsiran ditampilkan balik dan diuji pada kasus lama sebelum aktif.
@@ -558,7 +559,10 @@ ORM dan migrasi, struktur folder, pustaka komponen UI, bunyi prompt sistem, bent
 ## 18. Sumber
 
 Resmi:
-- Shopee, cara ganti rugi paket rusak atau hilang (2023, diperbarui 2024): https://shopee.co.id/inspirasi-shopee/cara-ganti-rugi-jasa-ekspedisi-yang-didukung-shopee-jika-paket-rusak-atau-hilang/
+- Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang (diperbarui 27 November 2026, dibaca 13 Desember 2026): https://seller.shopee.co.id/edu/article/17986
+- Shopee, Asuransi Pengiriman Shopee (diperbarui 19 Januari 2026, dibaca 13 Desember 2026): https://seller.shopee.co.id/edu/article/17345
+- TikTok Shop by Tokopedia, Pengembalian Barang dan Pengembalian Dana (10 Desember 2026, dibaca 13 Desember 2026): https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217
+- Shopee, cara ganti rugi paket rusak atau hilang (2023, diperbarui 2024, sumber angka `jnt` dan `ninja`): https://shopee.co.id/inspirasi-shopee/cara-ganti-rugi-jasa-ekspedisi-yang-didukung-shopee-jika-paket-rusak-atau-hilang/
 - BPS, Cerita Data Statistik: manfaat dan risiko marketplace (30 September 2025): https://www.bps.go.id/id/publication/2025/09/30/3bc481a585782813cc894636/cerita-data-statistik-untuk-indonesia---menimbang-manfaat-dan-risiko-penggunaan-marketplace-dalam-e-commerce-di-indonesia.html
 - BPS, Statistik E-Commerce 2024 (28 November 2025): https://www.bps.go.id/id/publication/2025/11/28/647323224ecc656c2933571b/statistik-e-commerce-2024.html
 - Amazon, kebijakan penggantian inventaris FBA: https://sellercentral.amazon.com/gp/help/external/G200213130

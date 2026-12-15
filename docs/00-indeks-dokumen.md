@@ -8,9 +8,9 @@ Berkas ini peta untuk seluruh tim: dokumen apa saja yang ada, siapa yang perlu m
 
 Tim sudah menetapkan Ide A pada 11 Desember 2026, dan nama produknya **Recourse** pada 13 Desember 2026 (sebelumnya bernama kerja "Pulih"). Nama pasar simulasi tetap PasarSim. Rancangan ide lain sudah dihapus dari folder ini supaya fokus.
 
-Satu hal ini belum dikonfirmasi tim. Bila keliru, beri tahu sebelum pengerjaan dimulai.
+Satu asumsi awal sudah terjawab.
 
-1. **Kode inti ditulis anggota tim sendiri.** Guidebook mengizinkan alat AI untuk brainstorming, dokumentasi, debugging, dan refactoring. Batas untuk menulis kode inti belum jelas, jadi rencana per fase memberi tanda tangan fungsi dan uji, bukan isi fungsi. Pertanyaan ke panitia ada di `lomba/catatan-pemakaian-ai.md` bagian 3.
+1. **Kode inti boleh ditulis bersama AI.** Panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3, dicatat 13 Desember 2026 lewat #3). Sebelum jawaban itu, ketua tim menetapkan kode inti ditulis anggota tim sendiri, jadi rencana per fase memberi tanda tangan fungsi dan uji, bukan isi fungsi. Orang yang meng-commit tetap harus bisa menjelaskan tiap barisnya kepada juri.
 
 Status semua dokumen: **draf, menunggu tinjauan tim.** Dokumen ini disusun dengan bantuan AI dan belum ada satu baris kode pun yang dijalankan untuk mengujinya.
 
@@ -67,7 +67,8 @@ Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana
 
 | Berkas | Isi | Dipakai kapan |
 |---|---|---|
-| [lomba/panduan-wawancara-seller.md](lomba/panduan-wawancara-seller.md) | Skrip 50 menit, persetujuan dan privasi, templat catatan, sintesis, keputusan yang dipicu hasilnya | 9 sampai 15 Des |
+| [lomba/panduan-wawancara-seller.md](lomba/panduan-wawancara-seller.md) | Skrip 50 menit, persetujuan dan privasi, templat catatan, sintesis, keputusan yang dipicu hasilnya | Tidak dipakai: wawancara tidak terlaksana (15 Des) |
+| [lomba/sintesis-wawancara.md](lomba/sintesis-wawancara.md) | Hasil #5: wawancara tidak terlaksana, dugaan yang belum tervalidasi, sumber pengganti, dan kalimat keterbatasan untuk proposal | Proposal bagian B, D, dan G |
 | [lomba/catatan-pemakaian-ai.md](lomba/catatan-pemakaian-ai.md) | Log pemakaian AI, pertanyaan ke panitia, draf deklarasi | Tiap kali AI dipakai |
 | [lomba/kerangka-proposal.md](lomba/kerangka-proposal.md) | Kerangka A sampai I dengan jatah halaman, sumber bahan, dan draf daftar pustaka | 29 Des sampai 5 Jan |
 | [lomba/daftar-periksa-pengumpulan.md](lomba/daftar-periksa-pengumpulan.md) | Linimasa, format tiap berkas, pembekuan, persiapan final | 3 sampai 6 Jan, lalu final |
@@ -110,13 +111,13 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 
 | No | Keputusan | Tenggat | Kalau terlambat |
 |---|---|---|---|
-| 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini | Sebelum mulai | Pembagian kerja bisa salah arah |
-| 2 | Kirim pertanyaan ke panitia soal AI dan kode inti | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
-| 3 | Susunan tim: berapa orang, bisa TypeScript atau tidak, berapa jam per minggu, siapa di jalur mana | 10 Des | Tidak ada pemilik tugas. Bila jam kerja sempit, mulai dari garis potong sejak awal |
+| 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini. **Diputuskan 13 Des (#3):** dikonfirmasi ketua tim, lalu dilonggarkan oleh jawaban tertulis panitia di nomor 2 | Sebelum mulai | Pembagian kerja bisa salah arah |
+| 2 | Kirim pertanyaan ke panitia soal AI dan kode inti. **Tercatat 13 Des (#3):** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3) | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
+| 3 | Susunan tim. **Diputuskan 13 Des (#2):** empat orang, yaitu Dion (ketua), Jordan, Adit, dan Adriel. Semua bisa TypeScript. Tidak ada pemilik jalur tetap: setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri (`2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu, jadi garis potong diputuskan dari posisi M1 pada 17 Desember (`2026-12-13-rencana-issue-github.md` bagian 8) | 10 Des | Bila jam kerja sempit, mulai dari garis potong sejak awal |
 | 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
-| 5 | Pendaftaran lomba | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
+| 5 | Pendaftaran lomba. **Selesai (#4):** status diterima per 13 Des 2026, dicek ketua di Dashboard Peserta. Bukti di folder tim, subfolder Pendaftaran. Tim terdaftar `git push --force`, ketua Dion Kobi, empat anggota tercantum. Nama persisnya ada di `lomba/daftar-periksa-pengumpulan.md` | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
 | 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |
-| 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
+| 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara. **Diputuskan 15 Des (#5):** wawancara tidak terlaksana. Angka diambil dari halaman resmi publik Shopee dan TikTok Shop (PR #58), dan keterbatasannya ditulis di proposal (`lomba/sintesis-wawancara.md`) | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
 | 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
 | 9 | Selisih berat dikerjakan atau dipotong | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
 | 10 | Pembekuan fitur | 3 Jan | Tidak ada waktu untuk video, proposal, dan poster |

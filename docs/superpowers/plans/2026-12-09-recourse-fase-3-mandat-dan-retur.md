@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Catatan aturan lomba.** Sama dengan fase 1 dan 2: sampai panitia menjawab, semua tugas ditulis anggota tim sendiri. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Rencana ini memberi tanda tangan fungsi dan uji, bukan isi fungsi.
+> **Catatan aturan lomba.** Sama dengan fase 1 dan 2: AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Rencana ini memberi tanda tangan fungsi dan uji, bukan isi fungsi.
 
 **Goal:** Pada 29 Desember 2026, pemilik bisa menulis aturan dengan kalimat biasa dan agen mengerjakan sendiri aksi yang ada di dalam aturan itu, sedangkan retur dari pembeli selalu berhenti di kartu saran, juga saat alasan retur berisi perintah untuk agen.
 
@@ -1241,6 +1241,6 @@ git commit -m "feat(mandat): penolakan pemilik bisa dijadikan aturan"
 
 ## Pekerjaan nonkode minggu ini
 
-- [ ] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12), berdasarkan sisa waktu dan hasil wawancara seller.
+- [ ] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12), berdasarkan sisa waktu. Wawancara seller tidak terlaksana, jadi tidak ada data seller untuk keputusan ini (`docs/lomba/sintesis-wawancara.md`).
 - [ ] Mulai draf proposal bagian B, C, dan D dari `docs/lomba/kerangka-proposal.md`.
 - [ ] Perbarui `docs/lomba/catatan-pemakaian-ai.md` dengan pemakaian AI minggu ini.

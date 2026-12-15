@@ -5,7 +5,7 @@
 - Disusun: 9 Desember 2026, dengan bantuan AI
 - Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis, dan belum ada satu pun bagian yang diuji ke Gemini.
 
-Bagian ini adalah inti yang dinilai juri (kriteria agen berbobot 25%) dan yang akan ditanyakan saat final. Menurut rancangan bagian 14 nomor 8, kodenya ditulis tim sendiri. Dokumen ini memberi keputusan dan tanda tangan fungsi, bukan isi fungsi.
+Bagian ini adalah inti yang dinilai juri (kriteria agen berbobot 25%) dan yang akan ditanyakan saat final. Panitia mengizinkan AI ikut menulis kodenya asal dideklarasikan (rancangan bagian 14 nomor 8), dan tim tetap harus bisa menjelaskan tiap barisnya. Dokumen ini memberi keputusan dan tanda tangan fungsi, bukan isi fungsi.
 
 Tanda **[belum diuji]** berarti hal itu baru terbukti setelah tugas uji model di fase 1.
 
@@ -607,7 +607,7 @@ function deteksiSelisihBerat(pesanan: Pesanan[], pencairan: BarisPencairan[], at
 
 | Jenis | Syarat membuka kasus | `waktu_acuan` | Catatan |
 |---|---|---|---|
-| Paket hilang | Tidak ada baris `ganti_rugi` untuk pesanan itu, dan (status `hilang`, atau status bukan `terkirim` dan `sekarang >= estimasi_tiba + ambang_macet_hari x 24 jam`) | `estimasi_tiba` | Nilai Rp0 atau tanpa baris aturan: tidak dibuka. Tenggat sudah lewat: `status_awal = 'hangus'` |
+| Paket hilang | Tidak ada baris `ganti_rugi` untuk pesanan itu, dan (status `hilang`, atau status bukan `terkirim` dan `sekarang >= estimasi_tiba + ambang_macet_hari x 24 jam`) | `dikirim_pada` pesanan, sesuai titik hitung di aturan Shopee (`02-model-data.md` bagian 6.1) | Nilai Rp0 atau tanpa baris aturan: tidak dibuka. Tenggat sudah lewat: `status_awal = 'hangus'` |
 | Retur | Retur `menunggu`: kasus `terbuka`. Retur `diterima_otomatis` dalam 30 hari terakhir: kasus `lolos_otomatis` | `dibuat_pada` retur | `nilai_klaim` kosong. Retur yang sudah ditanggapi bukan kasus |
 | Selisih berat | `berat_ditagih_gram - berat_produk_gram > toleransi_berat_gram` dan selisih biayanya lebih dari 0 | Tanggal potongan paling awal di kelompoknya | Digabung per jasa kirim per minggu ISO (WIB) dari tanggal potongan. Tanggal potongan adalah `dicatat_pada` baris `biaya_logistik` terakhir pesanan itu |
 

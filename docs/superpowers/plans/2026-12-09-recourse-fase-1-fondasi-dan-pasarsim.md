@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Catatan aturan lomba.** Baris di atas adalah baris baku dari alat perencana, bukan keputusan bahwa AI yang menulis kode. Guidebook mengizinkan alat AI untuk brainstorming, dokumentasi, debugging, dan refactoring, melarang pihak di luar tim mengerjakan logika inti, dan menilai kepemilikan kode saat final. Sampai panitia menjawab pertanyaan di `docs/lomba/catatan-pemakaian-ai.md`, **semua tugas di rencana ini ditulis anggota tim sendiri**. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri: penulisnya harus bisa menjelaskan tiap barisnya. Rencana ini sengaja hanya memberi tanda tangan fungsi dan uji, bukan isi fungsi.
+> **Catatan aturan lomba.** Baris di atas adalah baris baku dari alat perencana, bukan keputusan bahwa AI yang menulis kode. Guidebook mengizinkan alat AI untuk brainstorming, dokumentasi, debugging, dan refactoring, melarang pihak di luar tim mengerjakan logika inti, dan menilai kepemilikan kode saat final. Panitia sudah menjawab tertulis bahwa **AI boleh ikut menulis kode, termasuk logika inti, asal dideklarasikan** (`docs/lomba/catatan-pemakaian-ai.md` bagian 3). Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri: penulisnya harus bisa menjelaskan tiap barisnya. Rencana ini sengaja hanya memberi tanda tangan fungsi dan uji, bukan isi fungsi.
 
 **Goal:** Pada 15 Desember 2026, aplikasi yang sudah ter-deploy bisa membuat toko demo, menemukan enam paket hilang tertanam dari pasar simulasi, menerima kejadian dari panel lewat webhook, dan menjalankan loop agen dasar dengan model sungguhan.
 
 **Architecture:** Satu proyek Next.js berisi dua sisi yang hanya berbicara lewat HTTP: Recourse (detektor, agen, dasbor) dan PasarSim (pasar tiruan dan panelnya). Keduanya memakai satu PostgreSQL dengan tabel terpisah. Aturan bisnis ditulis sebagai fungsi murni di `src/inti/` dan diuji tanpa basis data.
 
-**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Neon, Drizzle ORM 0.45 dengan `pg`, Zod 4, `@google/genai` 3.8, Vitest 5 dengan PGlite, Vercel.
+**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, `@google/genai` 3.8, Vitest 5 dengan PGlite, Vercel.
 
 **Spec:** `docs/2026-12-09-ide-a-rancangan.md` (rancangan), dirinci oleh `docs/recourse/01-keputusan-teknis.md`, `02-model-data.md`, `03-kontrak-api.md`, dan `04-spesifikasi-agen.md`. Pelaksana membaca kelimanya. Bila rencana ini berbeda dengan dokumen itu, dokumen itu yang berlaku.
 
@@ -75,9 +75,9 @@ Setelah Task 2, tiga jalur bisa berjalan bersamaan. Perintah uji selalu dijalank
   - `class GalatApi extends Error` dengan `constructor(status: number, kode: string, pesan: string)` dan properti publik `status` dan `kode`
   - `jawabJson(data: unknown, status?: number): Response`
   - `jawabGalat(e: unknown): Response`
-  - Skrip npm: `test` (`vitest run`), `typecheck` (`tsc --noEmit`), `lint` (`eslint .`)
+  - Skrip npm: `test` (`vitest run`), `typecheck` (`next typegen && tsc --noEmit`, karena `layout.tsx` memakai tipe global `LayoutProps` yang dibangkitkan Next.js), `lint` (`eslint .`)
 
-- [ ] **Step 1: Buat proyek dan pindahkan dokumen**
+- [x] **Step 1: Buat proyek dan pindahkan dokumen**
 
 Jalankan di folder yang berisi `docs/`, lalu pindahkan `docs/` ke dalam `recourse/`:
 
@@ -87,7 +87,7 @@ npx create-next-app@latest recourse --ts --tailwind --eslint --app --src-dir --i
 
 `AGENTS.md` dan `CLAUDE.md` di akar repo ditulis tim pada 13 Desember 2026 dan tetap dipakai. Bila templat menimpanya, kembalikan dari git.
 
-- [ ] **Step 2: Pasang dependensi dengan versi terkunci**
+- [x] **Step 2: Pasang dependensi dengan versi terkunci**
 
 Buat `.npmrc` berisi satu baris `save-exact=true`, lalu:
 
@@ -98,7 +98,7 @@ npm install -D drizzle-kit@0.31.11 @types/pg vitest vite-tsconfig-paths @electri
 
 Buka `package.json`, hapus tanda `^` yang tersisa dari templat, dan tambahkan tiga skrip di bagian Interfaces.
 
-- [ ] **Step 3: Tulis `vitest.config.ts`**
+- [x] **Step 3: Tulis `vitest.config.ts`**
 
 ```ts
 import { defineConfig } from 'vitest/config';
@@ -110,7 +110,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Tulis uji yang gagal di `tests/bersama/galat.test.ts`**
+- [x] **Step 4: Tulis uji yang gagal di `tests/bersama/galat.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -135,28 +135,28 @@ test('jawabJson mengirim data apa adanya', async () => {
 });
 ```
 
-- [ ] **Step 5: Jalankan, pastikan gagal**
+- [x] **Step 5: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/galat.test.ts`
 Expected: FAIL karena `@/bersama/galat` belum ada.
 
-- [ ] **Step 6: Tulis `src/bersama/galat.ts`** dengan tiga ekspor di bagian Interfaces. `jawabGalat` mencatat galat tak dikenal dengan `console.error` sebelum menjawab 500.
+- [x] **Step 6: Tulis `src/bersama/galat.ts`** dengan tiga ekspor di bagian Interfaces. `jawabGalat` mencatat galat tak dikenal dengan `console.error` sebelum menjawab 500.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama/galat.test.ts`
 Expected: PASS, 3 uji.
 
-- [ ] **Step 8: Tulis `src/app/api/kesehatan/route.ts`** yang mengekspor `GET` dan menjawab `jawabJson({ ok: true })`. Pengecekan basis data ditambahkan di Task 2.
+- [x] **Step 8: Tulis `src/app/api/kesehatan/route.ts`** yang mengekspor `GET` dan menjawab `jawabJson({ ok: true })`. Pengecekan basis data ditambahkan di Task 2.
 
-- [ ] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
+- [x] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
 
 - [ ] **Step 10: Repo publik dan deploy kosong**
 
 Dikerjakan anggota tim dengan akun atas nama sendiri:
 1. Buat repo publik di GitHub, lalu `git push`.
-2. Buat proyek Neon. Salin alamat koneksi *pooled* dan *unpooled*.
-3. Impor repo ke Vercel. Isi variabel lingkungan produksi. `APP_URL` berisi alamat produksi, `PASARSIM_URL` berisi alamat produksi ditambah `/sim/api/v1`.
+2. Buat proyek Supabase di region Singapura (`ap-southeast-1`), karena region tidak bisa diganti sesudahnya. Matikan Data API. Siapkan dua alamat koneksi menurut `01-keputusan-teknis.md` bagian 6.
+3. Impor repo ke Vercel, lalu atur region fungsi ke Singapura (`sin1`) supaya dekat dengan basis data. Isi variabel lingkungan produksi. `APP_URL` berisi alamat produksi, `PASARSIM_URL` berisi alamat produksi ditambah `/sim/api/v1`.
 4. Buka `https://<alamat-produksi>/api/kesehatan`.
 
 Expected: `{"ok":true}`.
@@ -345,7 +345,7 @@ Expected: PASS, 10 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi
 
 - [ ] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak.
 
-- [ ] **Step 9: Migrasi ke Neon dan cek produksi**
+- [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
@@ -406,14 +406,17 @@ test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
   expect(ATURAN_BENIH).toHaveLength(16);
   const hilang = ATURAN_BENIH.filter((a) => a.jenis === 'paket_hilang');
   expect(hilang).toHaveLength(14);
+  const bedaRumus: Record<string, (number | null)[]> = { gosend: [null, 10000000], jnt_cargo: [10, 2000000] };
   for (const a of hilang) {
     expect(a.ambang_macet_hari!).toBeLessThan(a.tenggat_hari);
     expect(a.bukti_wajib).toEqual(['resi', 'detail_pesanan', 'foto_paket']);
-    expect([a.pengali_ongkir, a.plafon_tanpa_asuransi, a.plafon_dengan_asuransi]).toEqual([10, 1000000, 100000000]);
+    expect(a.plafon_dengan_asuransi).toBe(100000000);
+    expect([a.pengali_ongkir, a.plafon_tanpa_asuransi], a.jasa_kirim).toEqual(bedaRumus[a.jasa_kirim] ?? [10, 1000000]);
   }
+  expect(hilang.filter((a) => a.label_sumber === 'asumsi').map((a) => a.jasa_kirim).sort()).toEqual(['jnt', 'ninja']);
 });
 
-test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['spx', 7, 3], ['jne', 14, 5], ['pos_aja', 90, 7]])(
+test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['sicepat', 14, 3], ['spx', 15, 3], ['jne', 30, 5], ['pos_aja', 90, 7]])(
   'tenggat dan ambang %s', (jasa, tenggat, ambang) => {
     const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
     expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
@@ -459,7 +462,7 @@ Expected: FAIL karena modul belum ada.
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
 
-- [ ] **Step 6: Isi tabel di Neon**
+- [ ] **Step 6: Isi tabel di Supabase**
 
 Run: `npm run benih:aturan`
 Expected: keluaran "16 baris aturan".
@@ -517,6 +520,14 @@ test.each([
   expect(gantiRugiPaketHilang(jnt, { harga_barang, ongkir, berasuransi })).toEqual({ nilai, rumus, pembatas });
 });
 
+test('tanpa pengali ongkir (GoSend): senilai harga barang sampai plafon', () => {
+  const gosend = cariAturan(ATURAN_BENIH, 'gosend', 'paket_hilang')!;
+  expect(gantiRugiPaketHilang(gosend, { harga_barang: 450000, ongkir: 20000, berasuransi: false }))
+    .toEqual({ nilai: 450000, rumus: 'tanpa_asuransi', pembatas: 'harga_barang' });
+  expect(gantiRugiPaketHilang(gosend, { harga_barang: 12000000, ongkir: 20000, berasuransi: false }))
+    .toEqual({ nilai: 10000000, rumus: 'tanpa_asuransi', pembatas: 'plafon' });
+});
+
 test('rincian nilai memuat semua masukan rumus', () => {
   expect(hitungNilaiPaketHilang(jnt, { harga_barang: 185000, ongkir: 12000, berasuransi: false })).toEqual({
     rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000,
@@ -538,7 +549,7 @@ test('tepat di tenggat masih boleh, satu milidetik sesudahnya lewat', () => {
 Run: `npx vitest run tests/inti/kalkulator.test.ts`
 Expected: FAIL karena fungsi belum ada.
 
-- [ ] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`.
+- [ ] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`. Bila `pengali_ongkir` kosong (GoSend), batas 10 kali ongkir dilewati dan `pengali_ongkir` tidak dimuat di rincian.
 
 - [ ] **Step 4: Jalankan, pastikan lulus**
 
@@ -571,7 +582,7 @@ export function mulberry32(benih: number): () => number;
 export type PesananBenih = {
   nomor: string; dibuat_pada: Date; nama_produk: string; harga_barang: number; ongkir: number;
   jasa_kirim: string; berasuransi: boolean; resi: string; status: 'dikirim' | 'terkirim' | 'hilang';
-  estimasi_tiba: Date; macet: boolean; berat_produk_gram: number; berat_ditagih_gram: number;
+  dikirim_pada: Date; estimasi_tiba: Date; macet: boolean; berat_produk_gram: number; berat_ditagih_gram: number;
 };
 export type DataBenih = {
   pesanan: PesananBenih[];
@@ -614,7 +625,7 @@ test('hanya pesanan skenario yang hilang atau macet', () => {
 test('A1128 sesuai tabel skenario', () => {
   expect(p('A1128')).toMatchObject({ jasa_kirim: 'jnt', berasuransi: false, harga_barang: 185000,
                                      ongkir: 12000, status: 'dikirim', macet: true });
-  expect(p('A1128').estimasi_tiba).toEqual(jam(-120));
+  expect([p('A1128').dibuat_pada, p('A1128').dikirim_pada, p('A1128').estimasi_tiba]).toEqual([jam(-124), jam(-120), jam(-96)]);
   expect(p('A1124')).toMatchObject({ jasa_kirim: 'jne', berasuransi: true, harga_barang: 450000 });
 });
 
@@ -649,6 +660,7 @@ test('retur benih: satu menunggu dengan sisa 31 jam', () => {
 test('tiga pesanan untuk tombol panel masih dalam pengiriman', () => {
   for (const n of ['A1148', 'A1149', 'A1150']) expect([p(n).status, p(n).macet]).toEqual(['dikirim', false]);
   expect(p('A1148').estimasi_tiba).toEqual(jam(24));
+  expect(p('A1148').dikirim_pada.getTime() - p('A1148').dibuat_pada.getTime()).toBe(4 * 3_600_000);
   expect(p('A1149')).toMatchObject({ jasa_kirim: 'spx', harga_barang: 240000, ongkir: 9600 });
 });
 ```
@@ -2063,7 +2075,7 @@ git commit -m "feat(agen): loop agen dasar dengan kunci sewa dan batas giliran"
 Bukan bagian dari tugas kode, tetapi tenggatnya ada di minggu yang sama:
 
 - [ ] Kirim pertanyaan soal batas pemakaian AI ke panitia (draf di `docs/lomba/catatan-pemakaian-ai.md`).
-- [ ] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember.
+- [x] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember. Wawancara tidak terlaksana (#5): angka diambil dari halaman resmi publik, `dicek_pada` diisi 14 Desember, dan keterbatasannya di `docs/lomba/sintesis-wawancara.md`.
 - [ ] Putuskan jenis kasus ketiga paling lambat 16 Desember.
 - [ ] Putuskan pengisian saldo Gemini setelah perkiraan biaya per kasus diketahui.
 - [ ] Selesaikan pendaftaran lomba sesuai `docs/lomba/daftar-periksa-pengumpulan.md`.

@@ -5,6 +5,12 @@ Sumber: guidebook Tech League 2026, bidang Software Development. Bila guidebook 
 
 `Nama Tim` dan `Nama Ketua Tim` di nama berkas diganti dengan nama yang sama persis dengan yang didaftarkan.
 
+Yang terdaftar, dicek ketua di Dashboard Peserta pada 13 Desember 2026 (#4):
+
+- Nama tim: `git push --force` (huruf kecil semua, dua tanda hubung sebelum `force`)
+- Nama ketua: `Dion Kobi`
+- Contoh nama berkas lengkap: `SoftDev_git push --force_Dion Kobi_Proposal.pdf`
+
 ## 1. Linimasa
 
 | Tanggal | Kejadian | Catatan |
@@ -131,7 +137,8 @@ Sesudah batas pengumpulan, kode, arsitektur, dan fitur inti tidak boleh diubah.
 | Reset dan penambahan akun demo berdata *dummy* | |
 | Merekam video cadangan | |
 
-- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo Gemini. Bagi giliran antar anggota.
+- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo Gemini. Bagi giliran antar anggota. Jangan dilewati: pengecekan ini juga menjaga proyek Supabase gratis supaya tidak dijeda karena sepi (`docs/recourse/01-keputusan-teknis.md` K-10).
+- [ ] Bila basis data Supabase terlanjur dijeda, pemilik akun membuka dashboard dan menekan **Resume project**, lalu jalankan `cek-kesehatan` lagi.
 - [ ] Bila ragu apakah suatu tindakan termasuk perawatan, tanya panitia dulu.
 
 ## 11. Bila lolos final
@@ -157,13 +164,13 @@ Sesudah batas pengumpulan, kode, arsitektur, dan fitur inti tidak boleh diubah.
 
 | Pertanyaan | Bahan jawaban |
 |---|---|
-| "Ini kan hanya simulasi?" | Rancangan bagian 8 dan bagian 16 nomor 1: alasan, label jujur, tombol salin teks klaim, tabel aturan bersumber, hasil wawancara |
+| "Ini kan hanya simulasi?" | Rancangan bagian 8 dan bagian 16 nomor 1: alasan, label jujur, tombol salin teks klaim, tabel aturan bersumber halaman resmi platform |
 | "Apa bedanya dengan chatbot?" | Loop bertahap, alat, jeda dan lanjut, aksi nyata ke PasarSim (`04-spesifikasi-agen.md` bagian 2 sampai 6) |
 | "Bagaimana kalau modelnya salah atau berhalusinasi?" | Angka dari kode, validator teks, gerbang, batas keras (`04` bagian 7 dan 10) |
 | "Bagaimana kalau pembeli menyuntikkan perintah?" | Adegan prasetel `suntikan`, `teks_pihak_luar`, retur selalu ke pemilik |
 | "Apa yang terjadi kalau server mati di tengah aksi?" | Jeda sebagai pemanggilan yang belum dijawab, kunci idempotensi, urutan tulis (`01` K-03) |
 | "Bagian mana yang kalian tulis sendiri?" | `docs/lomba/catatan-pemakaian-ai.md` bagian 5 |
-| "Dari mana kalian tahu ini masalah nyata?" | Hasil wawancara dan sumber di proposal bagian B |
+| "Dari mana kalian tahu ini masalah nyata?" | Jawab jujur: wawancara seller tidak terlaksana. Tunjukkan aturan resmi yang tenggatnya pendek dan beragam, sumber di proposal bagian B, dan keterbatasan di bagian G (`docs/lomba/sintesis-wawancara.md` bagian 5) |
 | "Bagaimana menyambungkannya ke marketplace asli?" | Batas modul PasarSim, `KlienPasar` sebagai satu-satunya pintu, rencana di proposal bagian F |
 
 ## 12. Rubrik sebagai alat periksa terakhir
