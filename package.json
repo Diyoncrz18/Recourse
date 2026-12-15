@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:buat": "drizzle-kit generate",
+    "db:migrasi": "drizzle-kit migrate"
   },
   "dependencies": {
     "@google/genai": "3.9.0",
