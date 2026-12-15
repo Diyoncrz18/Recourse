@@ -82,7 +82,7 @@ Setelah #7 di-merge, tiga jalur terbuka bersamaan dan semua orang bisa mengambil
    Bagian yang paling nyaman (hanya informasi, bukan pembagian):
    ```
 
-3. Clone repo dan jalankan `npm install`. Isi `.env.local` setelah #6 membuat proyek Neon dan Vercel. Nilainya dibagikan ketua lewat kanal privat, tidak lewat issue atau commit.
+3. Clone repo dan jalankan `npm install`. Isi `.env.local` setelah #6 membuat proyek Supabase dan Vercel. Nilainya dibagikan ketua lewat kanal privat, tidak lewat issue atau commit.
 
 ### Tahap C: agen AI, setelah empat komentar lengkap
 

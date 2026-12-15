@@ -398,7 +398,7 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
 |---|---|---|
 | Bahasa | TypeScript | Satu bahasa untuk UI, API, agen, dan simulator |
 | Aplikasi | Next.js (App Router), React, Tailwind CSS | Satu repo, satu deploy |
-| Basis data | PostgreSQL di Neon | Ada paket gratis (batasnya perlu dicek saat mendaftar) |
+| Basis data | PostgreSQL di Supabase | Ada paket gratis. Batas dan alasannya di `recourse/01-keputusan-teknis.md` K-10 |
 | LLM | Gemini API lewat SDK resmi `@google/genai` | Function calling dan masukan gambar, selaras dengan penyelenggara |
 | Validasi | Zod | Skema alat, mandat, dan webhook |
 | Uji | Vitest | Ringan |
@@ -425,7 +425,7 @@ Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal
 - Kuota gratis Gemini tidak cukup untuk demo publik dan datanya dipakai Google untuk memperbaiki produk. Saran: aktifkan tagihan (Tier 1, isi saldo minimal US$5). US$10 cukup untuk kira-kira 300 s.d. 400 kasus.
 - Pagar biaya: batas kasus per pengunjung per hari, batas anggaran harian global, dan batas langkah per run.
 - Bila anggaran harian habis, pengunjung tetap bisa menonton putar ulang sebuah kasus asli.
-- Akun Gemini, Vercel, dan Neon dibuat atas nama anggota tim.
+- Akun Gemini, Vercel, dan Supabase dibuat atas nama anggota tim.
 - **Bila tim tidak mau membayar:** jawaban LLM direkam sekali lalu dipakai ulang selama pengembangan, dan halaman publik hanya menampilkan putar ulang. Demo langsung untuk juri tetap memakai kuota gratis dan berisiko gagal.
 
 **Akses publik dan voting**

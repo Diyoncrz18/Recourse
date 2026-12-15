@@ -139,7 +139,7 @@ Bagian ini pindahan dari `01-keputusan-teknis.md` bagian 7.
 
 ## 8. Basis data
 
-- **Skema** ada di `src/db/skema.ts`. Perubahan skema selalu lewat `drizzle-kit generate`, dan berkas migrasi baru ikut di-commit. Migrasi yang sudah dijalankan di Neon tidak diedit. Perbaikannya berupa migrasi baru.
+- **Skema** ada di `src/db/skema.ts`. Perubahan skema selalu lewat `drizzle-kit generate`, dan berkas migrasi baru ikut di-commit. Migrasi yang sudah dijalankan di Supabase tidak diedit. Perbaikannya berupa migrasi baru.
 - **Setiap kueri sisi Recourse disaring `toko_id` dari sesi**, bukan dari badan permintaan atau parameter URL. Data toko lain dijawab 404, bukan 403, supaya keberadaannya tidak bocor.
 - **Kolom yang dibaca disebut** bila tabelnya punya kolom besar seperti `isi` di `langkah` atau berkas bukti.
 - **Kueri di dalam perulangan** diganti satu kueri dengan `inArray` atau join, kecuali jumlahnya pasti kecil dan tetap.
