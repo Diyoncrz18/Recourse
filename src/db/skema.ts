@@ -6,7 +6,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type {
   AksiMandat, JenisBukti, JenisKasus, JenisLangkah, JenisPersetujuan, JenisToko, KeputusanMandat,
-  StatusHasil, StatusKasus, StatusMandat, StatusPersetujuan, StatusRun, SumberBukti,
+  LabelSumber, StatusHasil, StatusKasus, StatusMandat, StatusPersetujuan, StatusRun, SumberBukti,
 } from '@/bersama/nilai';
 import type {
   CatatanGerbang, CatatanPeriksa, HasilUjiMandat, Kartu, MetaLangkah, Rencana, RincianNilai, Syarat,
@@ -53,7 +53,7 @@ export const aturanKlaim = pgTable('aturan_klaim', {
   bukti_pilihan: text().array().$type<JenisBukti[]>().notNull().default(sql`'{}'`),
   sumber: text().notNull(),
   url_sumber: text(),
-  label_sumber: text().notNull(),
+  label_sumber: text().$type<LabelSumber>().notNull(),
   dicek_pada: date(),
 }, (t) => [
   unique().on(t.jasa_kirim, t.jenis),

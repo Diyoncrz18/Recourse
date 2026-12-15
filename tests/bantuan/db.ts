@@ -4,13 +4,16 @@ import { getTableName, is, sql } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
+import { isiAturan } from '@/db/aturan';
 import * as skema from '@/db/skema';
 import type { BarisToko, Db } from '@/db/tipe';
 
-// PostgreSQL di memori, sudah dimigrasi dengan berkas yang sama seperti basis data produksi di Supabase.
+// PostgreSQL di memori, sudah dimigrasi dengan berkas yang sama seperti basis data produksi di Supabase,
+// dan tabel aturan_klaim sudah terisi.
 export async function dbUji(): Promise<Db> {
   const db = drizzle({ client: new PGlite(), schema: skema });
   await migrate(db, { migrationsFolder: './drizzle' });
+  await isiAturan(db);
   return db;
 }
 

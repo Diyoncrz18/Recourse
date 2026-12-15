@@ -403,15 +403,21 @@ git commit -m "feat(db): skema, migrasi pertama, bantuan uji, dan uji batas modu
 
 ### Task 3: Aturan klaim [inti]
 
+> Diperbarui 16 Desember 2026 saat #8 dikerjakan. Alasan tiap perubahan ada di [rencana eksekusi #8](2026-12-16-issue-8-aturan-klaim.md) bagian 3.
+
 **Files:**
 - Create: `src/bersama/aturan.ts`, `src/bersama/aturan-benih.ts`, `src/db/aturan.ts`, `skrip/benih-aturan.ts`, `tests/bersama/aturan.test.ts`
-- Modify: `tests/bantuan/db.ts`, `package.json`
+- Modify: `src/bersama/nilai.ts`, `src/db/skema.ts`, `tests/bantuan/db.ts`, `tests/db/skema.test.ts`, `package.json`
 
 **Interfaces:**
 - Consumes: `JenisKasus`, `JenisBukti` (Task 2), tabel `aturanKlaim`, `Db`
 - Produces:
 
 ```ts
+// src/bersama/nilai.ts, dipakai juga oleh kolom label_sumber di src/db/skema.ts
+export const LABEL_SUMBER = ['resmi', 'sekunder', 'asumsi'] as const;
+export type LabelSumber = (typeof LABEL_SUMBER)[number];
+
 // src/bersama/aturan.ts
 export const JAM_MS = 3_600_000;
 export const HARI_MS = 86_400_000;
@@ -420,28 +426,31 @@ export type AturanKlaim = {
   ambang_macet_hari: number | null; pengali_ongkir: number | null;
   plafon_tanpa_asuransi: number | null; plafon_dengan_asuransi: number | null; toleransi_berat_gram: number | null;
   bukti_wajib: JenisBukti[]; bukti_pilihan: JenisBukti[];
-  sumber: string; url_sumber: string | null; label_sumber: 'resmi' | 'sekunder' | 'asumsi'; dicek_pada: string | null;
+  sumber: string; url_sumber: string | null; label_sumber: LabelSumber; dicek_pada: string | null;
 };
 export function cariAturan(daftar: AturanKlaim[], jasaKirim: string, jenis: JenisKasus): AturanKlaim | null;
 export function tenggatKlaim(a: AturanKlaim, waktuAcuan: Date, berasuransi: boolean): Date;
-export function biayaLogistik(beratGram: number): number;
+export function biayaLogistik(beratGram: number): number;              // melempar galat bila beratnya bukan angka
 
 // src/bersama/aturan-benih.ts
 export const ATURAN_BENIH: AturanKlaim[];                              // 16 baris, 02-model-data.md bagian 6.1
-export const TARIF_LOGISTIK: { sampai_gram: number; biaya: number }[];
+export const TARIF_LOGISTIK: { sampai_gram: number; biaya: number }[]; // baris terakhir memakai sampai_gram: Infinity
 
 // src/db/aturan.ts
 export function isiAturan(db: Db): Promise<void>;                      // upsert menurut (jasa_kirim, jenis)
 export function muatAturan(db: Db): Promise<AturanKlaim[]>;
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/bersama/aturan.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/bersama/aturan.test.ts`**
 
 ```ts
+import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 import { HARI_MS, biayaLogistik, cariAturan, tenggatKlaim } from '@/bersama/aturan';
 import { ATURAN_BENIH } from '@/bersama/aturan-benih';
+import { JASA_KIRIM } from '@/bersama/nilai';
 import { isiAturan, muatAturan } from '@/db/aturan';
+import { aturanKlaim } from '@/db/skema';
 import { dbUji } from '../bantuan/db';
 
 test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
@@ -458,16 +467,38 @@ test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
   expect(hilang.filter((a) => a.label_sumber === 'asumsi').map((a) => a.jasa_kirim).sort()).toEqual(['jnt', 'ninja']);
 });
 
-test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['sicepat', 14, 3], ['spx', 15, 3], ['jne', 30, 5], ['pos_aja', 90, 7]])(
-  'tenggat dan ambang %s', (jasa, tenggat, ambang) => {
-    const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
-    expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
-  });
+test('setiap jasa kirim punya tepat satu baris paket hilang', () => {
+  const hilang = ATURAN_BENIH.filter((a) => a.jenis === 'paket_hilang').map((a) => a.jasa_kirim);
+  expect(hilang.sort()).toEqual([...JASA_KIRIM].sort());
+});
+
+test('baris resmi punya URL dan tanggal cek, baris asumsi tidak bertanggal', () => {
+  for (const a of ATURAN_BENIH) {
+    const resmi = a.label_sumber === 'resmi';
+    expect(a.dicek_pada, a.jasa_kirim).toBe(resmi ? '2026-12-14' : null);
+    if (resmi) expect(a.url_sumber, a.jasa_kirim).toMatch(/^https:\/\/seller(-id)?\./);
+  }
+});
+
+test.each([
+  ['bluebird', 3, 1], ['grab_sameday', 3, 1], ['gosend', 7, 3], ['jnt', 7, 3], ['sicepat', 14, 3],
+  ['anteraja', 14, 3], ['ninja', 14, 5], ['spx', 15, 3], ['jnt_cargo', 15, 3], ['indopaket', 15, 5],
+  ['id_express', 15, 5], ['sentral_cargo', 15, 5], ['jne', 30, 5], ['pos_aja', 90, 7],
+])('tenggat dan ambang %s', (jasa, tenggat, ambang) => {
+  const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
+  expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
+});
 
 test('cariAturan jatuh ke baris bintang, lalu null', () => {
   expect(cariAturan(ATURAN_BENIH, 'jnt', 'retur')!.tenggat_hari).toBe(2);
   expect(cariAturan(ATURAN_BENIH, 'sicepat', 'selisih_berat')!.toleransi_berat_gram).toBe(200);
   expect(cariAturan(ATURAN_BENIH, 'kurir_antah', 'paket_hilang')).toBeNull();
+});
+
+test('baris jasa kirim yang persis menang atas baris bintang', () => {
+  const umum = cariAturan(ATURAN_BENIH, '*', 'retur')!;
+  const khusus = { ...umum, jasa_kirim: 'jnt', tenggat_hari: 5 };
+  expect(cariAturan([umum, khusus], 'jnt', 'retur')).toBe(khusus);
 });
 
 test('tenggat adalah waktu acuan ditambah hari kali 24 jam', () => {
@@ -479,27 +510,44 @@ test('tenggat adalah waktu acuan ditambah hari kali 24 jam', () => {
   expect(tenggatKlaim(pos, acuan, false).getTime() - acuan.getTime()).toBe(90 * HARI_MS);
 });
 
+test('pesanan berasuransi tanpa tenggat khusus memakai tenggat biasa', () => {
+  const acuan = new Date('2026-11-26T09:00:00+07:00');
+  const jnt = cariAturan(ATURAN_BENIH, 'jnt', 'paket_hilang')!;
+  expect(tenggatKlaim(jnt, acuan, true)).toEqual(new Date('2026-12-03T09:00:00+07:00'));
+});
+
 test.each([[1, 690], [500, 690], [501, 1150], [1000, 1150], [2000, 1840], [2001, 3220], [5000, 3220], [5001, 5060]])(
   'biaya logistik %i gram adalah Rp%i', (gram, biaya) => expect(biayaLogistik(gram)).toBe(biaya));
 
-test('isiAturan boleh dijalankan berulang', async () => {
+test('berat yang bukan angka ditolak, bukan diberi tarif', () => {
+  expect(() => biayaLogistik(NaN)).toThrow('NaN');
+});
+
+test('isiAturan boleh dijalankan berulang dan memulihkan baris yang berubah', async () => {
   const db = await dbUji();
   await isiAturan(db);
+  await db.update(aturanKlaim).set({ tenggat_hari: 99, dicek_pada: null }).where(eq(aturanKlaim.jasa_kirim, 'spx'));
   await isiAturan(db);
-  expect(await muatAturan(db)).toHaveLength(16);
+  const isi = await muatAturan(db);
+  expect(isi).toHaveLength(16);
+  expect(isi).toEqual(expect.arrayContaining(ATURAN_BENIH));
+});
+
+test('dbUji sudah berisi tabel aturan', async () => {
+  expect(await muatAturan(await dbUji())).toHaveLength(16);
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/aturan.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis keempat berkas** sesuai bagian Interfaces. Isi `ATURAN_BENIH` disalin dari `02-model-data.md` bagian 6.1 termasuk `sumber`, `url_sumber`, dan `label_sumber`.
+- [x] **Step 3: Tulis keempat berkas** sesuai bagian Interfaces, sesudah `LABEL_SUMBER` di `nilai.ts` dan `.$type<LabelSumber>()` pada kolom `label_sumber` di `skema.ts`. Tidak ada migrasi baru. Isi `ATURAN_BENIH` disalin dari `02-model-data.md` bagian 6.1. Teks `sumber` dan `url_sumber` ada di rencana eksekusi #8 bagian 4.
 
-- [ ] **Step 4: Buat `dbUji` memanggil `isiAturan`** setelah migrasi, supaya semua uji berikutnya punya tabel aturan. Tambah skrip npm `benih:aturan` (`tsx skrip/benih-aturan.ts`).
+- [x] **Step 4: Buat `dbUji` memanggil `isiAturan`** setelah migrasi, supaya semua uji berikutnya punya tabel aturan. Tambah skrip npm `benih:aturan` (`tsx --env-file=.env.local skrip/benih-aturan.ts`).
 
-- [ ] **Step 5: Jalankan, pastikan lulus**
+- [x] **Step 5: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
@@ -513,7 +561,7 @@ Expected: keluaran "16 baris aturan".
 
 ```bash
 git add -A
-git commit -m "feat(aturan): tabel aturan klaim bersumber dan fungsi tenggat"
+git commit -m "feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat"
 ```
 
 ---

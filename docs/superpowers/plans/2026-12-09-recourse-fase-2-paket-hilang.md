@@ -381,7 +381,7 @@ test('empat alat membaca kasus yang sedang dikerjakan', async () => {
   await k.maju(); await k.maju();
   const h = await hasil(k);
   expect(h.ambil_aturan_klaim).toMatchObject({ jasa_kirim: 'jnt', jenis: 'paket_hilang', tenggat_hari: 7,
-    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'resmi' });
+    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'asumsi' });
   expect(new Date(h.hitung_tenggat.tenggat as string)).toEqual(new Date('2026-12-03T09:00:00+07:00'));
   expect([h.hitung_tenggat.sisa_jam, h.hitung_tenggat.sudah_lewat]).toEqual([48, false]);
   expect(h.hitung_nilai_klaim).toEqual({ rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000,

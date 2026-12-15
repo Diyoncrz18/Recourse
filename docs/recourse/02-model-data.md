@@ -34,6 +34,7 @@ Dokumen ini menetapkan tabel, kolom, status, dan data benih. Nama tabel mengikut
 | `JENIS_BUKTI` | `resi`, `detail_pesanan`, `foto_paket`, `video_kemas`, `foto_timbangan`, `foto_pembeli` |
 | `SUMBER_BUKTI` | `unggahan`, `contoh`, `benih`, `sistem`, `pasarsim` |
 | `JENIS_TOKO` | `tetap`, `pengunjung` |
+| `LABEL_SUMBER` | `resmi`, `sekunder`, `asumsi` |
 | `JASA_KIRIM` | `bluebird`, `grab_sameday`, `jnt`, `jnt_cargo`, `sicepat`, `anteraja`, `gosend`, `spx`, `jne`, `ninja`, `indopaket`, `id_express`, `sentral_cargo`, `pos_aja` |
 
 Daftar nilai sisi simulator ada di bagian 5.
@@ -77,7 +78,7 @@ Satu-satunya tabel yang dibaca kedua sisi. Tidak punya `toko_id`.
 | `bukti_pilihan` | text[], wajib, bawaan `{}` | |
 | `sumber` | text, wajib | Nama sumber dan tahunnya |
 | `url_sumber` | text, boleh kosong | |
-| `label_sumber` | text, wajib | `resmi`, `sekunder`, atau `asumsi` |
+| `label_sumber` | text, wajib | `LABEL_SUMBER` |
 | `dicek_pada` | date, boleh kosong | Diisi saat tim mengecek ke sumber resmi platform |
 
 Batasan: unik `(jasa_kirim, jenis)`. CHECK `ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari`. CHECK `tenggat_hari_berasuransi IS NULL OR ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari_berasuransi`.

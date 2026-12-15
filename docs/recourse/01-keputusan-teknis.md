@@ -196,7 +196,7 @@ recourse/                           akar repo (dibuat oleh create-next-app)
       api/                          API Recourse
       sim/api/v1/                   API seller PasarSim
       sim/panel/                    API panel PasarSim
-    db/                             skema.ts, klien.ts, tipe.ts
+    db/                             skema.ts, klien.ts, tipe.ts, aturan.ts
     bersama/                        dipakai kedua sisi: aturan klaim, tanda tangan webhook, galat, format
     inti/                           logika Recourse yang murni, tanpa basis data dan tanpa jaringan
     agen/                           loop, pelaksana alat, alat, klien model, prompt

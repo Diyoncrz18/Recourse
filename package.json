@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:buat": "drizzle-kit generate",
-    "db:migrasi": "drizzle-kit migrate"
+    "db:migrasi": "drizzle-kit migrate",
+    "benih:aturan": "tsx --env-file=.env.local skrip/benih-aturan.ts"
   },
   "dependencies": {
     "@google/genai": "3.9.0",
