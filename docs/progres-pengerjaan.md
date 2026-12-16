@@ -10,7 +10,7 @@ Diperbarui terakhir: 16 Desember 2026, saat #9 selesai dikerjakan. Bagian ini di
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #9 lewat PR [ISI: nomor PR], belum dirilis ke `main`. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #9 lewat PR #67, belum dirilis ke `main`. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #10 (kode), #15 (kode, `inti`), #20 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. Sesudah #10 selesai, #11 dan #13 ikut siap. Percobaan #15 butuh kunci API Gemini. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
@@ -66,7 +66,7 @@ Terbaru di atas.
 
 ### #9 Kalkulator nilai klaim (16 Desember 2026)
 
-- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI walau issue ini berlabel `inti`
+- **PR:** #67, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI walau issue ini berlabel `inti`
 - **Sekarang berfungsi:** `gantiRugiPaketHilang` menghitung nilai klaim beserta batas yang menentukannya, dan `hitungNilaiPaketHilang` memberi rincian untuk kolom `kasus.rincian_nilai`. `sisaJam` dan `sudahLewat` menghitung tenggat. Kesepuluh nilai klaim di `02` bagian 6.3 cocok dengan hasil kode.
 - **Keputusan saat mengerjakan:** aturan yang plafonnya kosong, misalnya baris retur, melempar galat dan tidak dianggap klaim tanpa batas. Rincian pesanan berasuransi tidak memuat `pengali_ongkir`, karena rumusnya tidak memakai angka itu. `sisaJam` bernilai negatif begitu tenggat lewat, sehingga tandanya selalu sejalan dengan `sudahLewat`.
 - **Beda dari rencana:** fungsi tambahan `plafonPaketHilang` dan tipe `MasukanGantiRugi`, serta uji untuk skenario 6.3, plafon asuransi, J&T Cargo, dan pembulatan jam. Task 4 fase 1 sudah diperbarui.
