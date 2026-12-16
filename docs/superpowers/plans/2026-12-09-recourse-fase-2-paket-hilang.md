@@ -149,7 +149,7 @@ git commit -m "feat(agen): pindah ke model cadangan saat model utama galat"
 ### Task 2: Pustaka bukti
 
 **Files:**
-- Create: `src/inti/bukti.ts`, `src/layanan/repo-bukti.ts`, `public/contoh/paket-2.jpg`, `paket-3.jpg`, `paket-4.jpg`, `timbangan-1.jpg`
+- Create: `src/inti/bukti.ts`, `src/layanan/repo-bukti.ts`, `public/contoh/paket-2.jpg`, `paket-3.jpg`, `paket-4.jpg`
 - Modify: `src/layanan/sesi.ts`, `src/layanan/sinkron.ts`
 - Test: `tests/inti/bukti.test.ts`, `tests/layanan/repo-bukti.test.ts`
 
@@ -305,7 +305,6 @@ test('pesanan yang bukan milik toko dan jenis yang tidak bisa diunggah ditolak',
 test('"pakai foto contoh" menunjuk berkas statis', async () => {
   const r = await contoh({ nomor_pesanan: 'A1131', jenis: 'foto_paket' });
   expect(await r.json()).toMatchObject({ sumber: 'contoh', nama_berkas: 'paket-1.jpg' });
-  expect((await contoh({ nomor_pesanan: 'A1134', jenis: 'foto_timbangan' }).then((x) => x.json())).nama_berkas).toBe('timbangan-1.jpg');
 });
 test('isi berkas dikirim dengan nosniff, dan berkas statis dialihkan', async () => {
   const { id } = await (await unggah('A1131', 'foto_paket', PNG)).json();
@@ -382,7 +381,7 @@ test('empat alat membaca kasus yang sedang dikerjakan', async () => {
   await k.maju(); await k.maju();
   const h = await hasil(k);
   expect(h.ambil_aturan_klaim).toMatchObject({ jasa_kirim: 'jnt', jenis: 'paket_hilang', tenggat_hari: 7,
-    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'resmi' });
+    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'asumsi' });
   expect(new Date(h.hitung_tenggat.tenggat as string)).toEqual(new Date('2026-12-03T09:00:00+07:00'));
   expect([h.hitung_tenggat.sisa_jam, h.hitung_tenggat.sudah_lewat]).toEqual([48, false]);
   expect(h.hitung_nilai_klaim).toEqual({ rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000,
@@ -704,7 +703,7 @@ git commit -m "feat(inti): validator teks klaim dan alat susun_klaim"
 
 ```ts
 // src/inti/tipe.ts
-export type DrafMandat = { jenis_kasus: ('paket_hilang' | 'selisih_berat')[]; aksi_agen: AksiMandat;
+export type DrafMandat = { jenis_kasus: 'paket_hilang'[]; aksi_agen: AksiMandat;
                            syarat: Syarat; keputusan: KeputusanMandat };
 export type KodeTolak = 'AKSI_TIDAK_SESUAI_TAHAP' | 'TENGGAT_LEWAT' | 'BUKTI_TIDAK_LENGKAP';
 export type KodeIzin = 'MENYANGKUT_PEMBELI' | 'BUKTI_MERAGUKAN' | 'TIDAK_BISA_DIMANDATKAN' | 'MANDAT_WAJIB_IZIN' | 'TANPA_MANDAT';
@@ -779,7 +778,7 @@ test.each([
   ['terima_kompensasi_sebagian', 'paket_hilang', 'ditawar_sebagian', 'minta_izin', 'TANPA_MANDAT'],
   ['ajukan_banding', 'paket_hilang', 'ditolak', 'minta_izin', 'TIDAK_BISA_DIMANDATKAN'],
   ['ajukan_banding', 'paket_hilang', 'terbuka', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],
-  ['tutup_kasus_tanpa_hasil', 'selisih_berat', 'ditolak', 'minta_izin', 'TANPA_MANDAT'],
+  ['tutup_kasus_tanpa_hasil', 'paket_hilang', 'ditolak', 'minta_izin', 'TANPA_MANDAT'],
   ['tutup_kasus_tanpa_hasil', 'paket_hilang', 'diajukan', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],
   ['tanggapi_retur', 'retur', 'terbuka', 'minta_izin', 'MENYANGKUT_PEMBELI'],
   ['tanggapi_retur', 'paket_hilang', 'terbuka', 'tolak', 'AKSI_TIDAK_SESUAI_TAHAP'],
@@ -1243,7 +1242,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('tanpa run_id, run bertenggat terdekat yang dimajukan', async () => {
-  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+21 hari
+  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+5 hari
   const badan = await (await maju({})).json();
   expect(badan).toMatchObject({ run_id: idRunA1128, ada_lagi: true });
 });
@@ -1376,7 +1375,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('antrian keputusan urut tenggat terdekat dan memakai judul kartu', async () => {
-  // siapkan satu toko: A1124 (tenggat T0+21 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
+  // siapkan satu toko: A1124 (tenggat T0+5 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
   const p = await hitungPapan(l, toko);
   expect(p.perlu_keputusan.map((x) => x.judul)).toEqual(
     ['Ajukan klaim paket hilang, pesanan A1128', 'Ajukan klaim paket hilang, pesanan A1124']);

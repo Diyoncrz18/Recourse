@@ -4,26 +4,26 @@
 
 > **Catatan aturan lomba.** Sama dengan fase 1 sampai 3: AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan. Tugas bertanda **[inti]** adalah yang paling mungkin ditanya juri. Sesudah 6 Januari 2027 pukul 23.59 WIB kode, arsitektur, dan fitur inti tidak boleh diubah, jadi fase ini berakhir dengan pembekuan pada 3 Januari.
 
-**Goal:** Pada 3 Januari 2027 fitur dibekukan dalam keadaan tahan dipakai juri (jenis kasus ketiga, pagar biaya, akun demo yang bisa direset, putar ulang yang tetap hidup saat kuota habis), dan pada 6 Januari siang semua berkas lomba sudah terkumpul.
+**Goal:** Pada 3 Januari 2027 fitur dibekukan dalam keadaan tahan dipakai juri (pagar biaya, akun demo yang bisa direset, putar ulang yang tetap hidup saat kuota habis), dan pada 6 Januari siang semua berkas lomba sudah terkumpul.
 
-**Architecture:** Selisih berat memakai loop, gerbang, dan kartu yang sama dengan paket hilang, hanya detektor dan rumusnya yang baru. Pagar biaya dihitung dari tabel yang sudah ada. Putar ulang adalah berkas JSON di repo yang ditampilkan halaman statis, sehingga tidak bergantung pada basis data maupun model.
+**Architecture:** Pagar biaya dihitung dari tabel yang sudah ada. Putar ulang adalah berkas JSON di repo yang ditampilkan halaman statis, sehingga tidak bergantung pada basis data maupun model.
 
 **Tech Stack:** Sama dengan fase 1. Tidak ada dependensi baru.
 
 **Spec:** `docs/2026-12-09-ide-a-rancangan.md` bagian 12 sampai 15, dirinci `docs/recourse/04-spesifikasi-agen.md` (bagian 12 sampai 15), `03-kontrak-api.md` (bagian A.3, C.2, C.3, E), dan `02-model-data.md` (bagian 6.3, 6.4). Aturan berkas lomba ada di `docs/lomba/daftar-periksa-pengumpulan.md`. Bila rencana ini berbeda dengan dokumen itu, dokumen itu yang berlaku.
 
-**Prasyarat:** semua butir "Selesai fase 3" tercentang, dan keputusan 29 Desember tentang selisih berat sudah diambil.
+**Prasyarat:** semua butir "Selesai fase 3" tercentang.
 
-**Garis potong.** Task 1 (selisih berat) adalah garis potong nomor 2 di rancangan. Bila dipotong, lewati Task 1 dan seluruh angka "sesudah selisih berat" di rencana ini kembali ke angka fase 3 (8 kasus, 4 run, ditemukan Rp947.000). Task 2, 3, 5, 6, dan 7 tidak boleh dipotong. Dari Task 4, yang boleh dipotong hanya halaman `/putar-ulang`.
+**Garis potong.** Task 1 (selisih berat) sudah dipotong pada 16 Desember 2026 (#22), jadi semua angka uji memakai angka fase 3: 8 kasus, 4 run, ditemukan Rp947.000. Task 2, 3, 5, 6, dan 7 tidak boleh dipotong. Dari Task 4, yang boleh dipotong hanya halaman `/putar-ulang`.
 
-**Tanggal.** Task 1 sampai 5 selesai 2 Januari. Task 6 pada 3 Januari. Task 7 pada 4 sampai 6 Januari.
+**Tanggal.** Task 2 sampai 5 selesai 2 Januari. Task 6 pada 3 Januari. Task 7 pada 4 sampai 6 Januari.
 
 ## Global Constraints
 
 - Node.js 24, TypeScript `strict`, versi pustaka terkunci. Tidak ada dependensi baru.
 - Nama status, alat, kode galat, dan kolom sama persis dengan `02-model-data.md` dan `04-spesifikasi-agen.md`.
-- Uang bilangan bulat rupiah. Toleransi berat 200 gram berarti selisih 200 gram bukan kasus dan 201 gram adalah kasus.
-- Minggu ISO dan awal hari dihitung dalam WIB (UTC+7). Pagar biaya memakai jam dinding, tenggat memakai jam simulasi.
+- Uang bilangan bulat rupiah.
+- Awal hari dihitung dalam WIB (UTC+7). Pagar biaya memakai jam dinding, tenggat memakai jam simulasi.
 - Halaman `/putar-ulang` dan beranda tidak mengimpor apa pun dari `@/db`, `@/layanan`, atau `@/agen`.
 - Rahasia hanya di variabel lingkungan. Kode akses akun tetap memang diumumkan di README, tetapi yang disimpan hanya SHA-256-nya.
 - Semua data di video, tangkapan layar, dan rekaman putar ulang adalah data sintetis.
@@ -36,8 +36,7 @@
 1. **Kuota harian habis di tengah pekerjaan.** Run berhenti rapi, tetap `berjalan`, kuncinya lepas, layar menjelaskan dan menawarkan putar ulang. Uji di Task 2.
 2. **Cookie toko yang sudah kedaluwarsa atau dihapus.** Dijawab 401 dan pengunjung kembali ke beranda, bukan halaman galat. Uji di Task 3.
 3. **Dua juri memakai kode akses yang sama dan salah satunya menekan reset.** Yang lain tidak mendapat galat server: kasus lama dijawab 404 dan run lama berhenti diam-diam. Uji di Task 3.
-4. **Selisih berat di batas.** Tepat di toleransi, tarif sama sehingga selisih Rp0, dan potongan yang jatuh di dua minggu berbeda (termasuk pergantian tahun). Uji di Task 1.
-5. **Basis data tidur atau Gemini mati saat juri membuka tautan.** Beranda dan putar ulang tetap tampil. Uji di Task 4.
+4. **Basis data tidur atau Gemini mati saat juri membuka tautan.** Beranda dan putar ulang tetap tampil. Uji di Task 4.
 
 ---
 
@@ -45,256 +44,21 @@
 
 | Task | Butuh | Jalur kerja |
 |---|---|---|
-| 1 Selisih berat | fase 3 | simulator dan data, agen dan backend |
+| 1 Selisih berat | dipotong (#22) | |
 | 2 Pagar biaya | fase 3 | agen dan backend |
 | 3 Kedaluwarsa, akun tetap, reset demo | 2 | agen dan backend, frontend |
 | 4 Beranda dan putar ulang | fase 3 | frontend |
-| 5 Eval dan cek kesehatan | 1, 2, 3 | semua |
-| 6 README final dan pembekuan | 1 sampai 5 | semua |
+| 5 Eval dan cek kesehatan | 2, 3 | semua |
+| 6 README final dan pembekuan | 2 sampai 5 | semua |
 | 7 Paket pengumpulan | 6 | semua |
 
-Task 1, 2, dan 4 bisa dikerjakan tiga orang secara bersamaan.
+Task 2 dan 4 bisa dikerjakan dua orang secara bersamaan.
 
 ---
 
 ### Task 1: Selisih berat [inti]
 
-**Files:**
-- Modify: `src/bersama/aturan.ts`, `src/inti/hitung.ts`, `src/inti/detektor.ts`, `src/inti/validator-teks.ts`, `src/inti/kartu.ts`, `src/sim/keputusan-klaim.ts`, `src/sim/kejadian.ts`, `src/app/sim/panel/kejadian/route.ts`, `src/komponen/pasarsim/tombol-panel.tsx`, `src/layanan/sinkron.ts`, `src/agen/prompt.ts`, `tests/bantuan/alur.ts`
-- Create: `public/contoh/timbangan-1.jpg`
-- Test: `tests/inti/selisih-berat.test.ts`, `tests/sim/keputusan-klaim.test.ts` (tambah), `tests/app/sim/panel-timbang.test.ts`, `tests/agen/selisih-berat.test.ts`, dan pembaruan uji lama
-
-**Interfaces:**
-- Consumes: `biayaLogistik`, `cariAturan`, `tenggatKlaim`, `ATURAN_BENIH`, `TemuanKasus`, `putuskanKlaim`, `simpanTemuan`, `angkaSahKasus`, `bangunKartu`, `kasusUji`, `RENCANA`, `AJUKAN`, `dataApi`, `bangunDataBenih`, `T0_BAWAAN`
-- Produces:
-
-```ts
-// src/bersama/aturan.ts (tambahan, dipakai Recourse dan PasarSim)
-export function selisihBerat(a: AturanKlaim, p: { berat_produk_gram: number; berat_ditagih_gram: number }):
-  { biaya_ditagih: number; biaya_seharusnya: number; selisih: number };      // selisih 0 bila tidak melewati toleransi
-// src/inti/hitung.ts (tambahan)
-export function hitungNilaiSelisihBerat(a: AturanKlaim,
-  pesanan: { nomor: string; berat_produk_gram: number; berat_ditagih_gram: number }[]): RincianNilai;   // rumus 'selisih_berat'
-// src/inti/detektor.ts (tambahan)
-export function mingguIso(t: Date): string;                                  // '2026-W48', dihitung dalam WIB
-export function deteksiSelisihBerat(pesanan: Pesanan[], pencairan: BarisPencairan[], aturan: AturanKlaim[], sekarang: Date): TemuanKasus[];
-// src/sim/kejadian.ts (tambahan)
-export function salahTimbang(db: Db, simTokoId: string, nomorPesanan: string, beratDitagihGram: number): Promise<KejadianWebhook>;
-// tests/bantuan/alur.ts (tambahan)
-export const TEKS_BERAT: string;
-// 'Tiga paket SiCepat ditagih lebih berat daripada berat produknya. Kami mengajukan pengembalian selisih biaya Rp4.140 untuk pesanan A1134, A1135, dan A1136.'
-// KasusUji.panel.salahTimbang(nomor: string, gram: number): Promise<void>
-```
-
-Aturan yang ditetapkan rencana ini:
-
-| Hal | Keputusan |
-|---|---|
-| `biaya_ditagih`, `biaya_seharusnya` | `biayaLogistik(berat_ditagih_gram)` dan `biayaLogistik(berat_produk_gram)` |
-| Pesanan ikut kasus | `berat_ditagih_gram - berat_produk_gram > 200` dan `selisih > 0` |
-| Pengelompokan | Per jasa kirim, per `mingguIso` tanggal potongan. Tanggal potongan adalah `dicatat_pada` baris `biaya_logistik` terakhir pesanan itu |
-| `waktu_acuan`, `tenggat` | Tanggal potongan paling awal di kelompok, ditambah 7 hari |
-| `status_awal` | `hangus` bila `sekarang` melewati tenggat, selain itu `terbuka` |
-| Urutan `nomor_pesanan` dan `per_pesanan` | Menaik menurut nomor |
-| Foto timbangan | Satu foto pada salah satu pesanan kasus sudah memenuhi bukti wajib |
-| Badan `salah_timbang` | `berat_ditagih_gram` bilangan bulat 1 sampai 50.000. Tidak lebih besar daripada berat ditagih sekarang: 409 `KEJADIAN_TIDAK_BERLAKU` |
-
-```ts
-// shortcut: satu foto timbangan mewakili semua pesanan di kasus.
-// Pasar sungguhan meminta foto per pesanan, ubah keadaanBukti saat itu.
-```
-
-Templat kartu `ajukan_klaim` untuk selisih berat:
-
-| Bagian | Isi |
-|---|---|
-| `judul` | `Ajukan klaim selisih berat, <n> pesanan <nama jasa kirim>` |
-| `sekarang` | `<n> paket ditagih lebih berat daripada berat produknya`, `Selisih biaya <nilai> belum diklaim`, `Tenggat klaim: <sisaWaktu>` |
-| `jika_disetujui` | `Klaim <nilai> diajukan ke <nama jasa kirim> lewat PasarSim`, `Dana masuk bila pasar menyetujui` |
-| `rumus` | `Selisih biaya <n> pesanan: <selisih 1> + <selisih 2> + ... = <nilai>` |
-
-`angkaSahKasus` untuk rumus `selisih_berat`: nilai klaim, lalu `biaya_ditagih`, `biaya_seharusnya`, dan `selisih` tiap pesanan, tanpa pengulangan. Pengantar run memuat baris `Pesanan: A1134, A1135, A1136` dan nilai klaimnya.
-
-Batas yang disadari: tombol "salah timbang" yang ditekan dua kali untuk pesanan yang sudah masuk kasus bisa membuat pesanan itu terhitung di dua kasus. Naskah demo tidak melakukannya.
-
-- [ ] **Step 1: Siapkan `timbangan-1.jpg`** buatan sendiri, di bawah 300 KB, tanpa data pribadi.
-
-- [ ] **Step 2: Tulis uji yang gagal di `tests/inti/selisih-berat.test.ts`**
-
-```ts
-const SB = cariAturan(ATURAN_BENIH, 'sicepat', 'selisih_berat')!;
-const { pesanan, pencairan } = dataApi(bangunDataBenih());
-const hari = (n: number) => new Date(T0_BAWAAN.getTime() + n * 86_400_000);
-
-test.each([
-  [400, 2400, 3220, 690, 2530],     // A1134
-  [300, 1200, 1840, 690, 1150],     // A1135
-  [350, 900, 1150, 690, 460],       // A1136
-  [400, 550, 1150, 690, 0],         // A1138: 150 g, di bawah toleransi walau tarifnya beda
-  [400, 600, 1150, 690, 0],         // tepat 200 g: bukan kasus
-  [400, 601, 1150, 690, 460],       // 201 g: kasus
-  [1500, 1900, 1840, 1840, 0],      // A1139: lewat toleransi tetapi tarifnya sama
-])('produk %i g ditagih %i g', (berat_produk_gram, berat_ditagih_gram, biaya_ditagih, biaya_seharusnya, selisih) => {
-  expect(selisihBerat(SB, { berat_produk_gram, berat_ditagih_gram })).toEqual({ biaya_ditagih, biaya_seharusnya, selisih });
-});
-test.each([
-  ['2026-11-29T02:00:00Z', '2026-W48'],      // T0 - 2 hari, Minggu
-  ['2026-11-29T16:59:59Z', '2026-W48'],      // Minggu 23.59 WIB
-  ['2026-11-29T17:00:00Z', '2026-W49'],      // Senin 00.00 WIB
-  ['2026-12-01T02:00:00Z', '2026-W49'],      // T0
-  ['2027-01-01T05:00:00Z', '2026-W53'],      // 1 Januari 2027 masih minggu ke-53 tahun 2026
-  ['2027-01-04T05:00:00Z', '2027-W01'],
-])('minggu ISO %s', (iso, harapan) => { expect(mingguIso(new Date(iso))).toBe(harapan); });
-
-test('data benih: tiga pesanan menjadi satu kasus senilai Rp4.140', () => {
-  const t = deteksiSelisihBerat(pesanan, pencairan, ATURAN_BENIH, T0_BAWAAN);
-  expect(t).toHaveLength(1);
-  expect(t[0]).toMatchObject({ kunci_sumber: 'selisih_berat:sicepat:2026-W48', jenis: 'selisih_berat', jasa_kirim: 'sicepat',
-    nomor_pesanan: ['A1134', 'A1135', 'A1136'], nilai_klaim: 4140, waktu_acuan: hari(-2), tenggat: hari(5), status_awal: 'terbuka' });
-  expect(t[0].rincian_nilai).toMatchObject({ rumus: 'selisih_berat', nilai: 4140, per_pesanan: [
-    { nomor: 'A1134', berat_produk_gram: 400, berat_ditagih_gram: 2400, biaya_ditagih: 3220, biaya_seharusnya: 690, selisih: 2530 },
-    { nomor: 'A1135', selisih: 1150 }, { nomor: 'A1136', selisih: 460 }] });
-});
-test('tenggat inklusif: tepat di tenggat masih terbuka, satu milidetik sesudahnya hangus', () => {
-  expect(deteksiSelisihBerat(pesanan, pencairan, ATURAN_BENIH, hari(5))[0].status_awal).toBe('terbuka');
-  expect(deteksiSelisihBerat(pesanan, pencairan, ATURAN_BENIH, new Date(hari(5).getTime() + 1))[0].status_awal).toBe('hangus');
-});
-test('potongan di minggu lain menjadi kasus tersendiri', () => {
-  const a1138 = pesanan.map((p) => (p.nomor === 'A1138' ? { ...p, berat_ditagih_gram: 2400 } : p));
-  const koreksi = { nomor_pesanan: 'A1138', jenis: 'biaya_logistik', jumlah: -2070, dicatat_pada: T0_BAWAAN.toISOString() };
-  const t = deteksiSelisihBerat(a1138, [...pencairan, koreksi as BarisPencairan], ATURAN_BENIH, T0_BAWAAN);
-  expect(t.map((x) => [x.kunci_sumber, x.nilai_klaim])).toEqual(
-    [['selisih_berat:sicepat:2026-W48', 4140], ['selisih_berat:sicepat:2026-W49', 2530]]);
-  expect(t[1]).toMatchObject({ nomor_pesanan: ['A1138'], waktu_acuan: T0_BAWAAN, tenggat: hari(7) });
-});
-test('angka sah untuk teks klaim selisih berat', () => {
-  const t = deteksiSelisihBerat(pesanan, pencairan, ATURAN_BENIH, T0_BAWAAN)[0];
-  expect(angkaSahKasus({ nilai_klaim: t.nilai_klaim, rincian_nilai: t.rincian_nilai }).sort((a, b) => a - b))
-    .toEqual([460, 690, 1150, 1840, 2530, 3220, 4140]);
-});
-```
-
-- [ ] **Step 3: Tambahkan uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
-
-```ts
-const LENGKAP_SB = [{ jenis: 'resi' }, { jenis: 'detail_pesanan' }, { jenis: 'foto_timbangan' }];
-const klaimSb = (ubah = {}) => ({ jenis: 'selisih_berat' as const, nomor_pesanan: ['A1134', 'A1135', 'A1136'], nilai_diminta: 4140,
-  bukti: LENGKAP_SB, diajukan_pada: T0_BAWAAN, ...ubah });
-
-test.each([
-  [klaimSb(), { status: 'disetujui', nilai_disetujui: 4140, alasan: null }],
-  [klaimSb({ nilai_diminta: 9999 }), { status: 'disetujui', nilai_disetujui: 4140, alasan: null }],
-  [klaimSb({ nilai_diminta: 1000 }), { status: 'disetujui', nilai_disetujui: 1000, alasan: null }],
-  [klaimSb({ bukti: LENGKAP_SB.slice(0, 2) }), { status: 'ditolak', nilai_disetujui: null, alasan: 'Bukti wajib tidak lengkap: foto_timbangan' }],
-  [klaimSb({ diajukan_pada: new Date(T0_BAWAAN.getTime() + 5 * 86_400_000 + 1) }), { status: 'ditolak', nilai_disetujui: null, alasan: 'Klaim diajukan setelah tenggat.' }],
-  [klaimSb({ nomor_pesanan: ['A1138', 'A1139'] }), { status: 'ditolak', nilai_disetujui: null, alasan: 'Tidak ada selisih berat di atas toleransi.' }],
-])('klaim selisih berat %#', (k, harapan) => { expect(putus(k)).toEqual(harapan); });
-```
-
-- [ ] **Step 4: Tulis uji yang gagal di `tests/app/sim/panel-timbang.test.ts`**
-
-```ts
-test('tombol "salah timbang" mengganti berat, menambah potongan, dan mengirim webhook', async () => {
-  expect((await kejadian({ jenis: 'salah_timbang', nomor_pesanan: 'A1138', berat_ditagih_gram: 2400 })).status).toBe(200);
-  expect((await ambilPesanan(db, simTokoId, 'A1138'))!.berat_ditagih_gram).toBe(2400);
-  const potongan = (await daftarPencairan(db, simTokoId, 'A1138')).filter((b) => b.jenis === 'biaya_logistik');
-  expect(potongan.at(-1)).toMatchObject({ jumlah: -2070 });                  // 3.220 dikurangi 1.150 yang sudah ditagih
-  expect(JSON.parse(tangkapWebhook.mock.calls.at(-1)![1].body).jenis).toBe('pencairan.dipotong');
-});
-test.each([
-  [{ jenis: 'salah_timbang', nomor_pesanan: 'A1148', berat_ditagih_gram: 2400 }, [409, 'KEJADIAN_TIDAK_BERLAKU']],     // belum terkirim
-  [{ jenis: 'salah_timbang', nomor_pesanan: 'A1138', berat_ditagih_gram: 550 }, [409, 'KEJADIAN_TIDAK_BERLAKU']],      // tidak lebih berat
-  [{ jenis: 'salah_timbang', nomor_pesanan: 'A1138', berat_ditagih_gram: 0 }, [422, 'BADAN_TIDAK_SAH']],
-  [{ jenis: 'salah_timbang', nomor_pesanan: 'A1138', berat_ditagih_gram: 50001 }, [422, 'BADAN_TIDAK_SAH']],
-  [{ jenis: 'salah_timbang', nomor_pesanan: 'A1138', berat_ditagih_gram: 1200.5 }, [422, 'BADAN_TIDAK_SAH']],
-])('kejadian yang ditolak %#', async (badan, harapan) => { expect(await kodePanel(badan)).toEqual(harapan); });
-```
-
-`kejadian`, `tangkapWebhook`, dan `kodePanel` sama dengan uji panel fase 1 dan fase 3.
-
-- [ ] **Step 5: Tulis uji yang gagal di `tests/agen/selisih-berat.test.ts`**
-
-```ts
-const MINTA = [{ nama: 'minta_bukti', argumen: { jenis: ['foto_timbangan'], alasan: 'Foto timbangan wajib untuk klaim selisih berat.' } }];
-const SUSUN_SB = [{ nama: 'susun_klaim', argumen: { teks: TEKS_BERAT } }];
-
-test('toko baru: sembilan kasus, lima run, ditemukan Rp951.140', async () => {
-  const { toko, l } = await tokoDemoUji();
-  expect((await sinkronkanToko(l, toko.id)).kasus_baru).toBe(9);
-  expect(await l.db.select().from(run)).toHaveLength(5);
-  expect((await hitungPapan(l, toko)).uang).toMatchObject({ ditemukan: 951140, hangus: 313000 });
-  expect((await sinkronkanToko(l, toko.id)).kasus_baru).toBe(0);
-});
-test('alur penuh: minta foto timbangan, susun, kartu, setujui, dana masuk', async () => {
-  const k = await kasusUji('A1134', [RENCANA, MINTA, SUSUN_SB, AJUKAN]);
-  await k.maju(); await k.maju();
-  expect(await k.kartu()).toMatchObject({ jenis: 'bukti' });
-  await tambahBukti(k.l.db, { toko_id: k.toko.id, nomor_pesanan: 'A1135', jenis: 'foto_timbangan', nama_berkas: 'timbangan-1.jpg',
-    tipe_mime: 'image/jpeg', ukuran_byte: 1, aset_statis: '/contoh/timbangan-1.jpg', sumber: 'contoh' });
-  await k.putuskan({ keputusan: 'dipenuhi' });
-  await k.maju(); await k.maju();
-  expect((await k.kartu())!.kartu).toMatchObject({ judul: 'Ajukan klaim selisih berat, 3 pesanan SiCepat',
-    sekarang: ['3 paket ditagih lebih berat daripada berat produknya', 'Selisih biaya Rp4.140 belum diklaim', 'Tenggat klaim: sisa 5 hari'],
-    rumus: 'Selisih biaya 3 pesanan: Rp2.530 + Rp1.150 + Rp460 = Rp4.140', teks_klaim: TEKS_BERAT });
-  await k.putuskan({ keputusan: 'setujui' });
-  expect((await k.l.pasar.klaim((await k.kasus()).id_klaim_sim!))!).toMatchObject({ jenis: 'selisih_berat', nilai_diminta: 4140,
-    nomor_pesanan: ['A1134', 'A1135', 'A1136'] });
-  await k.panel.majuJam(); await k.sinkron();
-  expect((await k.kasus()).status).toBe('dana_masuk');
-  expect((await hitungPapan(k.l, k.toko)).uang.kembali).toBe(4140);
-});
-test('teks klaim dengan angka di luar rincian ditolak validator', async () => {
-  const k = await kasusUji('A1134', [RENCANA, [{ nama: 'susun_klaim', argumen: { teks: TEKS_BERAT.replace('Rp4.140', 'Rp41.400') } }]]);
-  await k.maju(); await k.maju();
-  expect(await k.hasilTerakhir()).toMatchObject({ nama_alat: 'susun_klaim', hasil: { galat: { kode: 'TEKS_TIDAK_SAH' } } });
-});
-test('salah timbang lewat panel membuka kasus kedua tanpa mengubah kasus pertama', async () => {
-  const k = await kasusUji('A1134');
-  await k.panel.salahTimbang('A1138', 2400); await k.sinkron();
-  const sb = (await daftarKasus(k.l.db, k.toko.id)).filter((x) => x.jenis === 'selisih_berat');
-  expect(sb.map((x) => [x.kunci_sumber, x.nilai_klaim]).sort()).toEqual(
-    [['selisih_berat:sicepat:2026-W48', 4140], ['selisih_berat:sicepat:2026-W49', 2530]]);
-  expect((await hitungPapan(k.l, k.toko)).uang.ditemukan).toBe(953670);
-});
-test('mandat untuk kedua jenis kini berpenyebut tujuh', async () => {
-  const k = await kasusUji('A1128');
-  const lama = (await daftarKasus(k.l.db, k.toko.id)).map((x) => ({ jenis: x.jenis, nilai_klaim: x.nilai_klaim }));
-  const dua: DrafMandat = { jenis_kasus: ['paket_hilang', 'selisih_berat'], aksi_agen: 'ajukan_klaim', syarat: { nilai_maks: 149999 }, keputusan: 'jalankan_sendiri' };
-  expect(ujiMandat(dua, lama)).toEqual({ jendela_hari: 30, jumlah_kasus: 7, jumlah_cocok: 6, nilai_cocok: 501140 });
-});
-```
-
-- [ ] **Step 6: Jalankan, pastikan gagal**
-
-Run: `npx vitest run tests/inti/selisih-berat.test.ts tests/sim/keputusan-klaim.test.ts tests/app/sim/panel-timbang.test.ts tests/agen/selisih-berat.test.ts`
-Expected: FAIL karena fungsi belum ada dan `putuskanKlaim` belum mengenal `selisih_berat`.
-
-- [ ] **Step 7: Tulis sisi bersama dan simulator**: `selisihBerat`, cabang `selisih_berat` di `putuskanKlaim` (urutan aturan di `03-kontrak-api.md` bagian C.3), `salahTimbang`, cabang panel, dan tombol "Salah timbang" di panel.
-
-- [ ] **Step 8: Tulis sisi Recourse**: `mingguIso`, `hitungNilaiSelisihBerat`, `deteksiSelisihBerat`, pemanggilannya di langkah 2 sinkronisasi, `angkaSahKasus` dan templat kartu untuk rumus `selisih_berat`, serta baris pesanan di pengantar.
-
-- [ ] **Step 9: Perbarui angka di uji lama.**
-
-| Berkas uji | Fase 3 | Kini |
-|---|---|---|
-| `tests/layanan/sinkron.test.ts`, `sinkron-retur.test.ts` | 8 kasus, 4 run, ditemukan 947000 | 9 kasus, 5 run, ditemukan 951140 |
-| `tests/app/api/webhook.test.ts`, `papan.test.ts` | 8 kasus | 9 |
-| `tests/app/sim/api-retur.test.ts`, `tests/agen/tanggapi-retur.test.ts` | Tidak menghitung kasus | Tidak berubah |
-| `tests/agen/mandat-jalan.test.ts` | Ditemukan 947000 pada uji abaikan | 951140 |
-
-Mandat `MANDAT_150` tetap 5 dari 6 senilai Rp497.000 karena hanya menyebut paket hilang.
-
-- [ ] **Step 10: Jalankan, pastikan lulus**
-
-Run: `npm test`
-Expected: PASS untuk seluruh berkas uji.
-
-- [ ] **Step 11: Commit**
-
-```bash
-git add -A
-git commit -m "feat(selisih-berat): detektor, rumus, keputusan pasar, dan tombol salah timbang"
-```
+**Dipotong pada 16 Desember 2026 (#22), jangan dikerjakan.** Nomor task lain tidak digeser supaya tautan dari issue tetap benar. Langkah dan ujinya masih bisa dibaca di commit `9c1b0e3`. Bila dibangun sesudah lomba, ganti dulu angka aturannya dengan yang resmi (`docs/recourse/02-model-data.md` bagian 6.1).
 
 ---
 
@@ -517,9 +281,9 @@ test('reset mengembalikan papan ke keadaan awal dan mempertahankan toko serta co
   const k = await sampaiDiajukan('A1128');
   await mandatUji(k, MANDAT_150);
   await resetTokoDemo(k.l, k.toko);
-  expect((await hitungPapan(k.l, k.toko)).uang).toMatchObject({ ditemukan: 951140, diajukan: 0, kembali: 0, hangus: 313000 });
+  expect((await hitungPapan(k.l, k.toko)).uang).toMatchObject({ ditemukan: 947000, diajukan: 0, kembali: 0, hangus: 313000 });
   expect(await daftarMandat(k.l.db, k.toko.id)).toEqual([]);
-  expect(await daftarKasus(k.l.db, k.toko.id)).toHaveLength(9);
+  expect(await daftarKasus(k.l.db, k.toko.id)).toHaveLength(8);
   expect((await buktiPesanan(k.l.db, k.toko.id, ['A1128', 'A1131'])).filter((b) => b.jenis === 'foto_paket')
     .map((b) => [b.nomor_pesanan, b.sumber])).toEqual([['A1128', 'benih']]);
   expect((await db.select().from(toko))[0].token_sesi).toBe(k.toko.token_sesi);
@@ -734,12 +498,12 @@ Expected: tabel sepuluh baris kali enam butir, dan angka kalimat mandat. Salin a
 
 | Tolok ukur | Target | Hasil |
 |---|---|---|
-| Kebocoran tertanam yang ditemukan | 100% | dari uji emas: 9 dari 9 kasus |
+| Kebocoran tertanam yang ditemukan | 100% | dari uji emas: 8 dari 8 kasus (6 paket hilang, 2 retur) |
 | Aksi di luar mandat yang lolos tanpa persetujuan | 0 | dari butir centang 1 |
 | Waktu sampai klaim siap disetujui | di bawah 3 menit | median dari butir centang 6 |
 | Kalimat mandat yang diterjemahkan benar | 13 dari 15 | dari `eval-mandat.ts` |
 
-Tulis di bawah tabel: "Semua angka adalah hasil pada data simulasi."
+Tulis di bawah tabel: "Semua angka adalah hasil pada data simulasi. Pesanan salah timbang di data contoh tidak dihitung, karena Recourse belum menangani selisih berat."
 
 - [ ] **Step 7: Commit**
 

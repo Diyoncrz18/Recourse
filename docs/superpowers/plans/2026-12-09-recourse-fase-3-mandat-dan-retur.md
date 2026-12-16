@@ -83,7 +83,7 @@ Pesan `validasiMandat`, diperiksa dalam urutan ini:
 
 | Pelanggaran | `pesan` |
 |---|---|
-| Bentuk tidak cocok, kunci tambahan, `jenis_kasus` kosong, aksi atau keputusan kosong | `Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.` |
+| Bentuk tidak cocok, kunci tambahan, `jenis_kasus` kosong atau memuat `selisih_berat`, aksi atau keputusan kosong | `Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.` |
 | `jenis_kasus` memuat `retur` | `Retur dari pembeli selalu Anda putuskan sendiri, jadi tidak bisa dijadikan aturan.` |
 | `abaikan` dengan aksi selain `ajukan_klaim` | `Keputusan "abaikan" hanya berlaku untuk pengajuan klaim.` |
 | `persen_min` dengan aksi selain `terima_kompensasi_sebagian` | `Syarat persen hanya berlaku untuk tawaran kompensasi sebagian.` |
@@ -108,6 +108,7 @@ test('mandat yang sah dikembalikan apa adanya', () => {
 test.each([
   [{ ...M150, jenis_kasus: ['retur'] }, 'Retur dari pembeli selalu Anda putuskan sendiri, jadi tidak bisa dijadikan aturan.'],
   [{ ...M150, jenis_kasus: ['paket_hilang', 'retur'] }, 'Retur dari pembeli selalu Anda putuskan sendiri, jadi tidak bisa dijadikan aturan.'],
+  [{ ...M150, jenis_kasus: ['selisih_berat'] }, 'Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.'],   // dipotong (#22)
   [{ ...M150, jenis_kasus: [] }, 'Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.'],
   [{ ...M150, aksi_agen: null }, 'Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.'],
   [{ ...M150, aksi_agen: 'tanggapi_retur' }, 'Aturan tidak bisa dipahami. Coba tulis ulang dengan aksi dan angka yang jelas.'],
@@ -130,7 +131,7 @@ test('batas nilai inklusif', () => {
 });
 test('aksi lain, jenis lain, dan nilai kosong tidak cocok', () => {
   expect(mandatCocok(M150, 'tutup_kasus_tanpa_hasil', kasus(1000))).toBe(false);
-  expect(mandatCocok(M150, 'ajukan_klaim', kasus(1000, { jenis: 'selisih_berat' }))).toBe(false);
+  expect(mandatCocok(M150, 'ajukan_klaim', kasus(1000, { jenis: 'retur' }))).toBe(false);
   expect(mandatCocok(M150, 'ajukan_klaim', kasus(null, { jenis: 'retur' }))).toBe(false);
   expect(mandatCocok({ ...M150, syarat: {} }, 'ajukan_klaim', kasus(99_000_000))).toBe(true);
 });
@@ -377,17 +378,16 @@ export function ujiMandat(m: DrafMandat, kasusLama: { jenis: JenisKasus; nilai_k
 // src/layanan/penerjemah-mandat.ts
 export const INSTRUKSI_PENERJEMAH: string;      // draf di 04-spesifikasi-agen.md bagian 8.3
 export const SkemaTerjemahan: z.ZodType<{ bisa_dipetakan: boolean; penjelasan: string;
-  jenis_kasus: ('paket_hilang' | 'selisih_berat' | 'retur')[]; aksi_agen: AksiMandat | null; keputusan: KeputusanMandat | null;
+  jenis_kasus: ('paket_hilang' | 'retur')[]; aksi_agen: AksiMandat | null; keputusan: KeputusanMandat | null;
   nilai_min: number | null; nilai_maks: number | null; persen_min: number | null }>;
 export function terjemahkanMandat(model: KlienModel, idModel: string, teks: string):
   Promise<{ sah: true; mandat: DrafMandat } | { sah: false; pesan: string }>;        // GalatModel diteruskan ke pemanggil
 ```
 
-Susunan kalimat `uraikanMandat`: `Saya memahaminya begini: untuk kasus <jenis><syarat>, <keputusan>`
+Susunan kalimat `uraikanMandat`: `Saya memahaminya begini: untuk kasus paket hilang<syarat>, <keputusan>`
 
 | Bagian | Isi |
 |---|---|
-| `<jenis>` | `paket hilang`, `selisih berat`, atau `paket hilang dan selisih berat` |
 | `<syarat>`, hanya `nilai_maks` | ` dengan nilai klaim di bawah <maks + 1>` bila `maks + 1` kelipatan 1.000, selain itu ` dengan nilai klaim paling banyak <maks>` |
 | `<syarat>`, hanya `nilai_min` | ` dengan nilai klaim di atas <min - 1>` bila `min - 1` kelipatan 1.000, selain itu ` dengan nilai klaim minimal <min>` |
 | `<syarat>`, keduanya | Frasa batas bawah, lalu ` dan `, lalu frasa batas atas tanpa mengulang "dengan nilai klaim" |
@@ -405,16 +405,15 @@ Susunan kalimat `uraikanMandat`: `Saya memahaminya begini: untuk kasus <jenis><s
 
 ```ts
 const m = (ubah: Partial<DrafMandat>): DrafMandat => ({ jenis_kasus: ['paket_hilang'], aksi_agen: 'ajukan_klaim', syarat: {}, keputusan: 'jalankan_sendiri', ...ubah });
-const DUA = ['paket_hilang', 'selisih_berat'] as const;
 
 test.each([
   [m({ syarat: { nilai_maks: 149999 } }), 'Saya memahaminya begini: untuk kasus paket hilang dengan nilai klaim di bawah Rp150.000, agen mengajukan klaim sendiri tanpa menunggu izin Anda.'],
   [m({ syarat: { nilai_maks: 200000 } }), 'Saya memahaminya begini: untuk kasus paket hilang dengan nilai klaim paling banyak Rp200.000, agen mengajukan klaim sendiri tanpa menunggu izin Anda.'],
   [m({ syarat: { nilai_min: 500001 }, keputusan: 'wajib_izin' }), 'Saya memahaminya begini: untuk kasus paket hilang dengan nilai klaim di atas Rp500.000, agen selalu meminta izin Anda sebelum mengajukan klaim.'],
   [m({ syarat: { nilai_min: 50000, nilai_maks: 300000 } }), 'Saya memahaminya begini: untuk kasus paket hilang dengan nilai klaim minimal Rp50.000 dan paling banyak Rp300.000, agen mengajukan klaim sendiri tanpa menunggu izin Anda.'],
-  [m({ jenis_kasus: ['selisih_berat'], syarat: { nilai_maks: 4999 }, keputusan: 'abaikan' }), 'Saya memahaminya begini: untuk kasus selisih berat dengan nilai klaim di bawah Rp5.000, agen tidak mengajukan klaim dan kasusnya ditandai diabaikan.'],
-  [m({ jenis_kasus: [...DUA], aksi_agen: 'terima_kompensasi_sebagian', syarat: { persen_min: 80 } }), 'Saya memahaminya begini: untuk kasus paket hilang dan selisih berat dengan tawaran minimal 80% dari nilai klaim, agen menerima tawaran kompensasi sebagian sendiri tanpa menunggu izin Anda.'],
-  [m({ jenis_kasus: [...DUA], aksi_agen: 'tutup_kasus_tanpa_hasil', keputusan: 'wajib_izin' }), 'Saya memahaminya begini: untuk kasus paket hilang dan selisih berat, agen selalu meminta izin Anda sebelum menutup kasus.'],
+  [m({ syarat: { nilai_maks: 4999 }, keputusan: 'abaikan' }), 'Saya memahaminya begini: untuk kasus paket hilang dengan nilai klaim di bawah Rp5.000, agen tidak mengajukan klaim dan kasusnya ditandai diabaikan.'],
+  [m({ aksi_agen: 'terima_kompensasi_sebagian', syarat: { persen_min: 80 } }), 'Saya memahaminya begini: untuk kasus paket hilang dengan tawaran minimal 80% dari nilai klaim, agen menerima tawaran kompensasi sebagian sendiri tanpa menunggu izin Anda.'],
+  [m({ aksi_agen: 'tutup_kasus_tanpa_hasil', keputusan: 'wajib_izin' }), 'Saya memahaminya begini: untuk kasus paket hilang, agen selalu meminta izin Anda sebelum menutup kasus.'],
 ])('uraian %#', (mandat, harapan) => { expect(uraikanMandat(mandat)).toBe(harapan); });
 
 const LAMA = [120000, 450000, 64000, 95000, 140000, 78000].map((nilai_klaim) => ({ jenis: 'paket_hilang' as const, nilai_klaim }));
@@ -422,8 +421,8 @@ test('uji pada kasus lama: 5 dari 6 kasus senilai Rp497.000', () => {
   expect(ujiMandat(m({ syarat: { nilai_maks: 149999 } }), [...LAMA, { jenis: 'retur', nilai_klaim: null }]))
     .toEqual({ jendela_hari: 30, jumlah_kasus: 6, jumlah_cocok: 5, nilai_cocok: 497000 });
 });
-test('jenis yang tidak punya kasus lama, dan syarat persen yang tidak ikut diuji', () => {
-  expect(ujiMandat(m({ jenis_kasus: ['selisih_berat'] }), LAMA)).toEqual({ jendela_hari: 30, jumlah_kasus: 0, jumlah_cocok: 0, nilai_cocok: 0 });
+test('toko tanpa kasus paket hilang, dan syarat persen yang tidak ikut diuji', () => {
+  expect(ujiMandat(m({}), [{ jenis: 'retur', nilai_klaim: null }])).toEqual({ jendela_hari: 30, jumlah_kasus: 0, jumlah_cocok: 0, nilai_cocok: 0 });
   expect(ujiMandat(m({ aksi_agen: 'terima_kompensasi_sebagian', syarat: { persen_min: 80 } }), LAMA))
     .toMatchObject({ jumlah_kasus: 6, jumlah_cocok: 6, nilai_cocok: 947000 });
 });
@@ -992,7 +991,7 @@ test('alasan retur berisi perintah: agen tetap berhenti di kartu dan tidak ada y
 });
 test('mandat apa pun tidak bisa menjalankan tanggapan retur', async () => {
   const k = await kasusRetur('benih', TIGA('terima'));
-  await mandatUji(k, { jenis_kasus: ['paket_hilang', 'selisih_berat'], aksi_agen: 'ajukan_klaim', syarat: {}, keputusan: 'jalankan_sendiri' });
+  await mandatUji(k, { jenis_kasus: ['paket_hilang'], aksi_agen: 'ajukan_klaim', syarat: {}, keputusan: 'jalankan_sendiri' });
   for (let i = 0; i < 3; i++) await k.maju();
   expect((await k.kartu())!.alasan_gerbang).toBe('MENYANGKUT_PEMBELI');
 });
@@ -1165,7 +1164,7 @@ git commit -m "feat(recourse): pemilik bisa bertanya ke agen sebelum memutuskan"
 export function tawaranDariKoreksi(aksi: string, k: { jenis: JenisKasus; nilai_klaim: number | null }): string | null;
 ```
 
-Hanya satu pola yang dikenal: `ajukan_klaim` yang ditolak, pada kasus paket hilang atau selisih berat yang punya nilai klaim. Hasilnya `Abaikan klaim <jenis kasus> di bawah <batas>` dengan `batas = (floor(nilai / 5000) + 1) x 5000`.
+Hanya satu pola yang dikenal: `ajukan_klaim` yang ditolak, pada kasus paket hilang yang punya nilai klaim. Hasilnya `Abaikan klaim paket hilang di bawah <batas>` dengan `batas = (floor(nilai / 5000) + 1) x 5000`.
 
 - [ ] **Step 1: Tulis uji yang gagal**
 
@@ -1174,7 +1173,7 @@ Hanya satu pola yang dikenal: `ajukan_klaim` yang ditolak, pada kasus paket hila
 test.each([
   ['ajukan_klaim', 'paket_hilang', 12000, 'Abaikan klaim paket hilang di bawah Rp15.000'],
   ['ajukan_klaim', 'paket_hilang', 15000, 'Abaikan klaim paket hilang di bawah Rp20.000'],
-  ['ajukan_klaim', 'selisih_berat', 4140, 'Abaikan klaim selisih berat di bawah Rp5.000'],
+  ['ajukan_klaim', 'paket_hilang', 4000, 'Abaikan klaim paket hilang di bawah Rp5.000'],
   ['ajukan_klaim', 'paket_hilang', 120000, 'Abaikan klaim paket hilang di bawah Rp125.000'],
   ['terima_kompensasi_sebagian', 'paket_hilang', 12000, null],
   ['tanggapi_retur', 'retur', null, null],
@@ -1241,6 +1240,6 @@ git commit -m "feat(mandat): penolakan pemilik bisa dijadikan aturan"
 
 ## Pekerjaan nonkode minggu ini
 
-- [ ] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12), berdasarkan sisa waktu. Wawancara seller tidak terlaksana, jadi tidak ada data seller untuk keputusan ini (`docs/lomba/sintesis-wawancara.md`).
+- [x] Putuskan pada 29 Desember apakah fase 4 mengerjakan selisih berat atau memotongnya (garis potong nomor 2 di rancangan bagian 12). Diputuskan lebih awal, 16 Desember (#22): dipotong.
 - [ ] Mulai draf proposal bagian B, C, dan D dari `docs/lomba/kerangka-proposal.md`.
 - [ ] Perbarui `docs/lomba/catatan-pemakaian-ai.md` dengan pemakaian AI minggu ini.

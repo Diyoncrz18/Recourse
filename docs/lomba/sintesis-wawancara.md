@@ -30,8 +30,8 @@ Semua halaman di bawah adalah halaman publik, bukan Seller Centre. Halaman itu d
 
 | Sumber | Yang didukung |
 |---|---|
-| Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, diperbarui 27 November 2026: https://seller.shopee.co.id/edu/article/17986 | Tenggat klaim paket hilang per jasa kirim, titik hitung sejak 'Dikirim', rumus ganti rugi tanpa asuransi, bukti yang diminta |
-| Shopee, Asuransi Pengiriman Shopee, diperbarui 19 Januari 2026: https://seller.shopee.co.id/edu/article/17345 | Ganti rugi dengan asuransi, paling banyak Rp100.000.000 |
+| Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, diperbarui 15 Desember 2026: https://seller.shopee.co.id/edu/article/17986 | Tenggat klaim paket hilang per jasa kirim, titik hitung sejak 'Dikirim', rumus ganti rugi tanpa asuransi, bukti yang diminta |
+| Shopee, Tentang Asuransi Pengiriman Shopee, diperbarui 14 Desember 2026: https://seller.shopee.co.id/edu/article/17345 | Ganti rugi dengan asuransi, paling banyak Rp100.000.000 |
 | Shopee, Alasan Pembeli Mengajukan Pengembalian (bagian kompensasi penjual), diperbarui 17 April 2026: https://seller.shopee.co.id/edu/article/23960 | Kompensasi otomatis untuk pesanan 'Dikirim' yang dilaporkan tidak diterima pembeli |
 | Shopee, Pertanyaan Seputar Perbedaan Ongkos Kirim, diperbarui 19 November 2026: https://seller.shopee.co.id/edu/article/9796 | Klaim selisih ongkir paling lambat 30 hari kalender sejak pesanan dibuat, toleransi berat 300 g |
 | TikTok Shop by Tokopedia, Pengembalian Barang dan Pengembalian Dana, 10 Desember 2026: https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217 | Retur ditanggapi dalam 2 hari kalender, banding paling lambat 7 hari kalender |
@@ -47,7 +47,7 @@ Halaman resmi hanya bisa menunjukkan aturan. Halaman itu tidak bisa menunjukkan 
 |---|---|---|
 | Aturan di Seller Centre berbeda dengan tabel kami | Terbukti berbeda, tetapi dari halaman resmi publik, bukan Seller Centre | Dijalankan lewat PR #58: tabel 6.1 diganti, titik hitung pindah ke `dikirim_pada`, label sumbernya `resmi` |
 | Sebagian besar paket hilang sudah diganti otomatis | Tidak bisa dinilai tanpa wawancara. Mekanisme otomatisnya memang ada | Paket hilang tidak digeser. Risikonya tetap tercatat di rancangan bagian 16 nomor 5 dan ditulis di proposal bagian G |
-| Tidak ada seller yang pernah mengalami selisih berat | Tidak ada data seller | Diteruskan ke #22 (dikunci 16 Desember) dan #44 (29 Desember). Bahan dari halaman resmi sudah ada di komentar #22 tanggal 14 Desember |
+| Tidak ada seller yang pernah mengalami selisih berat | Tidak ada data seller | Diteruskan ke #22, yang pada 16 Desember memutuskan selisih berat dipotong. Bahan dari halaman resmi sudah ada di komentar #22 tanggal 14 Desember |
 | Seller menolak alat yang mengajukan klaim sendiri | Tidak ada data | Rancangan mandat tidak diubah. Demo dan proposal tidak boleh menyebut seller menginginkan mode otomatis |
 | Tidak ada seller yang merasa ini masalah | Tidak bisa dinilai | Ide tidak ditimbang ulang. Ketua tim memilih lanjut dengan catatan keterbatasan |
 

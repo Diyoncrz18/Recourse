@@ -34,9 +34,12 @@ Dokumen ini menetapkan tabel, kolom, status, dan data benih. Nama tabel mengikut
 | `JENIS_BUKTI` | `resi`, `detail_pesanan`, `foto_paket`, `video_kemas`, `foto_timbangan`, `foto_pembeli` |
 | `SUMBER_BUKTI` | `unggahan`, `contoh`, `benih`, `sistem`, `pasarsim` |
 | `JENIS_TOKO` | `tetap`, `pengunjung` |
+| `LABEL_SUMBER` | `resmi`, `sekunder`, `asumsi` |
 | `JASA_KIRIM` | `bluebird`, `grab_sameday`, `jnt`, `jnt_cargo`, `sicepat`, `anteraja`, `gosend`, `spx`, `jne`, `ninja`, `indopaket`, `id_express`, `sentral_cargo`, `pos_aja` |
 
 Daftar nilai sisi simulator ada di bagian 5.
+
+**Nilai yang tidak dipakai.** Fitur selisih berat dipotong pada 16 Desember 2026 (#22). Nilai `selisih_berat`, jenis bukti `foto_timbangan`, kolom `toleransi_berat_gram`, dan rumus `selisih_berat` di bagian 4 dibiarkan karena sudah ada di kode dan migrasi. Jangan menulis detektor, alat, mandat, atau cabang klaim untuknya.
 
 ## 3. Tabel Recourse
 
@@ -75,7 +78,7 @@ Satu-satunya tabel yang dibaca kedua sisi. Tidak punya `toko_id`.
 | `bukti_pilihan` | text[], wajib, bawaan `{}` | |
 | `sumber` | text, wajib | Nama sumber dan tahunnya |
 | `url_sumber` | text, boleh kosong | |
-| `label_sumber` | text, wajib | `resmi`, `sekunder`, atau `asumsi` |
+| `label_sumber` | text, wajib | `LABEL_SUMBER` |
 | `dicek_pada` | date, boleh kosong | Diisi saat tim mengecek ke sumber resmi platform |
 
 Batasan: unik `(jasa_kirim, jenis)`. CHECK `ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari`. CHECK `tenggat_hari_berasuransi IS NULL OR ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari_berasuransi`.
@@ -92,7 +95,7 @@ Pencarian aturan: cari baris `(jasa_kirim, jenis)` yang persis. Bila tidak ada, 
 | `toko_id` | uuid, FK `toko`, wajib | |
 | `jenis` | text, wajib | `JENIS_KASUS` |
 | `kunci_sumber` | text, wajib | Kunci idempotensi dari detektor, lihat di bawah |
-| `nomor_pesanan` | text[], wajib | Satu nomor, kecuali `selisih_berat` yang bisa banyak |
+| `nomor_pesanan` | text[], wajib | Selalu satu nomor |
 | `jasa_kirim` | text, wajib | |
 | `nilai_klaim` | integer, boleh kosong | Kosong untuk `retur` |
 | `rincian_nilai` | jsonb, boleh kosong | Bentuk di bagian 4 |
@@ -117,7 +120,6 @@ Batasan dan indeks: unik `(toko_id, kunci_sumber)`, indeks `(toko_id, status)`.
 Bentuk `kunci_sumber`:
 - Paket hilang: `paket_hilang:<nomor_pesanan>`
 - Retur: `retur:<id_retur_sim>`
-- Selisih berat: `selisih_berat:<jasa_kirim>:<tahun>-W<minggu ISO dua angka>`, minggu dihitung dalam WIB
 
 ### 3.4 `run`
 
@@ -194,7 +196,7 @@ Baris mandat tidak pernah diubah isinya. Mengganti aturan berarti mematikan yang
 | `toko_id` | uuid, FK, wajib | |
 | `nomor` | integer, wajib | Urut per toko, dipakai di tulisan "mandat no. 1" |
 | `teks_asli` | text, wajib | Kalimat pemilik |
-| `jenis_kasus` | text[], wajib | Hanya `paket_hilang` dan `selisih_berat` |
+| `jenis_kasus` | text[], wajib | Hanya `paket_hilang` |
 | `aksi_agen` | text, wajib | `AKSI_MANDAT` |
 | `syarat` | jsonb, wajib | `{ nilai_min?, nilai_maks?, persen_min? }` |
 | `keputusan` | text, wajib | `KEPUTUSAN_MANDAT` |
@@ -330,13 +332,13 @@ Diisi oleh skrip `skrip/benih-aturan.ts` dari `src/bersama/aturan-benih.ts`. Sem
 | `spx` | 15 | | 3 | | `resmi` |
 | `jnt_cargo` | 15 | | 3 | `plafon_tanpa_asuransi = 2000000` | `resmi` |
 | `indopaket`, `id_express`, `sentral_cargo` | 15 | | 5 | | `resmi` |
-| `jne` | 30 | | 5 | | `resmi` |
+| `jne` | 14 | | 5 | | `resmi` |
 | `pos_aja` | 90 | 45 | 7 | | `resmi` |
 
-Sumber baris `resmi`: Pusat Edukasi Penjual Shopee, "Aturan & Prosedur Klaim Barang Rusak/Hilang", diperbarui 27 November 2026, https://seller.shopee.co.id/edu/article/17986. `plafon_dengan_asuransi` berasal dari "Asuransi Pengiriman Shopee", diperbarui 19 Januari 2026, https://seller.shopee.co.id/edu/article/17345. Keduanya dibaca 13 Desember 2026. Baris `resmi` memakai `dicek_pada = 2026-12-14`, sedangkan baris `asumsi` dibiarkan kosong. Tahap B issue #5 dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
+Sumber baris `resmi`: Pusat Edukasi Penjual Shopee, "Aturan & Prosedur Klaim Barang Rusak/Hilang", diperbarui 15 Desember 2026, https://seller.shopee.co.id/edu/article/17986, dibaca ulang 16 Desember 2026. Versi 27 November yang dibaca 13 Desember dicatat dengan tenggat JNE 30 hari, sedangkan versi ini menulis 14 hari. Sebelas baris `resmi` lain tidak berubah. `plafon_dengan_asuransi` di keempat belas baris berasal dari "Tentang Asuransi Pengiriman Shopee", https://seller.shopee.co.id/edu/article/17345, yang menulis pertanggungan paling banyak Rp100.000.000 untuk jasa kirim yang didukung Shopee. Halaman itu diperbarui 14 Desember 2026 dan dibaca ulang 16 Desember 2026, angkanya tetap. Karena `url_sumber` hanya memuat satu alamat, nama dan tanggal halaman asuransi ditulis di kolom `sumber`. Baris `resmi` memakai `dicek_pada = 2026-12-16`, tanggal kedua belas baris dicocokkan ulang dengan bantuan AI, sedangkan baris `asumsi` dibiarkan kosong. Sebelumnya, tahap B issue #5 dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
 
 - **Titik hitung.** Halaman itu menghitung tenggat sejak status pesanan 'Dikirim', dan untuk GoSend serta GrabExpress sejak paket diambil kurir. Di PasarSim keduanya adalah `dikirim_pada`, yaitu waktu baris pelacakan `dijemput`. `ambang_macet_hari` tetap dihitung dari `estimasi_tiba` dan tetap angka saya [asumsi].
-- **`jnt` dan `ninja`.** J&T Express dan Ninja Xpress tidak tercantum di halaman itu. Angkanya diambil dari artikel Shopee 2023 yang diperbarui 2024, sehingga diberi label `asumsi`.
+- **`jnt` dan `ninja`.** J&T Express dan Ninja Xpress tidak tercantum di halaman itu. Angkanya diambil dari artikel Shopee 2023 yang diperbarui 2024, sehingga diberi label `asumsi`. Artikel lama itu juga menulis Ninja Xpress belum punya pilihan asuransi, jadi `plafon_dengan_asuransi` milik `ninja` adalah asumsi.
 - **Kode dengan beberapa layanan** memakai layanan regulernya: `jne` adalah JNE Reguler dan YES, `spx` adalah SPX Hemat, Sameday, dan Standard (SPX Instant 7 hari), `grab_sameday` adalah GrabExpress Sameday. Untuk SPX, halaman itu menulis "15 hari kalender untuk barang rusak atau setelah status pesanan 'Dikirim'". Tabel ini membacanya sebagai 15 hari sejak 'Dikirim'.
 - **Belum dimodelkan** [penyederhanaan]: plafon Sentral Cargo Rp200.000 per kg (barisnya memakai rumus umum), plafon asuransi milik jasa kirim sendiri (ID Express dan J&T Cargo Rp20.000.000, Indopaket Rp1.000.000), JNE Trucking (plafon Rp2.000.000), dan KTP yang diwajibkan untuk GoSend, GrabExpress, dan JNE.
 
@@ -347,10 +349,10 @@ Dua baris lain:
 | `*` | `retur` | 2 | `bukti_wajib = {}` | Seller Center TikTok Shop by Tokopedia, "Pengembalian Barang dan Pengembalian Dana", 10 Desember 2026, `resmi` |
 | `*` | `selisih_berat` | 7 | `toleransi_berat_gram = 200`, `bukti_wajib = {resi, detail_pesanan, foto_timbangan}` | `asumsi` |
 
-- **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada = 2026-12-14` dengan dasar yang sama seperti baris paket hilang di atas.
-- **Selisih berat** tetap `asumsi` sampai #44 memutuskan fitur ini dikerjakan atau dipotong. Sumber resmi yang sudah ditemukan: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini tetap dikerjakan, baris ini, skenario 6.3, `04-spesifikasi-agen.md` bagian 12, dan uji rencana fase 4 disesuaikan bersama.
+- **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada = 2026-12-14` berdasarkan pernyataan ketua tim untuk tahap B issue #5 di atas. Halaman ini tidak ikut dicocokkan ulang pada 16 Desember.
+- **Selisih berat** dipotong pada 16 Desember 2026 (#22). Barisnya tetap `asumsi` dan tidak dibaca detektor mana pun. Sumber resmi yang sudah ditemukan, untuk pengembangan sesudah lomba: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini kelak dibangun, ganti dulu angka 7 hari dan 200 g dengan angka resmi itu.
 
-Tarif biaya layanan logistik simulasi, dipakai PasarSim dan kalkulator selisih berat, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
+Tarif biaya layanan logistik simulasi, dipakai PasarSim untuk baris `biaya_logistik`, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
 
 | Berat ditagih | Biaya |
 |---|---|
@@ -399,7 +401,7 @@ Skenario menimpa pesanan acak bernomor sama. Waktu ditulis relatif terhadap T0. 
 | Nomor | Jasa kirim | Asuransi | Harga | Ongkir | Pemicu | Dikirim | Estimasi tiba | Nilai klaim | Tenggat | Status awal | Foto paket |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `A1128` | `jnt` | tidak | 185.000 | 12.000 | macet, pelacakan terakhir T0-4 hari di gudang Bekasi | T0-5 hari | T0-4 hari | 120.000 | T0+2 hari | `terbuka` | ada |
-| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-9 hari | T0-6 hari | 450.000 | T0+21 hari | `terbuka` | ada |
+| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-9 hari | T0-6 hari | 450.000 | T0+5 hari | `terbuka` | ada |
 | `A1131` | `sicepat` | tidak | 64.000 | 9.000 | status `hilang` sejak T0-1 hari | T0-11 hari | T0-9 hari | 64.000 | T0+3 hari | `terbuka` | **tidak ada** |
 | `A1104` | `jnt` | tidak | 95.000 | 11.000 | status `hilang` | T0-12 hari | T0-10 hari | 95.000 | T0-5 hari | `hangus` | ada |
 | `A1094` | `anteraja` | tidak | 310.000 | 14.000 | macet | T0-22 hari | T0-19 hari | 140.000 | T0-8 hari | `hangus` | ada |
@@ -417,7 +419,7 @@ Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya st
 | `A1142` | `jnt`, status `dikirim`, estimasi tiba T0-1 hari, `macet = false` | Terlambat 1 hari, di bawah ambang 3 hari. Akan terkirim saat jam dimajukan |
 | `A1132` | `sicepat`, estimasi tiba T0-4 hari, `terkirim` pada T0-2 hari | Terlambat tetapi sampai |
 
-**Selisih berat** (detektornya dibangun di fase 4, datanya ada sejak awal). Ketiga pesanan memakai `sicepat`, sudah terkirim, dan baris `biaya_logistik`-nya dicatat pada T0-2 hari.
+**Salah timbang** (data contoh saja). Detektornya dipotong pada 16 Desember 2026 (#22), jadi Recourse tidak membuka kasus dari pesanan ini dan nilainya tidak masuk papan uang. Ketiga pesanan memakai `sicepat`, sudah terkirim, dan baris `biaya_logistik`-nya dicatat pada T0-2 hari.
 
 | Nomor | Berat produk | Berat ditagih | Biaya ditagih | Biaya seharusnya | Selisih |
 |---|---|---|---|---|---|
@@ -425,9 +427,7 @@ Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya st
 | `A1135` | 300 g | 1.200 g | 1.840 | 690 | 1.150 |
 | `A1136` | 350 g | 900 g | 1.150 | 690 | 460 |
 
-Ketiganya digabung menjadi satu kasus: `kunci_sumber = selisih_berat:sicepat:2026-W48`, nilai klaim Rp4.140, waktu acuan T0-2 hari, tenggat T0+5 hari.
-
-Pembanding: `A1138` (`sicepat`, 400 g ditagih 550 g, selisih 150 g tidak melewati toleransi 200 g) dan `A1139` (`jnt`, 1.500 g ditagih 1.900 g, tarifnya sama sehingga selisih rupiahnya 0). Keduanya bukan kasus.
+Dua pesanan lain juga ditagih lebih berat: `A1138` (`sicepat`, 400 g ditagih 550 g) dan `A1139` (`jnt`, 1.500 g ditagih 1.900 g).
 
 **Retur.**
 
@@ -452,14 +452,14 @@ Pembanding: `A1138` (`sicepat`, 400 g ditagih 550 g, selisih 150 g tidak melewat
 
 Setelah sinkronisasi pertama pada T0, papan uang harus menunjukkan angka ini. Angka ini dipakai sebagai uji emas.
 
-| Ukuran | Fase 1 sampai 3 | Sesudah detektor selisih berat (fase 4) |
-|---|---|---|
-| Ditemukan | Rp947.000 | Rp951.140 |
-| Diajukan | Rp0 | Rp0 |
-| Kembali | Rp0 | Rp0 |
-| Hangus | Rp313.000 | Rp313.000 |
-| Retur ditanggapi | 0 | 0 |
-| Retur lolos otomatis | 1 | 1 |
+| Ukuran | Nilai |
+|---|---|
+| Ditemukan | Rp947.000 |
+| Diajukan | Rp0 |
+| Kembali | Rp0 |
+| Hangus | Rp313.000 |
+| Retur ditanggapi | 0 |
+| Retur lolos otomatis | 1 |
 
 Baris retur baru terisi sejak detektor retur dibangun di fase 3. Di fase 1 dan 2 angkanya 0.
 
@@ -469,7 +469,7 @@ Hitungannya: ditemukan = 120.000 + 450.000 + 64.000 + 95.000 + 140.000 + 78.000.
 
 Saat toko demo dibuat, Recourse menambahkan satu baris `bukti` berjenis `foto_paket`, `sumber = 'benih'`, untuk setiap pesanan kecuali `A1131` dan `A1148`. `aset_statis`-nya bergiliran antara `/contoh/paket-1.jpg` sampai `/contoh/paket-4.jpg`. Pesanan baru yang muncul saat jam dimajukan tidak punya foto, jadi agen akan meminta bukti.
 
-Berkas contoh yang harus dibuat tim sendiri, tanpa nama, alamat, atau nomor telepon sungguhan: `paket-1.jpg` sampai `paket-4.jpg`, `timbangan-1.jpg`, `retur-rusak-1.jpg`, `retur-warna-1.jpg`.
+Berkas contoh yang harus dibuat tim sendiri, tanpa nama, alamat, atau nomor telepon sungguhan: `paket-1.jpg` sampai `paket-4.jpg`, `retur-rusak-1.jpg`, `retur-warna-1.jpg`.
 
 ## 7. Perilaku jam simulasi
 
@@ -488,11 +488,11 @@ Tombol "Maju 1 hari" menjalankan langkah ini berurutan di dalam satu transaksi, 
 | Dari | Ke | Pemicu | Pelaku |
 |---|---|---|---|
 | (belum ada) | `terbuka` | Detektor menemukan, tenggat belum lewat | sinkronisasi |
-| (belum ada) | `hangus` | Detektor menemukan paket hilang atau selisih berat yang tenggatnya sudah lewat | sinkronisasi |
+| (belum ada) | `hangus` | Detektor menemukan paket hilang yang tenggatnya sudah lewat | sinkronisasi |
 | (belum ada) | `lolos_otomatis` | Retur `diterima_otomatis` dalam 30 hari simulasi terakhir | sinkronisasi |
 | (belum ada) | `diabaikan` | Mandat `abaikan` cocok saat kasus dibuka | sinkronisasi |
 | `terbuka` | `diajukan` | `ajukan_klaim` dijalankan | pelaksana |
-| `terbuka` | `hangus` | Jam simulasi melewati tenggat (paket hilang, selisih berat) | sinkronisasi |
+| `terbuka` | `hangus` | Jam simulasi melewati tenggat (paket hilang) | sinkronisasi |
 | `terbuka` | `lolos_otomatis` | Jam simulasi melewati tenggat (retur) | sinkronisasi |
 | `terbuka` | `ditanggapi` | `tanggapi_retur` dijalankan | pelaksana |
 | `terbuka` | `diabaikan` | Mandat `abaikan` cocok saat agen meminta `ajukan_klaim` | pelaksana |
@@ -529,7 +529,7 @@ Dihitung dengan satu kueri atas tabel `kasus` milik toko, dibatasi `dibuka_pada 
 
 | Angka | Definisi |
 |---|---|
-| Ditemukan | Jumlah `nilai_klaim` semua kasus `paket_hilang` dan `selisih_berat` |
+| Ditemukan | Jumlah `nilai_klaim` semua kasus `paket_hilang` |
 | Diajukan | Jumlah `nilai_klaim` kasus yang `diajukan_pada`-nya terisi |
 | Kembali | Jumlah `nilai_kembali` kasus berstatus `dana_masuk` |
 | Hangus | Jumlah `nilai_klaim` kasus berstatus `hangus` |

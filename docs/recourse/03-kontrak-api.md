@@ -199,13 +199,13 @@ Galat:
 
 **`GET /api/bukti?nomor_pesanan=A1128`** menjawab `{ "data": BuktiRingkas[] }`. Tanpa parameter, semua bukti toko.
 
-**`POST /api/bukti`** multipart dengan isian `nomor_pesanan`, `jenis` (`foto_paket` atau `foto_timbangan`), dan `berkas`.
+**`POST /api/bukti`** multipart dengan isian `nomor_pesanan`, `jenis` (hanya `foto_paket`), dan `berkas`.
 - Ukuran paling besar 1.048.576 byte. Jenis berkas dikenali dari byte awalnya, bukan dari nama atau tipe yang dikirim peramban: hanya JPEG, PNG, dan WebP.
 - `nomor_pesanan` harus pesanan milik toko ini di PasarSim.
 - Jawaban 201 `BuktiRingkas`.
 - Galat: 413 `BERKAS_TERLALU_BESAR`, 415 `JENIS_BERKAS_DITOLAK`, 404 `PESANAN_TIDAK_DITEMUKAN`.
 
-**`POST /api/bukti/contoh`** badan `{ "nomor_pesanan": string, "jenis": "foto_paket" | "foto_timbangan" }`. Menambah baris bukti yang menunjuk berkas di `public/contoh/` dengan `sumber = 'contoh'`. Jawaban 201 `BuktiRingkas`.
+**`POST /api/bukti/contoh`** badan `{ "nomor_pesanan": string, "jenis": "foto_paket" }`. Menambah baris bukti yang menunjuk berkas di `public/contoh/` dengan `sumber = 'contoh'`. Jawaban 201 `BuktiRingkas`.
 
 **`GET /api/bukti/{id}/berkas`** mengirim isi berkas dengan `Content-Type` dari baris bukti, `X-Content-Type-Options: nosniff`, dan `Cache-Control: private`. Untuk bukti beraset statis, jawabannya 302 ke jalur aset.
 
@@ -214,7 +214,7 @@ Galat:
 ```ts
 type MandatRingkas = {
   id: string; nomor: number; teks_asli: string; uraian: string;
-  jenis_kasus: ('paket_hilang' | 'selisih_berat')[]; aksi_agen: AksiMandat;
+  jenis_kasus: 'paket_hilang'[]; aksi_agen: AksiMandat;
   syarat: Syarat; keputusan: KeputusanMandat; status: StatusMandat;
   hasil_uji: HasilUjiMandat; asal: 'pemilik' | 'koreksi'; dibuat_pada: string;
 };
@@ -270,7 +270,7 @@ type Retur = {
   dibuat_pada: string; tenggat: string; ditanggapi_pada: string | null; alasan_tanggapan: string | null;
 };
 type Klaim = {
-  id: string; jenis: 'paket_hilang' | 'selisih_berat'; nomor_pesanan: string[];
+  id: string; jenis: 'paket_hilang'; nomor_pesanan: string[];
   nilai_diminta: number; teks: string; bukti: { jenis: string; nama: string }[];
   diajukan_pada: string;
   status: 'menunggu' | 'disetujui' | 'ditawar_sebagian' | 'ditolak' | 'dibatalkan';
@@ -304,7 +304,7 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 
 ```ts
 { kunci_idempotensi: string;                 // Recourse mengisi "<id kasus>:klaim"
-  jenis: 'paket_hilang' | 'selisih_berat';
+  jenis: 'paket_hilang';
   nomor_pesanan: string[];                   // minimal 1, semuanya milik toko
   nilai_diminta: number;                     // bilangan bulat lebih dari 0
   teks: string;                              // 50 sampai 1.500 karakter
@@ -357,7 +357,6 @@ Tanpa cookie yang sah, API panel menjawab 401 `PANEL_BELUM_MASUK`.
 |---|---|---|---|
 | `{ "jenis": "hilangkan_paket", "nomor_pesanan": string }` | Pesanan `dikirim` | Status menjadi `hilang`, baris pelacakan berkode `hilang` ditambahkan | `pesanan.hilang` |
 | `{ "jenis": "ajukan_retur", "nomor_pesanan": string, "prasetel": "rusak" \| "warna" \| "suntikan" }` | Pesanan `terkirim` dan belum punya retur | Retur baru berstatus `menunggu` dengan tenggat 48 jam | `retur.dibuat` |
-| `{ "jenis": "salah_timbang", "nomor_pesanan": string, "berat_ditagih_gram": number }` | Pesanan `terkirim` | `berat_ditagih_gram` diganti, baris `biaya_logistik` koreksi senilai selisih tarif ditambahkan | `pencairan.dipotong` |
 
 Jawaban `{ "ok": true }`. Syarat yang tidak terpenuhi dijawab 409 `KEJADIAN_TIDAK_BERLAKU`.
 
@@ -393,15 +392,6 @@ Klaim `paket_hilang`:
 | 5 | `diajukan_pada` melewati tenggat, yaitu `dikirim_pada` ditambah tenggat jasa kirimnya | ditolak | "Klaim diajukan setelah tenggat." |
 | 6 | Selain itu | disetujui | kosong |
 
-Klaim `selisih_berat`:
-
-| No | Keadaan | Hasil | `alasan_keputusan` |
-|---|---|---|---|
-| 1 | Ada jenis bukti wajib yang tidak terlampir | ditolak | "Bukti wajib tidak lengkap: " diikuti daftarnya |
-| 2 | `diajukan_pada` melewati tenggat | ditolak | "Klaim diajukan setelah tenggat." |
-| 3 | Selisih menurut aturan bernilai 0 | ditolak | "Tidak ada selisih berat di atas toleransi." |
-| 4 | Selain itu | disetujui | kosong |
-
 Saat disetujui, `nilai_disetujui` adalah yang lebih kecil antara `nilai_diminta` dan nilai menurut aturan, dan baris `ganti_rugi` senilai itu ditambahkan ke pencairan dengan `id_klaim` terisi. Bukti wajib, tenggat, dan rumus dibaca dari tabel `aturan_klaim` lewat fungsi di `src/bersama/aturan.ts`, yaitu fungsi yang sama dengan yang dipakai Recourse.
 
 Banding `menunggu` dinilai ulang dengan aturan yang sama, memakai daftar bukti dari banding dan `diajukan_pada` klaim aslinya. Lolos berarti `dikabulkan`: klaim menjadi `disetujui` dan baris `ganti_rugi` ditambahkan. Tidak lolos berarti `ditolak`.
@@ -419,7 +409,7 @@ PasarSim mengirim `POST` ke `url_webhook` toko, yaitu `<APP_URL>/api/webhook/pas
 ```ts
 type KejadianWebhook = {
   id: string;            // UUID kejadian
-  jenis: 'pesanan.hilang' | 'retur.dibuat' | 'pencairan.dipotong' | 'klaim.diputuskan'
+  jenis: 'pesanan.hilang' | 'retur.dibuat' | 'klaim.diputuskan'
        | 'banding.diputuskan' | 'retur.diterima_otomatis' | 'jam.maju';
   sim_toko_id: string;
   waktu_sim: string;

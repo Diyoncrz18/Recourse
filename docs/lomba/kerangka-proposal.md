@@ -58,9 +58,9 @@ Bahan: rancangan bagian 2, dan `docs/lomba/sintesis-wawancara.md` (wawancara tid
 
 Susunan paragraf:
 
-1. **Siapa dan apa masalahnya, satu paragraf.** Pemilik toko online kecil yang mengurus sendiri. Uangnya bocor dari tiga arah: paket hilang yang tidak diklaim, retur yang lolos karena terlambat ditanggapi, dan potongan yang keliru.
+1. **Siapa dan apa masalahnya, satu paragraf.** Pemilik toko online kecil yang mengurus sendiri. Uangnya bocor dari dua arah: paket hilang yang tidak diklaim dan retur yang lolos karena terlambat ditanggapi. Potongan yang keliru tidak disebut di sini, karena Recourse tidak menanganinya (bagian G).
 2. **Kenapa makin terasa pada 2026.** Margin menipis: total biaya marketplace bisa lebih dari 30% harga jual, biaya layanan logistik per pesanan Rp690 sampai Rp5.060, biaya pengiriman gagal dan retur dibebankan ke seller. Tiap fakta diberi rujukan.
-3. **Kenapa uang itu tidak dikejar.** Hak klaim ada, tetapi tenggatnya pendek dan berbeda per jasa kirim: 3, 7, 14, 15, 30, sampai 90 hari di satu marketplace, dihitung sejak paket dikirim, bukan sejak seharusnya tiba. Retur harus ditanggapi dalam 2 hari atau disetujui otomatis. Satu tabel kecil cukup.
+3. **Kenapa uang itu tidak dikejar.** Hak klaim ada, tetapi tenggatnya pendek dan berbeda per jasa kirim: 3, 7, 14, 15, sampai 90 hari di satu marketplace, dihitung sejak paket dikirim, bukan sejak seharusnya tiba. Retur harus ditanggapi dalam 2 hari atau disetujui otomatis. Satu tabel kecil cukup.
 4. **Celah pada alat yang ada.** Alat rekap dan rekonsiliasi menunjukkan selisih, tetapi berhenti di laporan: tidak mengumpulkan bukti, tidak menyusun klaim, tidak menghitung tenggat, tidak memantau sampai dana masuk. Tutup dengan satu kalimat rumusan masalah.
 
 Yang dihindari: angka besar ekonomi digital yang tidak berhubungan langsung dengan masalah, dan klaim "belum ada solusi serupa" tanpa bukti. Tulis "belum kami temukan".
@@ -124,10 +124,10 @@ Bahan: rancangan bagian 12, dan tabel urutan di empat rencana fase.
   | 1 | 9 sampai 15 Des | Fondasi, PasarSim, detektor, loop agen satu alat | [ISI] |
   | 2 | 16 sampai 22 Des | Kasus paket hilang ujung ke ujung dengan kartu persetujuan | [ISI] |
   | 3 | 23 sampai 29 Des | Mandat, retur, batas keras | [ISI] |
-  | 4 | 30 Des sampai 3 Jan | Selisih berat, pagar biaya, akun demo, putar ulang, pembekuan | [ISI] |
+  | 4 | 30 Des sampai 3 Jan | Pagar biaya, akun demo, putar ulang, pembekuan | [ISI] |
 
 - Pembagian peran anggota: Dion (ketua), Jordan, Adit, dan Adriel. Tim tidak membagi jalur tetap, jadi peran tiap anggota ditulis dari issue yang ditutupnya: [ISI: bagian yang dikerjakan tiap anggota, dari `gh issue list --state closed --assignee <akun>`].
-- Satu paragraf tentang yang dipotong dan kenapa: [ISI: sebut garis potong yang benar-benar dipakai]. Proposal ditulis sesudah pengerjaan, jadi bagian ini melaporkan yang terjadi, bukan janji.
+- Satu paragraf tentang yang dipotong dan kenapa. Sejauh ini selisih berat, dipotong 16 Desember (#22), karena pengerjaan tertinggal dari jadwal, nilainya sekitar 0,4% dari uang yang ditemukan di data demo, dan angka aturannya masih asumsi. [ISI: garis potong lain yang benar-benar dipakai]. Proposal ditulis sesudah pengerjaan, jadi bagian ini melaporkan yang terjadi, bukan janji.
 
 ### F. Dampak dan keberlanjutan (1,25 halaman)
 
@@ -157,10 +157,10 @@ Bahan: rancangan bagian 16, dan catatan jujur di rancangan bagian 7.2 dan 8.
 2. **Keterbatasan**, ditulis terang:
    - Marketplace disimulasikan.
    - Aturan klaim bersumber dari halaman resmi publik Shopee dan TikTok Shop yang dibaca 13 Desember 2026, bukan dari Seller Centre. Tenggat J&T Express dan Ninja tetap asumsi.
-   - Tenggat dan jalur klaim selisih berat adalah asumsi.
+   - Selisih berat (ongkir ditagih menurut berat yang terlalu besar) belum ditangani. Data contoh memuat pesanan seperti itu, tetapi Recourse tidak membuka kasusnya.
    - Mutu penerjemahan mandat diuji pada lima belas kalimat saja.
    - Tidak ada wawancara seller, karena tim tidak menemukan seller yang bisa diwawancarai. Seberapa sering seller kehilangan uang, dan apakah mereka benar-benar melewatkan tenggat klaim, belum dicek langsung. Kalimatnya ada di `docs/lomba/sintesis-wawancara.md` bagian 5.
-3. **Saran pengembangan**, tiga butir yang berangkat dari keterbatasan di atas.
+3. **Saran pengembangan**, tiga butir yang berangkat dari keterbatasan di atas. Salah satunya kasus selisih berat, yang aturan resminya sudah ada: Shopee menerima klaim paling lambat 30 hari kalender sejak pesanan dibuat dengan toleransi 300 g (https://seller.shopee.co.id/edu/article/9796), dan TikTok Shop 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865).
 4. **Deklarasi pemakaian AI.** Ambil dari `docs/lomba/catatan-pemakaian-ai.md` bagian 6. Isinya harus sama dengan surat orisinalitas.
 
 ### H. Daftar pustaka (paling banyak 1 halaman, IEEE)

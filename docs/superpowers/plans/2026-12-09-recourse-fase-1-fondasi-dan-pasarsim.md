@@ -106,7 +106,8 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // Uji basis data menyalakan PGlite dan menjalankan migrasi tiap uji, 3 sampai 6 detik, melewati batas bawaan 5 detik.
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 20_000 },
 });
 ```
 
@@ -151,7 +152,7 @@ Expected: PASS, 3 uji.
 
 - [x] **Step 9: Tulis `.env.example`** berisi dua belas nama variabel dari `01-keputusan-teknis.md` bagian 6, tanpa nilai rahasia. Tulis `README.md` sementara berisi nama proyek dan kalimat "sedang dibangun". Tulis `LICENSE` (MIT, atas nama tim).
 
-- [ ] **Step 10: Repo publik dan deploy kosong**
+- [x] **Step 10: Repo publik dan deploy kosong**
 
 Dikerjakan anggota tim dengan akun atas nama sendiri:
 1. Buat repo publik di GitHub, lalu `git push`.
@@ -161,7 +162,7 @@ Dikerjakan anggota tim dengan akun atas nama sendiri:
 
 Expected: `{"ok":true}`.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add -A
@@ -188,15 +189,19 @@ git commit -m "chore: kerangka proyek, alat uji, dan endpoint kesehatan"
   - `tests/bantuan/db.ts`: `dbUji(): Promise<Db>` (PGlite di memori yang sudah dimigrasi), `tokoUji(db: Db): Promise<BarisToko>`, dan `kosongkan(db: Db): Promise<void>` (mengosongkan semua tabel kecuali `aturan_klaim`)
   - Skrip npm: `db:buat` (`drizzle-kit generate`), `db:migrasi` (`drizzle-kit migrate`)
 
-- [ ] **Step 1: Tulis `src/bersama/nilai.ts`**, lalu `src/db/skema.ts` dan `src/db/tipe.ts`.
+- [x] **Step 1: Tulis `src/bersama/nilai.ts`**, lalu `src/db/skema.ts` dan `src/db/tipe.ts`.
 
 Catatan Drizzle 0.45: kolom `bytea` didefinisikan dengan `customType`. `type Db` ditulis sebagai `PgDatabase<PgQueryResultHKT, typeof skema>` supaya klien `pg` dan klien PGlite sama-sama cocok. Bila `tsc` menolak, ikuti pesan galatnya dan catat bentuk akhirnya di `01-keputusan-teknis.md` K-01.
 
-- [ ] **Step 2: Tulis `drizzle.config.ts` dan `src/db/klien.ts`**
+- [x] **Step 2: Tulis `drizzle.config.ts` dan `src/db/klien.ts`**
 
 ```ts
 // drizzle.config.ts
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'drizzle-kit';
+
+// drizzle-kit tidak membaca .env.local sendiri, padahal db:migrasi butuh DATABASE_URL_UNPOOLED dari sana.
+if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 
 export default defineConfig({
   out: './drizzle',
@@ -211,21 +216,32 @@ export default defineConfig({
 import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as skema from './skema';
+import * as skema from '@/db/skema';
+import type { Db } from '@/db/tipe';
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Batas waktu supaya basis data yang diam berujung galat (503 di /api/kesehatan), bukan menggantung.
+// connectionTimeoutMillis untuk menyambung, query_timeout untuk kueri di koneksi yang sudah terbuka.
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 5000,
+  query_timeout: 10_000,
+});
+// Tanpa ini, koneksi menganggur yang putus menjadi uncaughtException.
+// Catat pesannya saja: pg-pool menempelkan objek klien (host, pengguna) ke galat ini.
+pool.on('error', (e) => console.error('Koneksi basis data menganggur putus:', e.message));
+// Vercel menutup koneksi menganggur sebelum fungsi dibekukan, supaya pool tidak bocor.
 attachDatabasePool(pool);
-export const db = drizzle({ client: pool, schema: skema });
+export const db: Db = drizzle({ client: pool, schema: skema });
 ```
 
-- [ ] **Step 3: Buat berkas migrasi**
+- [x] **Step 3: Buat berkas migrasi**
 
 Run: `npm run db:buat`
 Expected: satu berkas SQL baru di `drizzle/` yang memuat 16 pernyataan `CREATE TABLE`.
 
-- [ ] **Step 4: Tulis `tests/bantuan/db.ts`**
+- [x] **Step 4: Tulis `tests/bantuan/db.ts`**
 
-`dbUji` membuat `new PGlite()`, membungkusnya dengan `drizzle` dari `drizzle-orm/pglite`, lalu menjalankan `migrate` dari `drizzle-orm/pglite/migrator` dengan `migrationsFolder: './drizzle'`. `tokoUji` menyisipkan satu toko berjenis `pengunjung` dengan `token_sesi`, `sim_toko_id`, dan `sim_kunci_api` acak.
+`dbUji` membuat `new PGlite()`, membungkusnya dengan `drizzle` dari `drizzle-orm/pglite`, lalu menjalankan `migrate` dari `drizzle-orm/pglite/migrator` dengan `migrationsFolder: './drizzle'`. `tokoUji` menyisipkan satu toko berjenis `pengunjung` dengan `token_sesi`, `sim_toko_id`, dan `sim_kunci_api` acak. `kosongkan` mengosongkan semua tabel kecuali `aturan_klaim` dengan `TRUNCATE ... RESTART IDENTITY CASCADE`, supaya nomor `id` identitas kembali ke 1 di setiap uji.
 
 Uji yang memanggil Route Handler memakai pola ini di baris teratas berkasnya, sehingga handler memakai basis data uji. Basis data itu dipakai bersama oleh semua uji dalam satu berkas, jadi berkas seperti ini memanggil `kosongkan(db)` di `beforeEach`:
 
@@ -233,13 +249,13 @@ Uji yang memanggil Route Handler memakai pola ini di baris teratas berkasnya, se
 vi.mock('@/db/klien', async () => ({ db: await (await import('../bantuan/db')).dbUji() }));
 ```
 
-- [ ] **Step 5: Tulis uji yang gagal di `tests/db/skema.test.ts`**
+- [x] **Step 5: Tulis uji yang gagal di `tests/db/skema.test.ts`**
 
 ```ts
 import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 import { aturanKlaim, bukti, kasus, langkah, run, toko } from '@/db/skema';
-import { dbUji, tokoUji } from '../bantuan/db';
+import { dbUji, kosongkan, tokoUji } from '../bantuan/db';
 
 const kasusBaru = (toko_id: string) => ({
   toko_id, jenis: 'paket_hilang' as const, kunci_sumber: 'paket_hilang:A1128', nomor_pesanan: ['A1128'],
@@ -298,9 +314,33 @@ test('menghapus toko menghapus kasusnya', async () => {
   await db.delete(toko).where(eq(toko.id, t.id));
   expect(await db.select().from(kasus)).toHaveLength(0);
 });
+
+test('memperbarui run mengisi ulang diperbarui_pada', async () => {
+  const db = await dbUji();
+  const t = await tokoUji(db);
+  const [k] = await db.insert(kasus).values(kasusBaru(t.id)).returning();
+  const lama = new Date('2026-01-01T00:00:00Z');
+  const [r] = await db.insert(run).values({ kasus_id: k.id, toko_id: t.id, model: 'm', status: 'berjalan', diperbarui_pada: lama }).returning();
+  const [baru] = await db.update(run).set({ status: 'selesai' }).where(eq(run.id, r.id)).returning();
+  expect(baru.diperbarui_pada.getTime()).toBeGreaterThan(lama.getTime());
+});
+
+test('kosongkan mengulang nomor id identitas dari 1', async () => {
+  const db = await dbUji();
+  const isiLangkah = async () => {
+    const t = await tokoUji(db);
+    const [k] = await db.insert(kasus).values(kasusBaru(t.id)).returning();
+    const [r] = await db.insert(run).values({ kasus_id: k.id, toko_id: t.id, model: 'm', status: 'berjalan' }).returning();
+    const [l] = await db.insert(langkah).values({ run_id: r.id, nomor: 1, jenis: 'pengantar', giliran: 0 }).returning();
+    return l.id;
+  };
+  expect(await isiLangkah()).toBe(1);
+  await kosongkan(db);
+  expect(await isiLangkah()).toBe(1);
+});
 ```
 
-- [ ] **Step 6: Tulis `tests/batas-modul.test.ts`**
+- [x] **Step 6: Tulis `tests/batas-modul.test.ts`**
 
 ```ts
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -338,17 +378,19 @@ test('folder inti tidak menyentuh basis data', () => {
 });
 ```
 
-- [ ] **Step 7: Jalankan, perbaiki skema sampai lulus**
+- [x] **Step 7: Jalankan, perbaiki skema sampai lulus**
 
 Run: `npx vitest run tests/db tests/batas-modul.test.ts`
-Expected: PASS, 10 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi `npm run db:buat`, dan ulangi.
+Expected: PASS, 12 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi `npm run db:buat`, dan ulangi.
 
-- [ ] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak.
+- [x] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak. Kedua cabang diuji di `tests/app/api/kesehatan.test.ts` dengan pola `vi.mock` di langkah 4.
 
 - [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
+
+Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Langkah ini dicentang setelah rilis ke `main` dan produksi menjawab sama.
 
 - [ ] **Step 10: Commit**
 
@@ -361,15 +403,21 @@ git commit -m "feat(db): skema, migrasi pertama, bantuan uji, dan uji batas modu
 
 ### Task 3: Aturan klaim [inti]
 
+> Diperbarui 16 Desember 2026 saat #8 dikerjakan. Alasan tiap perubahan ada di [rencana eksekusi #8](2026-12-16-issue-8-aturan-klaim.md) bagian 3.
+
 **Files:**
 - Create: `src/bersama/aturan.ts`, `src/bersama/aturan-benih.ts`, `src/db/aturan.ts`, `skrip/benih-aturan.ts`, `tests/bersama/aturan.test.ts`
-- Modify: `tests/bantuan/db.ts`, `package.json`
+- Modify: `src/bersama/nilai.ts`, `src/db/skema.ts`, `tests/bantuan/db.ts`, `tests/db/skema.test.ts`, `package.json`
 
 **Interfaces:**
 - Consumes: `JenisKasus`, `JenisBukti` (Task 2), tabel `aturanKlaim`, `Db`
 - Produces:
 
 ```ts
+// src/bersama/nilai.ts, dipakai juga oleh kolom label_sumber di src/db/skema.ts
+export const LABEL_SUMBER = ['resmi', 'sekunder', 'asumsi'] as const;
+export type LabelSumber = (typeof LABEL_SUMBER)[number];
+
 // src/bersama/aturan.ts
 export const JAM_MS = 3_600_000;
 export const HARI_MS = 86_400_000;
@@ -378,28 +426,31 @@ export type AturanKlaim = {
   ambang_macet_hari: number | null; pengali_ongkir: number | null;
   plafon_tanpa_asuransi: number | null; plafon_dengan_asuransi: number | null; toleransi_berat_gram: number | null;
   bukti_wajib: JenisBukti[]; bukti_pilihan: JenisBukti[];
-  sumber: string; url_sumber: string | null; label_sumber: 'resmi' | 'sekunder' | 'asumsi'; dicek_pada: string | null;
+  sumber: string; url_sumber: string | null; label_sumber: LabelSumber; dicek_pada: string | null;
 };
 export function cariAturan(daftar: AturanKlaim[], jasaKirim: string, jenis: JenisKasus): AturanKlaim | null;
 export function tenggatKlaim(a: AturanKlaim, waktuAcuan: Date, berasuransi: boolean): Date;
-export function biayaLogistik(beratGram: number): number;
+export function biayaLogistik(beratGram: number): number;              // melempar galat bila beratnya bukan angka
 
 // src/bersama/aturan-benih.ts
 export const ATURAN_BENIH: AturanKlaim[];                              // 16 baris, 02-model-data.md bagian 6.1
-export const TARIF_LOGISTIK: { sampai_gram: number; biaya: number }[];
+export const TARIF_LOGISTIK: { sampai_gram: number; biaya: number }[]; // baris terakhir memakai sampai_gram: Infinity
 
 // src/db/aturan.ts
 export function isiAturan(db: Db): Promise<void>;                      // upsert menurut (jasa_kirim, jenis)
 export function muatAturan(db: Db): Promise<AturanKlaim[]>;
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/bersama/aturan.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/bersama/aturan.test.ts`**
 
 ```ts
+import { eq } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 import { HARI_MS, biayaLogistik, cariAturan, tenggatKlaim } from '@/bersama/aturan';
 import { ATURAN_BENIH } from '@/bersama/aturan-benih';
+import { JASA_KIRIM } from '@/bersama/nilai';
 import { isiAturan, muatAturan } from '@/db/aturan';
+import { aturanKlaim } from '@/db/skema';
 import { dbUji } from '../bantuan/db';
 
 test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
@@ -416,16 +467,39 @@ test('tabel benih berisi 16 baris dan ambang selalu di bawah tenggat', () => {
   expect(hilang.filter((a) => a.label_sumber === 'asumsi').map((a) => a.jasa_kirim).sort()).toEqual(['jnt', 'ninja']);
 });
 
-test.each([['bluebird', 3, 1], ['grab_sameday', 3, 1], ['jnt', 7, 3], ['sicepat', 14, 3], ['spx', 15, 3], ['jne', 30, 5], ['pos_aja', 90, 7]])(
-  'tenggat dan ambang %s', (jasa, tenggat, ambang) => {
-    const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
-    expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
-  });
+test('setiap jasa kirim punya tepat satu baris paket hilang', () => {
+  const hilang = ATURAN_BENIH.filter((a) => a.jenis === 'paket_hilang').map((a) => a.jasa_kirim);
+  expect(hilang.sort()).toEqual([...JASA_KIRIM].sort());
+});
+
+test('baris resmi punya URL dan tanggal cek, baris asumsi tidak bertanggal', () => {
+  for (const a of ATURAN_BENIH) {
+    const resmi = a.label_sumber === 'resmi';
+    const dicek = a.jenis === 'retur' ? '2026-12-14' : '2026-12-16';
+    expect(a.dicek_pada, a.jasa_kirim).toBe(resmi ? dicek : null);
+    if (resmi) expect(a.url_sumber, a.jasa_kirim).toMatch(/^https:\/\/seller(-id)?\./);
+  }
+});
+
+test.each([
+  ['bluebird', 3, 1], ['grab_sameday', 3, 1], ['gosend', 7, 3], ['jnt', 7, 3], ['sicepat', 14, 3],
+  ['anteraja', 14, 3], ['ninja', 14, 5], ['spx', 15, 3], ['jnt_cargo', 15, 3], ['indopaket', 15, 5],
+  ['id_express', 15, 5], ['sentral_cargo', 15, 5], ['jne', 14, 5], ['pos_aja', 90, 7],
+])('tenggat dan ambang %s', (jasa, tenggat, ambang) => {
+  const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
+  expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);
+});
 
 test('cariAturan jatuh ke baris bintang, lalu null', () => {
   expect(cariAturan(ATURAN_BENIH, 'jnt', 'retur')!.tenggat_hari).toBe(2);
   expect(cariAturan(ATURAN_BENIH, 'sicepat', 'selisih_berat')!.toleransi_berat_gram).toBe(200);
   expect(cariAturan(ATURAN_BENIH, 'kurir_antah', 'paket_hilang')).toBeNull();
+});
+
+test('baris jasa kirim yang persis menang atas baris bintang', () => {
+  const umum = cariAturan(ATURAN_BENIH, '*', 'retur')!;
+  const khusus = { ...umum, jasa_kirim: 'jnt', tenggat_hari: 5 };
+  expect(cariAturan([umum, khusus], 'jnt', 'retur')).toBe(khusus);
 });
 
 test('tenggat adalah waktu acuan ditambah hari kali 24 jam', () => {
@@ -437,27 +511,44 @@ test('tenggat adalah waktu acuan ditambah hari kali 24 jam', () => {
   expect(tenggatKlaim(pos, acuan, false).getTime() - acuan.getTime()).toBe(90 * HARI_MS);
 });
 
+test('pesanan berasuransi tanpa tenggat khusus memakai tenggat biasa', () => {
+  const acuan = new Date('2026-11-26T09:00:00+07:00');
+  const jnt = cariAturan(ATURAN_BENIH, 'jnt', 'paket_hilang')!;
+  expect(tenggatKlaim(jnt, acuan, true)).toEqual(new Date('2026-12-03T09:00:00+07:00'));
+});
+
 test.each([[1, 690], [500, 690], [501, 1150], [1000, 1150], [2000, 1840], [2001, 3220], [5000, 3220], [5001, 5060]])(
   'biaya logistik %i gram adalah Rp%i', (gram, biaya) => expect(biayaLogistik(gram)).toBe(biaya));
 
-test('isiAturan boleh dijalankan berulang', async () => {
+test('berat yang bukan angka ditolak, bukan diberi tarif', () => {
+  expect(() => biayaLogistik(NaN)).toThrow('NaN');
+});
+
+test('isiAturan boleh dijalankan berulang dan memulihkan baris yang berubah', async () => {
   const db = await dbUji();
   await isiAturan(db);
+  await db.update(aturanKlaim).set({ tenggat_hari: 99, dicek_pada: null }).where(eq(aturanKlaim.jasa_kirim, 'spx'));
   await isiAturan(db);
-  expect(await muatAturan(db)).toHaveLength(16);
+  const isi = await muatAturan(db);
+  expect(isi).toHaveLength(16);
+  expect(isi).toEqual(expect.arrayContaining(ATURAN_BENIH));
+});
+
+test('dbUji sudah berisi tabel aturan', async () => {
+  expect(await muatAturan(await dbUji())).toHaveLength(16);
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/aturan.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis keempat berkas** sesuai bagian Interfaces. Isi `ATURAN_BENIH` disalin dari `02-model-data.md` bagian 6.1 termasuk `sumber`, `url_sumber`, dan `label_sumber`.
+- [x] **Step 3: Tulis keempat berkas** sesuai bagian Interfaces, sesudah `LABEL_SUMBER` di `nilai.ts` dan `.$type<LabelSumber>()` pada kolom `label_sumber` di `skema.ts`. Tidak ada migrasi baru. Isi `ATURAN_BENIH` disalin dari `02-model-data.md` bagian 6.1. Teks `sumber` dan `url_sumber` ada di rencana eksekusi #8 bagian 4.
 
-- [ ] **Step 4: Buat `dbUji` memanggil `isiAturan`** setelah migrasi, supaya semua uji berikutnya punya tabel aturan. Tambah skrip npm `benih:aturan` (`tsx skrip/benih-aturan.ts`).
+- [x] **Step 4: Buat `dbUji` memanggil `isiAturan`** setelah migrasi, supaya semua uji berikutnya punya tabel aturan. Tambah skrip npm `benih:aturan` (`tsx --env-file=.env.local skrip/benih-aturan.ts`).
 
-- [ ] **Step 5: Jalankan, pastikan lulus**
+- [x] **Step 5: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
@@ -471,7 +562,7 @@ Expected: keluaran "16 baris aturan".
 
 ```bash
 git add -A
-git commit -m "feat(aturan): tabel aturan klaim bersumber dan fungsi tenggat"
+git commit -m "feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat"
 ```
 
 ---
@@ -827,7 +918,7 @@ git commit -m "feat(sim): toko simulasi, kunci API, dan API baca seller"
 // src/sim/keputusan-klaim.ts (murni)
 export type PutusanKlaim = { status: 'disetujui' | 'ditolak'; nilai_disetujui: number | null; alasan: string | null };
 export function putuskanKlaim(
-  k: { jenis: 'paket_hilang' | 'selisih_berat'; nomor_pesanan: string[]; nilai_diminta: number;
+  k: { jenis: 'paket_hilang'; nomor_pesanan: string[]; nilai_diminta: number;
        bukti: { jenis: string }[]; diajukan_pada: Date },
   pesanan: PesananBenih[],
   pencairan: { nomor_pesanan: string | null; jenis: string; jumlah: number; dicatat_pada: Date }[],
@@ -848,7 +939,7 @@ export function terapkanPutusan(db: Db, simTokoId: string, idKlaim: string,
 export function majukanJam(db: Db, simTokoId: string, jam?: number): Promise<KejadianWebhook[]>;   // bawaan 24
 ```
 
-Di fase ini `putuskanKlaim` hanya menangani `paket_hilang`. Cabang `selisih_berat` ditambahkan di fase 4.
+`putuskanKlaim` hanya menangani `paket_hilang`. Klaim selisih berat dipotong (#22).
 
 - [ ] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
 
@@ -1668,7 +1759,7 @@ export const KUKI_PANEL = 'pasarsim_panel';
 export function tokoDariPanel(db: Db): Promise<{ id: string; url_webhook: string }>;                       // GalatApi(401, 'PANEL_BELUM_MASUK')
 ```
 
-Kejadian `ajukan_retur` ditambahkan di fase 3 dan `salah_timbang` di fase 4.
+Kejadian `ajukan_retur` ditambahkan di fase 3.
 
 - [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
 
@@ -1924,9 +2015,6 @@ test('paket hilang terbuka', () => {
   expect(alatTersedia('paket_hilang', 'terbuka', biasa)).toEqual([...DASAR, 'hitung_nilai_klaim', 'cari_bukti',
     'periksa_foto', 'minta_bukti', 'susun_klaim', 'ajukan_klaim', 'tutup_kasus_tanpa_hasil']);
 });
-test('selisih berat memakai daftar yang sama dengan paket hilang', () => {
-  expect(alatTersedia('selisih_berat', 'ditolak', biasa)).toEqual(alatTersedia('paket_hilang', 'ditolak', biasa));
-});
 test('tiap tahap hanya membuka aksi berpagar yang sah', () => {
   expect(alatTersedia('paket_hilang', 'ditawar_sebagian', biasa)).toEqual(
     [...DASAR, 'hitung_nilai_klaim', 'cek_status_klaim', 'terima_kompensasi_sebagian', 'tutup_kasus_tanpa_hasil']);
@@ -2076,6 +2164,6 @@ Bukan bagian dari tugas kode, tetapi tenggatnya ada di minggu yang sama:
 
 - [ ] Kirim pertanyaan soal batas pemakaian AI ke panitia (draf di `docs/lomba/catatan-pemakaian-ai.md`).
 - [x] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember. Wawancara tidak terlaksana (#5): angka diambil dari halaman resmi publik, `dicek_pada` diisi 14 Desember, dan keterbatasannya di `docs/lomba/sintesis-wawancara.md`.
-- [ ] Putuskan jenis kasus ketiga paling lambat 16 Desember.
+- [x] Putuskan jenis kasus ketiga paling lambat 16 Desember. Diputuskan 16 Desember (#22): selisih berat dipotong tanpa pengganti.
 - [ ] Putuskan pengisian saldo Gemini setelah perkiraan biaya per kasus diketahui.
 - [ ] Selesaikan pendaftaran lomba sesuai `docs/lomba/daftar-periksa-pengumpulan.md`.
