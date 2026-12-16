@@ -10,7 +10,7 @@ Diperbarui terakhir: 17 Desember 2026, saat #10 selesai dikerjakan. Bagian ini d
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #10 lewat PR [ISI: nomor PR], belum dirilis ke `main`. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir ditutup:** #10 lewat PR #68, belum dirilis ke `main`. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #11 (kode), #15 (kode, `inti`), #20 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. #13 ikut siap sesudah #9 ditutup. Percobaan #15 butuh kunci API Gemini. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
@@ -20,7 +20,7 @@ Diperbarui terakhir: 17 Desember 2026, saat #10 selesai dikerjakan. Bagian ini d
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
   - Dari #8 lewat PR #65: aturan klaim (`src/bersama/aturan.ts`, `aturan-benih.ts`), pengisian dan pembacaan tabelnya (`src/db/aturan.ts`), dan skrip `npm run benih:aturan`. `dbUji` sudah berisi 16 baris aturan
-  - Dari #10: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`), masih berupa data di memori dan belum ditulis ke tabel mana pun
+  - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`), masih berupa data di memori dan belum ditulis ke tabel mana pun
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -66,7 +66,7 @@ Terbaru di atas.
 
 ### #10 Data benih PasarSim (17 Desember 2026)
 
-- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI
+- **PR:** #68, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI
 - **Sekarang berfungsi:** `bangunDataBenih()` menghasilkan 150 pesanan beserta pelacakan, pencairan, dan empat retur, selalu sama setiap kali dipanggil. Setiap baris skenario `02` bagian 6.3 dan nilai uang 6.4 (Rp947.000 ditemukan, Rp313.000 hangus) cocok dengan hasil kode.
 - **Keputusan saat mengerjakan:** hal yang tidak disebut `02` ditetapkan dan ditulis di sana: waktu kejadian terakhir lima paket, resi `SIM-<nomor>`, dan baris `pengembalian_dana` untuk `A1068` serta `A1059`. `A1134` sampai `A1136` tiba pada T0-3 hari supaya pencairannya tercatat T0-2 hari.
 - **Beda dari rencana:** berkas tambahan `src/sim/pesanan.ts`, supaya `benih.ts` dan `skenario.ts` tidak saling mengimpor, dan 37 uji tambahan. Task 5 fase 1 sudah diperbarui.
