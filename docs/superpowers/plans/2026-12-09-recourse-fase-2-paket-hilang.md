@@ -381,7 +381,7 @@ test('empat alat membaca kasus yang sedang dikerjakan', async () => {
   await k.maju(); await k.maju();
   const h = await hasil(k);
   expect(h.ambil_aturan_klaim).toMatchObject({ jasa_kirim: 'jnt', jenis: 'paket_hilang', tenggat_hari: 7,
-    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'resmi' });
+    bukti_wajib: ['resi', 'detail_pesanan', 'foto_paket'], label_sumber: 'asumsi' });
   expect(new Date(h.hitung_tenggat.tenggat as string)).toEqual(new Date('2026-12-03T09:00:00+07:00'));
   expect([h.hitung_tenggat.sisa_jam, h.hitung_tenggat.sudah_lewat]).toEqual([48, false]);
   expect(h.hitung_nilai_klaim).toEqual({ rumus: 'tanpa_asuransi', nilai: 120000, ongkir: 12000, harga_barang: 185000,
@@ -1242,7 +1242,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('tanpa run_id, run bertenggat terdekat yang dimajukan', async () => {
-  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+21 hari
+  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+5 hari
   const badan = await (await maju({})).json();
   expect(badan).toMatchObject({ run_id: idRunA1128, ada_lagi: true });
 });
@@ -1375,7 +1375,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('antrian keputusan urut tenggat terdekat dan memakai judul kartu', async () => {
-  // siapkan satu toko: A1124 (tenggat T0+21 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
+  // siapkan satu toko: A1124 (tenggat T0+5 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
   const p = await hitungPapan(l, toko);
   expect(p.perlu_keputusan.map((x) => x.judul)).toEqual(
     ['Ajukan klaim paket hilang, pesanan A1128', 'Ajukan klaim paket hilang, pesanan A1124']);

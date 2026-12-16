@@ -49,7 +49,7 @@ test('bukti harus punya tepat satu dari isi dan aset_statis', async () => {
 test('ambang macet harus lebih kecil daripada tenggat', async () => {
   const db = await dbUji();
   const baris = { jasa_kirim: 'uji', jenis: 'paket_hilang' as const, tenggat_hari: 3, ambang_macet_hari: 3,
-                  sumber: 'uji', label_sumber: 'asumsi' };
+                  sumber: 'uji', label_sumber: 'asumsi' as const };
   await expect(db.insert(aturanKlaim).values(baris)).rejects.toThrow();
 });
 

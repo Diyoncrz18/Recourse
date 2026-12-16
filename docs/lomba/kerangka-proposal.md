@@ -60,7 +60,7 @@ Susunan paragraf:
 
 1. **Siapa dan apa masalahnya, satu paragraf.** Pemilik toko online kecil yang mengurus sendiri. Uangnya bocor dari dua arah: paket hilang yang tidak diklaim dan retur yang lolos karena terlambat ditanggapi. Potongan yang keliru tidak disebut di sini, karena Recourse tidak menanganinya (bagian G).
 2. **Kenapa makin terasa pada 2026.** Margin menipis: total biaya marketplace bisa lebih dari 30% harga jual, biaya layanan logistik per pesanan Rp690 sampai Rp5.060, biaya pengiriman gagal dan retur dibebankan ke seller. Tiap fakta diberi rujukan.
-3. **Kenapa uang itu tidak dikejar.** Hak klaim ada, tetapi tenggatnya pendek dan berbeda per jasa kirim: 3, 7, 14, 15, 30, sampai 90 hari di satu marketplace, dihitung sejak paket dikirim, bukan sejak seharusnya tiba. Retur harus ditanggapi dalam 2 hari atau disetujui otomatis. Satu tabel kecil cukup.
+3. **Kenapa uang itu tidak dikejar.** Hak klaim ada, tetapi tenggatnya pendek dan berbeda per jasa kirim: 3, 7, 14, 15, sampai 90 hari di satu marketplace, dihitung sejak paket dikirim, bukan sejak seharusnya tiba. Retur harus ditanggapi dalam 2 hari atau disetujui otomatis. Satu tabel kecil cukup.
 4. **Celah pada alat yang ada.** Alat rekap dan rekonsiliasi menunjukkan selisih, tetapi berhenti di laporan: tidak mengumpulkan bukti, tidak menyusun klaim, tidak menghitung tenggat, tidak memantau sampai dana masuk. Tutup dengan satu kalimat rumusan masalah.
 
 Yang dihindari: angka besar ekonomi digital yang tidak berhubungan langsung dengan masalah, dan klaim "belum ada solusi serupa" tanpa bukti. Tulis "belum kami temukan".

@@ -56,3 +56,6 @@ export const JASA_KIRIM = [
   'spx', 'jne', 'ninja', 'indopaket', 'id_express', 'sentral_cargo', 'pos_aja',
 ] as const;
 export type JasaKirim = (typeof JASA_KIRIM)[number];
+
+export const LABEL_SUMBER = ['resmi', 'sekunder', 'asumsi'] as const;
+export type LabelSumber = (typeof LABEL_SUMBER)[number];

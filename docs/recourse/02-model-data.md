@@ -34,6 +34,7 @@ Dokumen ini menetapkan tabel, kolom, status, dan data benih. Nama tabel mengikut
 | `JENIS_BUKTI` | `resi`, `detail_pesanan`, `foto_paket`, `video_kemas`, `foto_timbangan`, `foto_pembeli` |
 | `SUMBER_BUKTI` | `unggahan`, `contoh`, `benih`, `sistem`, `pasarsim` |
 | `JENIS_TOKO` | `tetap`, `pengunjung` |
+| `LABEL_SUMBER` | `resmi`, `sekunder`, `asumsi` |
 | `JASA_KIRIM` | `bluebird`, `grab_sameday`, `jnt`, `jnt_cargo`, `sicepat`, `anteraja`, `gosend`, `spx`, `jne`, `ninja`, `indopaket`, `id_express`, `sentral_cargo`, `pos_aja` |
 
 Daftar nilai sisi simulator ada di bagian 5.
@@ -77,7 +78,7 @@ Satu-satunya tabel yang dibaca kedua sisi. Tidak punya `toko_id`.
 | `bukti_pilihan` | text[], wajib, bawaan `{}` | |
 | `sumber` | text, wajib | Nama sumber dan tahunnya |
 | `url_sumber` | text, boleh kosong | |
-| `label_sumber` | text, wajib | `resmi`, `sekunder`, atau `asumsi` |
+| `label_sumber` | text, wajib | `LABEL_SUMBER` |
 | `dicek_pada` | date, boleh kosong | Diisi saat tim mengecek ke sumber resmi platform |
 
 Batasan: unik `(jasa_kirim, jenis)`. CHECK `ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari`. CHECK `tenggat_hari_berasuransi IS NULL OR ambang_macet_hari IS NULL OR ambang_macet_hari < tenggat_hari_berasuransi`.
@@ -331,13 +332,13 @@ Diisi oleh skrip `skrip/benih-aturan.ts` dari `src/bersama/aturan-benih.ts`. Sem
 | `spx` | 15 | | 3 | | `resmi` |
 | `jnt_cargo` | 15 | | 3 | `plafon_tanpa_asuransi = 2000000` | `resmi` |
 | `indopaket`, `id_express`, `sentral_cargo` | 15 | | 5 | | `resmi` |
-| `jne` | 30 | | 5 | | `resmi` |
+| `jne` | 14 | | 5 | | `resmi` |
 | `pos_aja` | 90 | 45 | 7 | | `resmi` |
 
-Sumber baris `resmi`: Pusat Edukasi Penjual Shopee, "Aturan & Prosedur Klaim Barang Rusak/Hilang", diperbarui 27 November 2026, https://seller.shopee.co.id/edu/article/17986. `plafon_dengan_asuransi` berasal dari "Asuransi Pengiriman Shopee", diperbarui 19 Januari 2026, https://seller.shopee.co.id/edu/article/17345. Keduanya dibaca 13 Desember 2026. Baris `resmi` memakai `dicek_pada = 2026-12-14`, sedangkan baris `asumsi` dibiarkan kosong. Tahap B issue #5 dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
+Sumber baris `resmi`: Pusat Edukasi Penjual Shopee, "Aturan & Prosedur Klaim Barang Rusak/Hilang", diperbarui 15 Desember 2026, https://seller.shopee.co.id/edu/article/17986, dibaca ulang 16 Desember 2026. Versi 27 November yang dibaca 13 Desember dicatat dengan tenggat JNE 30 hari, sedangkan versi ini menulis 14 hari. Sebelas baris `resmi` lain tidak berubah. `plafon_dengan_asuransi` di keempat belas baris berasal dari "Tentang Asuransi Pengiriman Shopee", https://seller.shopee.co.id/edu/article/17345, yang menulis pertanggungan paling banyak Rp100.000.000 untuk jasa kirim yang didukung Shopee. Halaman itu diperbarui 14 Desember 2026 dan dibaca ulang 16 Desember 2026, angkanya tetap. Karena `url_sumber` hanya memuat satu alamat, nama dan tanggal halaman asuransi ditulis di kolom `sumber`. Baris `resmi` memakai `dicek_pada = 2026-12-16`, tanggal kedua belas baris dicocokkan ulang dengan bantuan AI, sedangkan baris `asumsi` dibiarkan kosong. Sebelumnya, tahap B issue #5 dinyatakan selesai oleh ketua tim pada 14 Desember 2026, tanpa catatan pencocokan per URL.
 
 - **Titik hitung.** Halaman itu menghitung tenggat sejak status pesanan 'Dikirim', dan untuk GoSend serta GrabExpress sejak paket diambil kurir. Di PasarSim keduanya adalah `dikirim_pada`, yaitu waktu baris pelacakan `dijemput`. `ambang_macet_hari` tetap dihitung dari `estimasi_tiba` dan tetap angka saya [asumsi].
-- **`jnt` dan `ninja`.** J&T Express dan Ninja Xpress tidak tercantum di halaman itu. Angkanya diambil dari artikel Shopee 2023 yang diperbarui 2024, sehingga diberi label `asumsi`.
+- **`jnt` dan `ninja`.** J&T Express dan Ninja Xpress tidak tercantum di halaman itu. Angkanya diambil dari artikel Shopee 2023 yang diperbarui 2024, sehingga diberi label `asumsi`. Artikel lama itu juga menulis Ninja Xpress belum punya pilihan asuransi, jadi `plafon_dengan_asuransi` milik `ninja` adalah asumsi.
 - **Kode dengan beberapa layanan** memakai layanan regulernya: `jne` adalah JNE Reguler dan YES, `spx` adalah SPX Hemat, Sameday, dan Standard (SPX Instant 7 hari), `grab_sameday` adalah GrabExpress Sameday. Untuk SPX, halaman itu menulis "15 hari kalender untuk barang rusak atau setelah status pesanan 'Dikirim'". Tabel ini membacanya sebagai 15 hari sejak 'Dikirim'.
 - **Belum dimodelkan** [penyederhanaan]: plafon Sentral Cargo Rp200.000 per kg (barisnya memakai rumus umum), plafon asuransi milik jasa kirim sendiri (ID Express dan J&T Cargo Rp20.000.000, Indopaket Rp1.000.000), JNE Trucking (plafon Rp2.000.000), dan KTP yang diwajibkan untuk GoSend, GrabExpress, dan JNE.
 
@@ -348,7 +349,7 @@ Dua baris lain:
 | `*` | `retur` | 2 | `bukti_wajib = {}` | Seller Center TikTok Shop by Tokopedia, "Pengembalian Barang dan Pengembalian Dana", 10 Desember 2026, `resmi` |
 | `*` | `selisih_berat` | 7 | `toleransi_berat_gram = 200`, `bukti_wajib = {resi, detail_pesanan, foto_timbangan}` | `asumsi` |
 
-- **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada = 2026-12-14` dengan dasar yang sama seperti baris paket hilang di atas.
+- **Retur.** Halaman itu (https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217) memberi penjual 2 hari kalender untuk menanggapi, lalu permintaan disetujui otomatis. Halaman lain bertanggal 18 Juni 2025 menyebut 48 jam (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753815881746178). Dibaca 13 Desember 2026, `dicek_pada = 2026-12-14` berdasarkan pernyataan ketua tim untuk tahap B issue #5 di atas. Halaman ini tidak ikut dicocokkan ulang pada 16 Desember.
 - **Selisih berat** dipotong pada 16 Desember 2026 (#22). Barisnya tetap `asumsi` dan tidak dibaca detektor mana pun. Sumber resmi yang sudah ditemukan, untuk pengembangan sesudah lomba: Shopee menerima klaim lewat Customer Service paling lambat 30 hari kalender sejak pesanan dibuat, dengan toleransi pembulatan 300 g (https://seller.shopee.co.id/edu/article/9796). TikTok Shop memberi 40 hari kalender (https://seller-id.tokopedia.com/university/essay?knowledge_id=7753807673476865). Bila fitur ini kelak dibangun, ganti dulu angka 7 hari dan 200 g dengan angka resmi itu.
 
 Tarif biaya layanan logistik simulasi, dipakai PasarSim untuk baris `biaya_logistik`, disimpan sebagai konstanta di `src/bersama/aturan-benih.ts`:
@@ -400,7 +401,7 @@ Skenario menimpa pesanan acak bernomor sama. Waktu ditulis relatif terhadap T0. 
 | Nomor | Jasa kirim | Asuransi | Harga | Ongkir | Pemicu | Dikirim | Estimasi tiba | Nilai klaim | Tenggat | Status awal | Foto paket |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `A1128` | `jnt` | tidak | 185.000 | 12.000 | macet, pelacakan terakhir T0-4 hari di gudang Bekasi | T0-5 hari | T0-4 hari | 120.000 | T0+2 hari | `terbuka` | ada |
-| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-9 hari | T0-6 hari | 450.000 | T0+21 hari | `terbuka` | ada |
+| `A1124` | `jne` | ya | 450.000 | 18.000 | macet | T0-9 hari | T0-6 hari | 450.000 | T0+5 hari | `terbuka` | ada |
 | `A1131` | `sicepat` | tidak | 64.000 | 9.000 | status `hilang` sejak T0-1 hari | T0-11 hari | T0-9 hari | 64.000 | T0+3 hari | `terbuka` | **tidak ada** |
 | `A1104` | `jnt` | tidak | 95.000 | 11.000 | status `hilang` | T0-12 hari | T0-10 hari | 95.000 | T0-5 hari | `hangus` | ada |
 | `A1094` | `anteraja` | tidak | 310.000 | 14.000 | macet | T0-22 hari | T0-19 hari | 140.000 | T0-8 hari | `hangus` | ada |
