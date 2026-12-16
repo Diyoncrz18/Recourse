@@ -1,16 +1,19 @@
 // 02-model-data.md bagian 6.1. Bila angkanya berubah, ubah dokumen itu dulu, lalu berkas ini dan ujinya.
 import type { AturanKlaim } from '@/bersama/aturan';
 
+// url_sumber hanya memuat satu alamat. Halaman plafon_dengan_asuransi: https://seller.shopee.co.id/edu/article/17345
+const SUMBER_ASURANSI = 'batas asuransi dari Tentang Asuransi Pengiriman Shopee, 14 Desember 2026';
+
 const SHOPEE_RESMI = {
-  sumber: 'Pusat Edukasi Penjual Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, 27 November 2026',
+  sumber: `Pusat Edukasi Penjual Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, 15 Desember 2026; ${SUMBER_ASURANSI}`,
   url_sumber: 'https://seller.shopee.co.id/edu/article/17986',
   label_sumber: 'resmi',
-  dicek_pada: '2026-12-14',
+  dicek_pada: '2026-12-16',
 } satisfies Partial<AturanKlaim>;
 
 // J&T Express dan Ninja Xpress tidak tercantum di halaman resmi, jadi labelnya asumsi.
 const SHOPEE_ARTIKEL_LAMA = {
-  sumber: 'Shopee, cara ganti rugi paket rusak atau hilang, 2023 (diperbarui 2024)',
+  sumber: `Shopee, cara ganti rugi paket rusak atau hilang, 2023 (diperbarui 2024); ${SUMBER_ASURANSI}`,
   url_sumber: 'https://shopee.co.id/inspirasi-shopee/cara-ganti-rugi-jasa-ekspedisi-yang-didukung-shopee-jika-paket-rusak-atau-hilang/',
   label_sumber: 'asumsi',
   dicek_pada: null,
@@ -47,7 +50,7 @@ export const ATURAN_BENIH: AturanKlaim[] = [
   { ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'indopaket', tenggat_hari: 15, ambang_macet_hari: 5 },
   { ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'id_express', tenggat_hari: 15, ambang_macet_hari: 5 },
   { ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'sentral_cargo', tenggat_hari: 15, ambang_macet_hari: 5 },
-  { ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'jne', tenggat_hari: 30, ambang_macet_hari: 5 },
+  { ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'jne', tenggat_hari: 14, ambang_macet_hari: 5 },
   {
     ...HILANG, ...SHOPEE_RESMI, jasa_kirim: 'pos_aja', tenggat_hari: 90, ambang_macet_hari: 7,
     tenggat_hari_berasuransi: 45,

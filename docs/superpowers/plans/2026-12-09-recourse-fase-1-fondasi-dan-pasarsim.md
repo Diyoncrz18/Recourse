@@ -475,7 +475,8 @@ test('setiap jasa kirim punya tepat satu baris paket hilang', () => {
 test('baris resmi punya URL dan tanggal cek, baris asumsi tidak bertanggal', () => {
   for (const a of ATURAN_BENIH) {
     const resmi = a.label_sumber === 'resmi';
-    expect(a.dicek_pada, a.jasa_kirim).toBe(resmi ? '2026-12-14' : null);
+    const dicek = a.jenis === 'retur' ? '2026-12-14' : '2026-12-16';
+    expect(a.dicek_pada, a.jasa_kirim).toBe(resmi ? dicek : null);
     if (resmi) expect(a.url_sumber, a.jasa_kirim).toMatch(/^https:\/\/seller(-id)?\./);
   }
 });
@@ -483,7 +484,7 @@ test('baris resmi punya URL dan tanggal cek, baris asumsi tidak bertanggal', () 
 test.each([
   ['bluebird', 3, 1], ['grab_sameday', 3, 1], ['gosend', 7, 3], ['jnt', 7, 3], ['sicepat', 14, 3],
   ['anteraja', 14, 3], ['ninja', 14, 5], ['spx', 15, 3], ['jnt_cargo', 15, 3], ['indopaket', 15, 5],
-  ['id_express', 15, 5], ['sentral_cargo', 15, 5], ['jne', 30, 5], ['pos_aja', 90, 7],
+  ['id_express', 15, 5], ['sentral_cargo', 15, 5], ['jne', 14, 5], ['pos_aja', 90, 7],
 ])('tenggat dan ambang %s', (jasa, tenggat, ambang) => {
   const a = cariAturan(ATURAN_BENIH, jasa, 'paket_hilang')!;
   expect([a.tenggat_hari, a.ambang_macet_hari]).toEqual([tenggat, ambang]);

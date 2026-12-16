@@ -1242,7 +1242,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('tanpa run_id, run bertenggat terdekat yang dimajukan', async () => {
-  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+21 hari
+  // toko baru: tenggat A1128 T0+48 jam, A1131 T0+72 jam, A1124 T0+5 hari
   const badan = await (await maju({})).json();
   expect(badan).toMatchObject({ run_id: idRunA1128, ada_lagi: true });
 });
@@ -1375,7 +1375,7 @@ test('kasus toko lain dijawab 404', async () => {
 
 ```ts
 test('antrian keputusan urut tenggat terdekat dan memakai judul kartu', async () => {
-  // siapkan satu toko: A1124 (tenggat T0+21 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
+  // siapkan satu toko: A1124 (tenggat T0+5 hari) dan A1128 (T0+48 jam) sama-sama sampai kartu izin
   const p = await hitungPapan(l, toko);
   expect(p.perlu_keputusan.map((x) => x.judul)).toEqual(
     ['Ajukan klaim paket hilang, pesanan A1128', 'Ajukan klaim paket hilang, pesanan A1124']);

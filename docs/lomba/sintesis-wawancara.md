@@ -30,8 +30,8 @@ Semua halaman di bawah adalah halaman publik, bukan Seller Centre. Halaman itu d
 
 | Sumber | Yang didukung |
 |---|---|
-| Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, diperbarui 27 November 2026: https://seller.shopee.co.id/edu/article/17986 | Tenggat klaim paket hilang per jasa kirim, titik hitung sejak 'Dikirim', rumus ganti rugi tanpa asuransi, bukti yang diminta |
-| Shopee, Asuransi Pengiriman Shopee, diperbarui 19 Januari 2026: https://seller.shopee.co.id/edu/article/17345 | Ganti rugi dengan asuransi, paling banyak Rp100.000.000 |
+| Shopee, Aturan & Prosedur Klaim Barang Rusak/Hilang, diperbarui 15 Desember 2026: https://seller.shopee.co.id/edu/article/17986 | Tenggat klaim paket hilang per jasa kirim, titik hitung sejak 'Dikirim', rumus ganti rugi tanpa asuransi, bukti yang diminta |
+| Shopee, Tentang Asuransi Pengiriman Shopee, diperbarui 14 Desember 2026: https://seller.shopee.co.id/edu/article/17345 | Ganti rugi dengan asuransi, paling banyak Rp100.000.000 |
 | Shopee, Alasan Pembeli Mengajukan Pengembalian (bagian kompensasi penjual), diperbarui 17 April 2026: https://seller.shopee.co.id/edu/article/23960 | Kompensasi otomatis untuk pesanan 'Dikirim' yang dilaporkan tidak diterima pembeli |
 | Shopee, Pertanyaan Seputar Perbedaan Ongkos Kirim, diperbarui 19 November 2026: https://seller.shopee.co.id/edu/article/9796 | Klaim selisih ongkir paling lambat 30 hari kalender sejak pesanan dibuat, toleransi berat 300 g |
 | TikTok Shop by Tokopedia, Pengembalian Barang dan Pengembalian Dana, 10 Desember 2026: https://seller-id.tokopedia.com/university/essay?knowledge_id=1683292773779217 | Retur ditanggapi dalam 2 hari kalender, banding paling lambat 7 hari kalender |
