@@ -385,14 +385,14 @@ Expected: PASS, 12 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi
 
 - [x] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak. Kedua cabang diuji di `tests/app/api/kesehatan.test.ts` dengan pola `vi.mock` di langkah 4.
 
-- [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
+- [x] **Step 9: Migrasi ke Supabase dan cek produksi**
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
 
-Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Langkah ini dicentang setelah rilis ke `main` dan produksi menjawab sama.
+Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Produksi menjawab sama pada 16 Desember 2026, sesudah PR rilis #66.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A
@@ -553,12 +553,12 @@ Expected: FAIL karena modul belum ada.
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
 
-- [ ] **Step 6: Isi tabel di Supabase**
+- [x] **Step 6: Isi tabel di Supabase**
 
 Run: `npm run benih:aturan`
 Expected: keluaran "16 baris aturan".
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A

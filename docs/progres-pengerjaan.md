@@ -6,19 +6,19 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru ditutup setelah PR-nya digabung dan tabelnya terisi di Supabase.
+Diperbarui terakhir: 16 Desember 2026, saat #7 dan #8 ditutup sesudah rilis kedua ke `main` (PR #66).
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #15 (kode, `inti`) dan #54 (keputusan). Begitu #8 ditutup, #9 (kode, `inti`) dan #10 (kode) ikut siap. Tipe `MetaLangkah` yang dipakai #15 sudah ada di `development`, tetapi percobaannya butuh kunci API Gemini. #7 dipegang Adriel: kodenya masuk lewat PR #61 dan PR #64, dan migrasi ke Supabase sudah dijalankan 15 Desember. Tinggal rilis ke `main`, cek produksi, dan catatan penutup #7. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #9 (kode, `inti`), #10 (kode), #15 (kode, `inti`), #20 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. Percobaan #15 butuh kunci API Gemini. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
-- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya masih halaman bawaan Next.js dan `/api/kesehatan` tanpa pemeriksaan basis data. Proyek Supabase ada di Singapura dan sudah berisi 16 tabel dari migrasi pertama (15 Desember)
-- **Sedang diselesaikan:** #8, dipegang Dion. PR #65 menunggu dibaca satu anggota. Sesudah digabung, sisanya `npm run benih:aturan` ke Supabase dan penutupan issue
+- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sama dengan `development` per 16 Desember: halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
+- **Sedang diselesaikan:** tidak ada issue yang dipegang. PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
-  - Dari #7 lewat PR #61, baru di `development`: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
+  - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
   - Dari #8 lewat PR #65: aturan klaim (`src/bersama/aturan.ts`, `aturan-benih.ts`), pengisian dan pembacaan tabelnya (`src/db/aturan.ts`), dan skrip `npm run benih:aturan`. `dbUji` sudah berisi 16 baris aturan
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
@@ -27,7 +27,7 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** isi tabel `aturan_klaim` di Supabase, dan semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, lapisan basis data dari #7, dan aturan klaim dari #8
+- **Belum ada:** semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, lapisan basis data dari #7, dan aturan klaim dari #8
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. Bila belum selesai pada 17 Desember, tim mulai memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
@@ -61,6 +61,8 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
 
 ## 3. Catatan per issue
 
+Terbaru di atas.
+
 ### #8 Aturan klaim (16 Desember 2026)
 
 - **PR:** #65, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI walau issue ini berlabel `inti`
@@ -68,7 +70,16 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
 - **Keputusan saat mengerjakan:** dikerjakan sebelum #7 ditutup atas permintaan ketua tim, karena kode yang dipakai sudah ada di `development`. Upsert memperbarui semua kolom selain kunci dan `id`, jadi mengubah `ATURAN_BENIH` lalu menjalankan skrip lagi sudah cukup. Tenggat `jne` diubah dari 30 menjadi 14 hari mengikuti halaman Shopee versi 15 Desember, jadi tenggat `A1124` menjadi T0+5 hari. Cocokkan halaman itu sekali lagi sebelum pengumpulan, karena isinya bisa berubah.
 - **Beda dari rencana:** tipe `LabelSumber` di `nilai.ts`, `--env-file=.env.local` di skrip npm, uji tenggat untuk keempat belas jasa kirim, dan uji untuk berat `NaN` serta isi `dbUji`. Task 3 fase 1 sudah diperbarui. Uji Task 4 fase 2 kini mengharapkan label `asumsi` untuk `jnt`.
 - **Jebakan:** skrip benih baru selesai sekitar 10 detik setelah mencetak hasil, karena menunggu koneksi `pg` ditutup. Baris yang dihapus dari `ATURAN_BENIH` tidak ikut terhapus dari tabel. `aturan-benih.ts` mengimpor `aturan.ts` dan sebaliknya, jadi impor di `aturan-benih.ts` harus tetap `import type`.
-- **Sisa:** `npm run benih:aturan` ke Supabase, lalu penutupan #8. Temuan tinjauan 22 dan 63 sudah terjawab di sini, tinggal dicatat di #54.
+- **Sisa:** tabel di Supabase sudah terisi 16 baris (16 Desember). PR digabung atas permintaan ketua tim sebelum ditinjau, jadi Adriel dan Dion masih perlu membaca kodenya sampai bisa menjelaskannya. Anggota tim juga belum mencocokkan halaman Shopee sendiri. Temuan tinjauan 22 dan 63 sudah terjawab di sini, tinggal dicatat di #54.
+
+### #7 Skema basis data, migrasi, bantuan uji, dan uji batas modul (16 Desember 2026)
+
+- **PR:** #61 dan #64, dikerjakan oleh Adriel, lalu rilis #66 oleh Dion, dengan bantuan AI: ya, untuk kode, uji, tinjauan, dan pengecekan produksi
+- **Sekarang berfungsi:** https://recourse-lemon.vercel.app/api/kesehatan menjawab `{"ok":true,"db":true}` dari `sin1`, jadi Vercel sudah tersambung ke Supabase. Skema 16 tabel sudah dimigrasi, dan `dbUji` memberi setiap uji PostgreSQL di memori dengan migrasi yang sama.
+- **Keputusan saat mengerjakan:** menyambung dibatasi 5 detik dan kueri 10 detik, supaya basis data yang diam berujung 503, bukan menggantung. Penangan galat pool hanya mencatat pesannya, karena objek galatnya membawa data koneksi.
+- **Beda dari rencana:** batas waktu dan penangan galat itu menyusul lewat PR #64, dan `testTimeout` Vitest menjadi 20 detik.
+- **Jebakan:** tanpa penangan `error` pada `Pool`, koneksi menganggur yang putus menjadi `uncaughtException`, dan skrip Node biasa langsung mati.
+- **Sisa:** tidak ada.
 
 ### #22 Kunci jenis kasus ketiga, beserta #44 dan #48 yang dipotong (16 Desember 2026)
 
@@ -78,8 +89,6 @@ Diperbarui terakhir: 16 Desember 2026, saat kode #8 selesai. #8 sendiri baru dit
 - **Beda dari rencana:** angka uji memakai angka fase 3 sampai akhir: 8 kasus, 4 run, ditemukan Rp947.000. Isi Task 1 fase 4 dihapus dan masih ada di commit `9c1b0e3`. Tombol "Salah timbang", unggah `foto_timbangan`, dan webhook `pencairan.dipotong` ikut hilang dari `03`.
 - **Jebakan:** kolom `mandat.jenis_kasus` di `skema.ts` bertipe `JenisKasus[]`, lebih luas daripada `DrafMandat`. Sempitkan saat mengerjakan #35.
 - **Sisa:** aturan resmi Shopee dan TikTok Shop untuk selisih berat masuk saran pengembangan di proposal bagian G (#52). Bagian B (#34) hanya menyebut dua masalah, tanpa potongan yang keliru.
-
-Terbaru di atas.
 
 ### #6 Lengkapi kerangka: galat API, endpoint kesehatan, LICENSE, proyek Supabase, dan deploy Vercel (15 Desember 2026)
 
