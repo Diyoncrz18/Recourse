@@ -373,7 +373,8 @@ Hanya ujung bawah dan ujung atas yang meniru angka berita Kontan (rancangan bagi
 - Pesanan acak (bukan skenario tertanam): produk dari katalog di bawah, jasa kirim dipilih dari `jnt`, `sicepat`, `spx`, `jne`, `anteraja`, `ninja`, 10% berasuransi, `dikirim_pada = dibuat_pada + 4 jam`, `estimasi_tiba = dibuat_pada + 72 jam`, `berat_ditagih_gram = berat_produk_gram`. Bila estimasi tiba tidak melewati T0, pesanan berstatus `terkirim` tepat pada estimasi tiba. Bila melewati T0, berstatus `dikirim`.
 - Dengan aturan itu **pesanan acak tidak pernah macet, hilang, atau salah timbang**. Semua kebocoran berasal dari skenario tertanam di 6.3.
 - Baris pencairan untuk tiap pesanan `terkirim`, dicatat 24 jam setelah tiba: `penjualan` (+harga barang), `biaya_admin` (minus 8% harga barang, dibulatkan ke rupiah terdekat), `biaya_logistik` (minus tarif menurut berat ditagih).
-- Pelacakan pesanan acak: `dijemput` (+4 jam), `transit` (+24 jam), `tiba_di_gudang` (+48 jam), `diantar` dan `terkirim` (saat tiba).
+- Pelacakan pesanan acak: `dijemput` (+4 jam), `transit` (+24 jam), `tiba_di_gudang` (+48 jam), `diantar` dan `terkirim` (saat tiba). Baris yang waktunya sesudah jam simulasi belum dibuat.
+- Nomor resi berbentuk `SIM-<nomor>`, misalnya `SIM-A1128`, supaya jelas bukan nomor resi sungguhan.
 
 Katalog produk:
 
@@ -411,15 +412,19 @@ Tenggat adalah kolom Dikirim ditambah `tenggat_hari` jasa kirimnya (6.1). Pesana
 
 Pesanan macet punya `macet = true` dan status `dikirim`. Pesanan hilang punya status `hilang` dan satu baris pelacakan berkode `hilang`.
 
+Waktu kejadian terakhir yang tidak disebut tabel ditetapkan saat #10 dikerjakan [asumsi]: `A1124` berhenti di gudang pada T0-7 hari dan `A1094` pada T0-20 hari. `A1104` dinyatakan hilang pada T0-9 hari, `A1086` pada T0-19 hari, dan `A1100` pada T0-12 hari. Detektor tidak membaca waktu ini.
+
+Produk pesanan skenario adalah produk katalog (6.2) dengan harga atau berat yang sama. Kolom yang tidak disebut tabel mana pun memakai isi pesanan acaknya, dan ongkir yang tidak disebut dihitung dengan tarif 6.2.
+
 **Pembanding yang tidak boleh ditangkap.**
 
 | Nomor | Keadaan | Kenapa bukan kasus |
 |---|---|---|
-| `A1100` | `spx`, status `hilang`, harga 240.000, ongkir 9.600, ada baris `ganti_rugi` +96.000 pada T0-9 hari | Sudah diganti |
+| `A1100` | `spx`, tanpa asuransi, status `hilang`, harga 240.000, ongkir 9.600, ada baris `ganti_rugi` +96.000 pada T0-9 hari | Sudah diganti |
 | `A1142` | `jnt`, status `dikirim`, estimasi tiba T0-1 hari, `macet = false` | Terlambat 1 hari, di bawah ambang 3 hari. Akan terkirim saat jam dimajukan |
 | `A1132` | `sicepat`, estimasi tiba T0-4 hari, `terkirim` pada T0-2 hari | Terlambat tetapi sampai |
 
-**Salah timbang** (data contoh saja). Detektornya dipotong pada 16 Desember 2026 (#22), jadi Recourse tidak membuka kasus dari pesanan ini dan nilainya tidak masuk papan uang. Ketiga pesanan memakai `sicepat`, sudah terkirim, dan baris `biaya_logistik`-nya dicatat pada T0-2 hari.
+**Salah timbang** (data contoh saja). Detektornya dipotong pada 16 Desember 2026 (#22), jadi Recourse tidak membuka kasus dari pesanan ini dan nilainya tidak masuk papan uang. Ketiga pesanan memakai `sicepat`, terkirim tepat pada estimasi tiba T0-3 hari, dan baris `biaya_logistik`-nya dicatat 24 jam kemudian, pada T0-2 hari.
 
 | Nomor | Berat produk | Berat ditagih | Biaya ditagih | Biaya seharusnya | Selisih |
 |---|---|---|---|---|---|
@@ -437,6 +442,8 @@ Dua pesanan lain juga ditagih lebih berat: `A1138` (`sicepat`, 400 g ditagih 550
 | `A1068` | `diterima_otomatis` pada T0-18 hari | Kasus `lolos_otomatis` |
 | `A1059` | `diterima`, ditanggapi T0-22 hari | Bukan kasus |
 | `A1048` | `ditolak`, ditanggapi T0-25 hari | Bukan kasus |
+
+`A1068` dan `A1059` juga punya baris `pengembalian_dana` senilai minus harga barang pada waktu diterimanya, sama seperti saat simulator berjalan (bagian 7 dan `03-kontrak-api.md` bagian B.3). Kolom `foto` berisi nama berkas saja, misalnya `retur-rusak-1.jpg`.
 
 **Pesanan dalam pengiriman untuk tombol panel.**
 
