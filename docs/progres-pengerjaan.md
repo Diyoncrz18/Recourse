@@ -6,23 +6,24 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 18 Desember 2026, sesudah PR rilis #70 membawa #9, #10, dan #20 ke `main`.
+Diperbarui terakhir: 19 Desember 2026, sesudah #11 selesai di PR #71. PR itu menunggu tinjauan dan merge ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #11 (kode), #15 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. #13 baru siap sesudah #11, karena baris "Consumes" Task 8 fase 1 memakai hasil #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #21 masih menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir diselesaikan:** #11 lewat PR #71 (19 Desember), menunggu tinjauan dan merge, lalu ditutup manual. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** sesudah PR #71 di-merge dan #11 ditutup: #12 (kode), #13 (kode, `inti`), #14 (kode), #15 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
-- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sama dengan `development` sesudah PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** tidak ada issue yang dipegang
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]
+- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
+- **Sedang diselesaikan:** #11 (Dion), menunggu tinjauan PR #71
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11, bukan `inti`) perlu dibaca satu anggota lain sebelum merge: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
   - Dari #8 lewat PR #65: aturan klaim (`src/bersama/aturan.ts`, `aturan-benih.ts`), pengisian dan pembacaan tabelnya (`src/db/aturan.ts`), dan skrip `npm run benih:aturan`. `dbUji` sudah berisi 16 baris aturan
   - Dari #9 lewat PR #67: rumus ganti rugi paket hilang di `src/bersama/aturan.ts` (dipakai Recourse dan PasarSim), serta rincian nilai, sisa jam, dan cek tenggat di `src/inti/kalkulator.ts`
-  - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`), masih berupa data di memori dan belum ditulis ke tabel mana pun
+  - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
+  - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
@@ -31,7 +32,7 @@ Diperbarui terakhir: 18 Desember 2026, sesudah PR rilis #70 membawa #9, #10, dan
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, lapisan basis data dari #7, aturan klaim dari #8, kalkulator dari #9, data benih dari #10, dan riwayat percakapan dari #20
+- **Belum ada:** semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, lapisan basis data dari #7, aturan klaim dari #8, kalkulator dari #9, data benih dari #10, riwayat percakapan dari #20, dan API baca PasarSim dari #11
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. M1 belum selesai pada 17 Desember, sehingga rencana mengarahkan tim untuk memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
@@ -66,6 +67,15 @@ Diperbarui terakhir: 18 Desember 2026, sesudah PR rilis #70 membawa #9, #10, dan
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #11 PasarSim: toko, otentikasi, jam, dan API baca (19 Desember 2026)
+
+- **PR:** #71, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ikut ditulis AI
+- **Sekarang berfungsi:** `POST /sim/api/v1/toko` dengan kunci admin membuat toko simulasi berisi 150 pesanan benih dan jam di T0. Kunci `ps_...` toko itu membaca jam, pesanan, pelacakan, dan pencairannya sendiri. Reset dan hapus toko juga jalan. Ketujuh belas uji di `tests/app/sim/api-baca.test.ts` lulus.
+- **Keputusan saat mengerjakan:** `GET /pencairan` mengembalikan semua baris apa adanya, termasuk sembilan baris `A1143` sampai `A1145` yang bertanggal sesudah T0 (sisa #10), karena menyaringnya berarti mengubah kontrak `03`. Urutan: pesanan `dibuat_pada` lalu `nomor` menurun, pelacakan `waktu` lalu `id` naik, pencairan `dicatat_pada` lalu `id` naik. Kunci admin dibandingkan lewat SHA-256 dan `timingSafeEqual`. `url_webhook` harus `http` atau `https`. `APP_URL` yang kosong membuat `POST /toko` menjawab 500, bukan menyimpan tautan panel yang rusak.
+- **Beda dari rencana:** skema tambahan `SkemaBadanToko` di `tipe-pasar.ts`, karena `03` bagian 0 meminta semua skema bagian B ada di sana, dan `hashKunci` diekspor dari `otentikasi.ts` untuk `buatToko`. Sepuluh uji tambahan untuk endpoint yang tidak disentuh uji rencana. Task 6 fase 1 sudah diperbarui.
+- **Jebakan:** repo mengubah baris tabel ke bentuk API lewat `SkemaPesanan.parse`, dan `parse` itulah yang membuang kolom `macet`. Jangan ubah skemanya menjadi `z.looseObject`, karena `macet` akan bocor (dijaga satu uji). `Response.json(null, { status: 204 })` melempar galat, jadi jawaban 204 memakai `new Response(null, { status: 204 })`.
+- **Sisa:** reset untuk `id` yang tidak dikenal berujung 500 `GALAT_SERVER` (pelanggaran FK), karena `03` bagian F belum punya kode 404 untuk API admin. Kode itu dan pilihan menyaring pencairan yang belum terjadi menunggu keputusan ketua tim: [ISI: nomor issue bila dibuat]. Recourse mulai memakai API ini di #14.
 
 ### #20 Riwayat dan pemanggilan tertunda (18 Desember 2026)
 
