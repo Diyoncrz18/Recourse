@@ -1918,7 +1918,7 @@ export function pertanyaanTerbuka(langkah: LangkahRingkas[]): string | null;
 export function alatDitolakPemilik(langkah: LangkahRingkas[]): string[];
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/inti/riwayat.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/inti/riwayat.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1929,7 +1929,7 @@ const pengantar: LangkahRingkas = { ...dasar, nomor: 1, jenis: 'pengantar', gili
 const model1: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, meta: { model: 'utama' }, isi: { role: 'model', parts: [
   { functionCall: { id: 'a', name: 'ambil_detail_pesanan', args: { nomor_pesanan: 'A1128' } }, thoughtSignature: 'ttd-1' },
   { functionCall: { id: 'b', name: 'lacak_resi', args: { nomor_pesanan: 'A1128' } } }] } };
-const jawab = (nomor: number, giliran: number, indeks: number, id: string, nama: string, hasil: unknown, status = 'ok'): LangkahRingkas =>
+const jawab = (nomor: number, giliran: number, indeks: number, id: string, nama: string, hasil: Record<string, unknown>, status = 'ok'): LangkahRingkas =>
   ({ ...dasar, nomor, jenis: 'hasil_alat', giliran, indeks_panggilan: indeks, id_panggilan: id, nama_alat: nama, hasil, status_hasil: status as never });
 
 test('belum ada yang dijawab: dua pemanggilan tertunda, urut indeks', () => {
@@ -1980,21 +1980,32 @@ test('alat yang pernah ditolak pemilik tercatat', () => {
   expect(alatDitolakPemilik([pengantar, tolak])).toEqual(['ajukan_klaim']);
   expect(alatDitolakPemilik([pengantar])).toEqual([]);
 });
+
+test('pemanggilan tanpa id: tertunda dengan id null, dan jawabannya tanpa id', () => {
+  const tanpaId: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, isi: { role: 'model', parts: [
+    { functionCall: { name: 'lacak_resi', args: {} } }] } };
+  expect(panggilanTertunda([pengantar, tanpaId])[0].id).toBeNull();
+  const hasil: LangkahRingkas = { ...jawab(3, 1, 0, 'x', 'lacak_resi', { y: 2 }), id_panggilan: null };
+  expect(bangunRiwayat([pengantar, tanpaId, hasil])[2]).toEqual(
+    { role: 'user', parts: [{ functionResponse: { name: 'lacak_resi', response: { y: 2 } } }] });
+});
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/inti/riwayat.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/inti/riwayat.ts`.** Aturannya ada di `04-spesifikasi-agen.md` bagian 2. `bangunRiwayat` tidak boleh mengubah objek di kolom `isi`: saat `gantiTandaTangan` aktif, salin dulu dengan `structuredClone`.
+Catatan 18 Desember 2026: parameter `hasil` di fungsi `jawab` bertipe `Record<string, unknown>`, bukan `unknown`, karena kolom `langkah.hasil` di skema Task 2 bertipe objek dan `tsc` menolak `unknown`. Uji terakhir (pemanggilan tanpa `id`) ditambahkan untuk jalur `id: null` di `PanggilanAlat`.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 3: Tulis `src/inti/riwayat.ts`.** Aturannya ada di `04-spesifikasi-agen.md` bagian 2. `bangunRiwayat` tidak boleh mengubah objek di kolom `isi`: saat `gantiTandaTangan` aktif, salin dulu dengan `structuredClone`.
+
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/inti tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
