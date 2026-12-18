@@ -385,14 +385,14 @@ Expected: PASS, 12 uji. Bila uji skema gagal, perbaiki `skema.ts`, jalankan lagi
 
 - [x] **Step 8: Tambah pengecekan basis data di `src/app/api/kesehatan/route.ts`** sesuai `03-kontrak-api.md` bagian A.8: 200 `{ ok: true, db: true }` bila `select 1` berhasil, 503 `{ ok: false, db: false }` bila tidak. Kedua cabang diuji di `tests/app/api/kesehatan.test.ts` dengan pola `vi.mock` di langkah 4.
 
-- [ ] **Step 9: Migrasi ke Supabase dan cek produksi**
+- [x] **Step 9: Migrasi ke Supabase dan cek produksi**
 
 Run: `npm run db:migrasi` (dengan `DATABASE_URL_UNPOOLED` di `.env.local`), lalu deploy.
 Expected: `/api/kesehatan` di produksi menjawab `{"ok":true,"db":true}`.
 
-Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Langkah ini dicentang setelah rilis ke `main` dan produksi menjawab sama.
+Catatan 15 Desember 2026: migrasi ke Supabase sudah dijalankan (16 tabel, satu baris di `drizzle.__drizzle_migrations`), dan `next start` lokal dengan `.env.local` menjawab `{"ok":true,"db":true}`. Produksi menjawab sama pada 16 Desember 2026, sesudah PR rilis #66.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A
@@ -553,12 +553,12 @@ Expected: FAIL karena modul belum ada.
 Run: `npx vitest run tests/bersama/aturan.test.ts tests/db`
 Expected: PASS.
 
-- [ ] **Step 6: Isi tabel di Supabase**
+- [x] **Step 6: Isi tabel di Supabase**
 
 Run: `npm run benih:aturan`
 Expected: keluaran "16 baris aturan".
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -568,6 +568,8 @@ git commit -m "feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat"
 ---
 
 ### Task 4: Kalkulator nilai klaim [inti]
+
+> Diperbarui 16 Desember 2026 saat #9 dikerjakan. Rumus dan angka uji lama tidak berubah. Tambahannya: `plafonPaketHilang`, supaya plafon yang membatasi dan plafon di rincian selalu dipilih di satu tempat, dan uji untuk sepuluh nilai klaim di `02` bagian 6.3, plafon asuransi, plafon J&T Cargo, aturan tanpa plafon, rincian tanpa pengali, serta pembulatan sisa jam.
 
 **Files:**
 - Modify: `src/bersama/aturan.ts`
@@ -579,18 +581,20 @@ git commit -m "feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat"
 
 ```ts
 // src/bersama/aturan.ts
-export function gantiRugiPaketHilang(a: AturanKlaim, p: { harga_barang: number; ongkir: number; berasuransi: boolean }):
+export type MasukanGantiRugi = { harga_barang: number; ongkir: number; berasuransi: boolean };
+export function plafonPaketHilang(a: AturanKlaim, berasuransi: boolean): number;   // melempar galat bila plafonnya kosong
+export function gantiRugiPaketHilang(a: AturanKlaim, p: MasukanGantiRugi):
   { nilai: number; rumus: 'tanpa_asuransi' | 'dengan_asuransi'; pembatas: 'pengali_ongkir' | 'harga_barang' | 'plafon' };
 
 // src/inti/kalkulator.ts
-export function hitungNilaiPaketHilang(a: AturanKlaim, p: { harga_barang: number; ongkir: number; berasuransi: boolean }): RincianNilai;
-export function sisaJam(tenggat: Date, sekarang: Date): number;               // dibulatkan ke bawah
+export function hitungNilaiPaketHilang(a: AturanKlaim, p: MasukanGantiRugi): RincianNilai;
+export function sisaJam(tenggat: Date, sekarang: Date): number;               // dibulatkan ke bawah, negatif bila sudah lewat
 export function sudahLewat(tenggat: Date | null, sekarang: Date): boolean;    // benar hanya bila sekarang > tenggat
 ```
 
 `gantiRugiPaketHilang` berada di `src/bersama/` karena PasarSim memakai rumus yang sama saat memutuskan klaim.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/inti/kalkulator.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/inti/kalkulator.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -598,7 +602,8 @@ import { cariAturan, gantiRugiPaketHilang } from '@/bersama/aturan';
 import { ATURAN_BENIH } from '@/bersama/aturan-benih';
 import { hitungNilaiPaketHilang, sisaJam, sudahLewat } from '@/inti/kalkulator';
 
-const jnt = cariAturan(ATURAN_BENIH, 'jnt', 'paket_hilang')!;
+const aturan = (jasaKirim: string) => cariAturan(ATURAN_BENIH, jasaKirim, 'paket_hilang')!;
+const jnt = aturan('jnt');
 
 test.each([
   [185000, 12000, false, 120000, 'tanpa_asuransi', 'pengali_ongkir'],
@@ -606,17 +611,46 @@ test.each([
   [120000, 12000, false, 120000, 'tanpa_asuransi', 'pengali_ongkir'],   // seri: pengali disebut lebih dulu
   [2000000, 150000, false, 1000000, 'tanpa_asuransi', 'plafon'],
   [450000, 18000, true, 450000, 'dengan_asuransi', 'harga_barang'],
+  [2000000, 9000, true, 2000000, 'dengan_asuransi', 'harga_barang'],    // ongkir dan plafon biasa tidak ikut membatasi
+  [100000000, 18000, true, 100000000, 'dengan_asuransi', 'harga_barang'],
+  [100000001, 18000, true, 100000000, 'dengan_asuransi', 'plafon'],
   [78000, 0, false, 0, 'tanpa_asuransi', 'pengali_ongkir'],
 ])('harga %i, ongkir %i, asuransi %s', (harga_barang, ongkir, berasuransi, nilai, rumus, pembatas) => {
   expect(gantiRugiPaketHilang(jnt, { harga_barang, ongkir, berasuransi })).toEqual({ nilai, rumus, pembatas });
 });
 
+// 02-model-data.md bagian 6.3, masing-masing dengan aturan jasa kirimnya sendiri.
+test.each([
+  ['A1128', 'jnt', false, 185000, 12000, 120000],
+  ['A1124', 'jne', true, 450000, 18000, 450000],
+  ['A1131', 'sicepat', false, 64000, 9000, 64000],
+  ['A1104', 'jnt', false, 95000, 11000, 95000],
+  ['A1094', 'anteraja', false, 310000, 14000, 140000],
+  ['A1086', 'grab_sameday', false, 78000, 20000, 78000],
+  ['A1100', 'spx', false, 240000, 9600, 96000],
+  ['A1148', 'jnt', false, 185000, 12000, 120000],
+  ['A1149', 'spx', false, 240000, 9600, 96000],
+  ['A1150', 'jne', true, 450000, 18000, 450000],
+])('nilai klaim skenario %s (%s)', (_nomor, jasa, berasuransi, harga_barang, ongkir, nilai) => {
+  expect(gantiRugiPaketHilang(aturan(jasa), { harga_barang, ongkir, berasuransi }).nilai).toBe(nilai);
+});
+
 test('tanpa pengali ongkir (GoSend): senilai harga barang sampai plafon', () => {
-  const gosend = cariAturan(ATURAN_BENIH, 'gosend', 'paket_hilang')!;
+  const gosend = aturan('gosend');
   expect(gantiRugiPaketHilang(gosend, { harga_barang: 450000, ongkir: 20000, berasuransi: false }))
     .toEqual({ nilai: 450000, rumus: 'tanpa_asuransi', pembatas: 'harga_barang' });
   expect(gantiRugiPaketHilang(gosend, { harga_barang: 12000000, ongkir: 20000, berasuransi: false }))
     .toEqual({ nilai: 10000000, rumus: 'tanpa_asuransi', pembatas: 'plafon' });
+});
+
+test('plafon mengikuti jasa kirimnya: J&T Cargo sampai Rp2.000.000', () => {
+  expect(gantiRugiPaketHilang(aturan('jnt_cargo'), { harga_barang: 5000000, ongkir: 300000, berasuransi: false }))
+    .toEqual({ nilai: 2000000, rumus: 'tanpa_asuransi', pembatas: 'plafon' });
+});
+
+test('aturan tanpa plafon ditolak, bukan dianggap tanpa batas', () => {
+  const retur = cariAturan(ATURAN_BENIH, 'jnt', 'retur')!;
+  expect(() => gantiRugiPaketHilang(retur, { harga_barang: 185000, ongkir: 12000, berasuransi: false })).toThrow('plafon');
 });
 
 test('rincian nilai memuat semua masukan rumus', () => {
@@ -626,28 +660,47 @@ test('rincian nilai memuat semua masukan rumus', () => {
   });
 });
 
+// toStrictEqual: kunci pengali_ongkir harus benar-benar tidak ada, bukan berisi undefined.
+test('rincian tidak memuat pengali ongkir bila rumusnya tidak memakainya', () => {
+  expect(hitungNilaiPaketHilang(aturan('gosend'), { harga_barang: 450000, ongkir: 20000, berasuransi: false })).toStrictEqual({
+    rumus: 'tanpa_asuransi', nilai: 450000, ongkir: 20000, harga_barang: 450000,
+    plafon: 10000000, pembatas: 'harga_barang',
+  });
+  expect(hitungNilaiPaketHilang(aturan('jne'), { harga_barang: 450000, ongkir: 18000, berasuransi: true })).toStrictEqual({
+    rumus: 'dengan_asuransi', nilai: 450000, ongkir: 18000, harga_barang: 450000,
+    plafon: 100000000, pembatas: 'harga_barang',
+  });
+});
+
 test('tepat di tenggat masih boleh, satu milidetik sesudahnya lewat', () => {
   const t = new Date('2026-12-03T09:00:00+07:00');
   expect(sudahLewat(t, t)).toBe(false);
   expect(sudahLewat(t, new Date(t.getTime() + 1))).toBe(true);
   expect(sudahLewat(null, t)).toBe(false);
+});
+
+test('sisa jam dibulatkan ke bawah, dan negatif begitu tenggat lewat', () => {
+  const t = new Date('2026-12-03T09:00:00+07:00');
   expect(sisaJam(t, new Date('2026-12-01T09:00:00+07:00'))).toBe(48);
+  expect(sisaJam(t, new Date('2026-12-01T09:00:01+07:00'))).toBe(47);
+  expect(sisaJam(t, t)).toBe(0);
+  expect(sisaJam(t, new Date(t.getTime() + 1))).toBe(-1);
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/inti/kalkulator.test.ts`
 Expected: FAIL karena fungsi belum ada.
 
-- [ ] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`. Bila `pengali_ongkir` kosong (GoSend), batas 10 kali ongkir dilewati dan `pengali_ongkir` tidak dimuat di rincian.
+- [x] **Step 3: Tulis `gantiRugiPaketHilang`, lalu `src/inti/kalkulator.ts`.** Rumusnya ada di rancangan bagian 7.6. Untuk pesanan berasuransi, `plafon` di rincian berisi `plafon_dengan_asuransi`. Bila pesanan berasuransi atau `pengali_ongkir` kosong (GoSend), batas 10 kali ongkir dilewati dan `pengali_ongkir` tidak dimuat di rincian. Plafon kosong melempar galat, karena artinya aturan yang diberikan bukan aturan paket hilang.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/inti/kalkulator.test.ts tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -658,8 +711,10 @@ git commit -m "feat(inti): kalkulator nilai klaim paket hilang dan cek tenggat"
 
 ### Task 5: Data benih PasarSim
 
+> Diperbarui 17 Desember 2026 saat #10 dikerjakan. Delapan uji di Step 1 tidak berubah. Tambahannya: berkas `src/sim/pesanan.ts`, karena katalog, ongkir, dan baris riwayat dipakai oleh `benih.ts` dan `skenario.ts`, dan tanpa berkas ini keduanya saling mengimpor. Uji untuk setiap baris `02` bagian 6.3, aturan 6.2, dan angka 6.4 ada di berkas ujinya.
+
 **Files:**
-- Create: `src/sim/benih.ts`, `src/sim/skenario.ts`, `tests/sim/benih.test.ts`
+- Create: `src/sim/benih.ts`, `src/sim/skenario.ts`, `src/sim/pesanan.ts`, `tests/sim/benih.test.ts`
 
 **Interfaces:**
 - Consumes: `biayaLogistik`, `JAM_MS` (Task 3)
@@ -687,11 +742,17 @@ export function bangunDataBenih(t0?: Date, benih?: number): DataBenih;
 
 // src/sim/skenario.ts
 export function terapkanSkenario(data: DataBenih, t0: Date): DataBenih;
+
+// src/sim/pesanan.ts
+export function tambahJam(waktu: Date, jam: number): Date;
+export function hitungOngkir(jasaKirim: string, beratGram: number): number;
+export function pelacakanPesanan(p: PesananBenih, sekarang: Date, akhir?: Date): DataBenih['pelacakan'];   // akhir: tiba, hilang, atau berhenti bergerak
+export function pencairanPesanan(p: PesananBenih, tiba?: Date): DataBenih['pencairan'];                    // kosong bila belum terkirim
 ```
 
-`pesananAcak` diekspor karena Task 7 memakainya untuk tiga pesanan baru tiap hari.
+`pesananAcak` diekspor karena Task 7 memakainya untuk tiga pesanan baru tiap hari. `pelacakanPesanan` dan `pencairanPesanan` bisa dipakai Task 7 saat sebuah pesanan menjadi `terkirim`.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/sim/benih.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/sim/benih.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -756,19 +817,19 @@ test('tiga pesanan untuk tombol panel masih dalam pengiriman', () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/sim/benih.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/sim/benih.ts` dan `src/sim/skenario.ts`.** Aturan pesanan acak ada di `02-model-data.md` bagian 6.2, tabel skenario di bagian 6.3. Skenario ditulis sebagai data, satu konstanta per tabel di dokumen itu, lalu diterapkan dengan menimpa pesanan bernomor sama.
+- [x] **Step 3: Tulis `src/sim/benih.ts` dan `src/sim/skenario.ts`.** Aturan pesanan acak ada di `02-model-data.md` bagian 6.2, tabel skenario di bagian 6.3. Skenario ditulis sebagai data, satu konstanta per tabel di dokumen itu, lalu diterapkan dengan menimpa pesanan bernomor sama.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/sim/benih.test.ts`
-Expected: PASS, 8 uji.
+Expected: PASS, 45 uji: 8 dari Step 1 dan 37 tambahan.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -1857,7 +1918,7 @@ export function pertanyaanTerbuka(langkah: LangkahRingkas[]): string | null;
 export function alatDitolakPemilik(langkah: LangkahRingkas[]): string[];
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/inti/riwayat.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/inti/riwayat.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1868,7 +1929,7 @@ const pengantar: LangkahRingkas = { ...dasar, nomor: 1, jenis: 'pengantar', gili
 const model1: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, meta: { model: 'utama' }, isi: { role: 'model', parts: [
   { functionCall: { id: 'a', name: 'ambil_detail_pesanan', args: { nomor_pesanan: 'A1128' } }, thoughtSignature: 'ttd-1' },
   { functionCall: { id: 'b', name: 'lacak_resi', args: { nomor_pesanan: 'A1128' } } }] } };
-const jawab = (nomor: number, giliran: number, indeks: number, id: string, nama: string, hasil: unknown, status = 'ok'): LangkahRingkas =>
+const jawab = (nomor: number, giliran: number, indeks: number, id: string, nama: string, hasil: Record<string, unknown>, status = 'ok'): LangkahRingkas =>
   ({ ...dasar, nomor, jenis: 'hasil_alat', giliran, indeks_panggilan: indeks, id_panggilan: id, nama_alat: nama, hasil, status_hasil: status as never });
 
 test('belum ada yang dijawab: dua pemanggilan tertunda, urut indeks', () => {
@@ -1919,21 +1980,32 @@ test('alat yang pernah ditolak pemilik tercatat', () => {
   expect(alatDitolakPemilik([pengantar, tolak])).toEqual(['ajukan_klaim']);
   expect(alatDitolakPemilik([pengantar])).toEqual([]);
 });
+
+test('pemanggilan tanpa id: tertunda dengan id null, dan jawabannya tanpa id', () => {
+  const tanpaId: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, isi: { role: 'model', parts: [
+    { functionCall: { name: 'lacak_resi', args: {} } }] } };
+  expect(panggilanTertunda([pengantar, tanpaId])[0].id).toBeNull();
+  const hasil: LangkahRingkas = { ...jawab(3, 1, 0, 'x', 'lacak_resi', { y: 2 }), id_panggilan: null };
+  expect(bangunRiwayat([pengantar, tanpaId, hasil])[2]).toEqual(
+    { role: 'user', parts: [{ functionResponse: { name: 'lacak_resi', response: { y: 2 } } }] });
+});
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/inti/riwayat.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/inti/riwayat.ts`.** Aturannya ada di `04-spesifikasi-agen.md` bagian 2. `bangunRiwayat` tidak boleh mengubah objek di kolom `isi`: saat `gantiTandaTangan` aktif, salin dulu dengan `structuredClone`.
+Catatan 18 Desember 2026: parameter `hasil` di fungsi `jawab` bertipe `Record<string, unknown>`, bukan `unknown`, karena kolom `langkah.hasil` di skema Task 2 bertipe objek dan `tsc` menolak `unknown`. Uji terakhir (pemanggilan tanpa `id`) ditambahkan untuk jalur `id: null` di `PanggilanAlat`.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 3: Tulis `src/inti/riwayat.ts`.** Aturannya ada di `04-spesifikasi-agen.md` bagian 2. `bangunRiwayat` tidak boleh mengubah objek di kolom `isi`: saat `gantiTandaTangan` aktif, salin dulu dengan `structuredClone`.
+
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/inti tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A

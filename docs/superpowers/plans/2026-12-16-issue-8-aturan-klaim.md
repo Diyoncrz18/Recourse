@@ -145,13 +145,13 @@ Cabang kerja dibuat dari `development` terbaru. Nama yang diminta dokumen adalah
   - `01` bagian 5: `aturan.ts` di daftar isi `src/db/`.
   - `catatan-pemakaian-ai.md` bagian 4: satu baris. Sebutkan bahwa kode `inti` ikut ditulis AI.
   - `progres-pengerjaan.md`: catatan #8 di bagian 3, dan bagian 1 ditulis ulang. Issue siap dihitung ulang dari kolom "Butuh".
-- [ ] **Langkah 7: jelaskan ke Dion.** Uraikan tiap berkas baru secara singkat, dengan urutan yang enak dibaca, supaya Dion bisa menjelaskan tiap barisnya kepada juri. Sertakan 3 sampai 5 pertanyaan yang mungkin diajukan juri.
+- [x] **Langkah 7: jelaskan ke Dion.** Uraikan tiap berkas baru secara singkat, dengan urutan yang enak dibaca, supaya Dion bisa menjelaskan tiap barisnya kepada juri. Sertakan 3 sampai 5 pertanyaan yang mungkin diajukan juri.
 
 **Berhenti di sini.** Commit, push, dan PR menunggu persetujuan Dion (`AGENTS.md`, Batas tindakan).
 
 - [x] **Langkah 8: commit dan PR**, setelah Dion setuju. Pesan commit: `feat(bersama): tabel aturan klaim bersumber dan fungsi tenggat`. Ruang `aturan` di Task 3 tidak ada di daftar ruang `05` bagian 14. PR menuju `development`, memuat `Closes #8`, dan dibaca minimal satu anggota lain.
-- [ ] **Langkah 9: isi tabel di Supabase**, setelah PR digabung. Dijalankan Dion dari folder utama yang punya `.env.local`, atau oleh AI bila Dion menyetujuinya secara khusus: `npm run benih:aturan`. Diharapkan tercetak "16 baris aturan".
-- [ ] **Langkah 10: tutup #8** dengan `gh issue close 8`, setelah langkah 9 berhasil dan Dion setuju.
+- [x] **Langkah 9: isi tabel di Supabase**, setelah PR digabung. Dijalankan Dion dari folder utama yang punya `.env.local`, atau oleh AI bila Dion menyetujuinya secara khusus: `npm run benih:aturan`. Diharapkan tercetak "16 baris aturan".
+- [x] **Langkah 10: tutup #8** dengan `gh issue close 8`, setelah langkah 9 berhasil dan Dion setuju.
 
 ## 7. Batas pekerjaan
 
@@ -163,6 +163,6 @@ Cabang kerja dibuat dari `development` terbaru. Nama yang diminta dokumen adalah
 
 ## 8. Selesai bila
 
-- [ ] Semua butir "Selesai bila" di issue #8 tercentang, termasuk tabel di Supabase.
+- [x] Semua butir "Selesai bila" di issue #8 tercentang, termasuk tabel di Supabase.
 - [ ] Definisi selesai di `05` bagian 15 terpenuhi.
 - [ ] Dion bisa menjelaskan tiap baris tanpa membuka catatan.
