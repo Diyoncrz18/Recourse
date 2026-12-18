@@ -6,7 +6,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 18 Desember 2026, saat bentrok PR #69 dengan PR #68 diselesaikan. Bagian ini ditulis untuk keadaan sesudah PR #69 digabung ke `development`.
+Diperbarui terakhir: 18 Desember 2026, saat PR #69 ditinjau dan diberi uji tambahan. Bagian ini ditulis untuk keadaan sesudah PR #69 digabung ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
@@ -16,7 +16,7 @@ Diperbarui terakhir: 18 Desember 2026, saat bentrok PR #69 dengan PR #68 diseles
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sama dengan `development` sebelum #9, #10, dan #20: halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
 - **Sedang diselesaikan:** tidak ada issue yang dipegang
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67 dan PR #68 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, dan kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kode `inti` #20 dibaca sebelum PR #69 digabung oleh: [ISI: nama peninjau]
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -70,9 +70,9 @@ Terbaru di atas.
 ### #20 Riwayat dan pemanggilan tertunda (18 Desember 2026)
 
 - **PR:** #69, dikerjakan oleh Adriel, dengan bantuan AI: ya, untuk kode dan uji
-- **Sekarang berfungsi:** `src/inti/riwayat.ts` berisi `panggilanTertunda`, `bangunRiwayat`, `pertanyaanTerbuka`, dan `alatDitolakPemilik` sesuai `04` bagian 2. Sepuluh uji di `tests/inti/riwayat.test.ts` lulus tanpa basis data.
+- **Sekarang berfungsi:** `src/inti/riwayat.ts` berisi `panggilanTertunda`, `bangunRiwayat`, `pertanyaanTerbuka`, dan `alatDitolakPemilik` sesuai `04` bagian 2. Sebelas uji di `tests/inti/riwayat.test.ts` lulus tanpa basis data.
 - **Keputusan saat mengerjakan:** `indeks` dihitung dari urutan bagian `functionCall` saja, bukan semua bagian `Content`. Jawaban alat untuk pemanggilan tanpa `id` dikirim tanpa `id`. `gantiTandaTangan` hanya mengganti tanda tangan yang sudah ada. Pertanyaan pemilik dianggap terjawab hanya bila `jawab_pemilik` berstatus `ok`.
-- **Beda dari rencana:** parameter `hasil` di uji bertipe `Record<string, unknown>` karena tipe kolomnya objek, dan ada satu uji tambahan untuk pemanggilan tanpa `id`. Rencana fase 1 Task 14 sudah ikut diperbarui.
+- **Beda dari rencana:** parameter `hasil` di uji bertipe `Record<string, unknown>` karena tipe kolomnya objek, dan ada satu uji tambahan untuk pemanggilan tanpa `id`. Sesudah tinjauan PR, ditambah uji dua giliran model serta kasus yang tidak boleh terhitung di `pertanyaanTerbuka`, `alatDitolakPemilik`, dan `gantiTandaTangan`. Rencana fase 1 Task 14 sudah ikut diperbarui.
 - **Jebakan:** kolom `isi` dikirim balik ke Gemini apa adanya, termasuk *thought signature*, jadi jangan mengubah objeknya. Salin dulu dengan `structuredClone`.
 - **Sisa:** tidak ada. Fungsi ini dipakai pertama kali di #21.
 

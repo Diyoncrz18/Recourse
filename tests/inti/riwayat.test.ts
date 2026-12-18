@@ -30,6 +30,17 @@ test('riwayat berselang-seling, dan jawaban satu giliran digabung dalam satu Con
     { functionResponse: { id: 'b', name: 'lacak_resi', response: { y: 2 } } }] }]);
 });
 
+test('dua giliran: jawaban dipasangkan per giliran, dan indeks hanya menghitung functionCall', () => {
+  const model2: LangkahRingkas = { ...dasar, nomor: 5, jenis: 'model', giliran: 2, isi: { role: 'model', parts: [
+    { text: 'Cek pencairan dulu.' }, { functionCall: { id: 'c', name: 'ambil_pencairan', args: {} } }] } };
+  const giliran1 = [jawab(3, 1, 0, 'a', 'ambil_detail_pesanan', { x: 1 }), jawab(4, 1, 1, 'b', 'lacak_resi', { y: 2 })];
+  expect(panggilanTertunda([model2, ...giliran1, model1, pengantar])).toEqual(
+    [{ giliran: 2, indeks: 0, id: 'c', nama: 'ambil_pencairan', argumen: {} }]);
+  const r = bangunRiwayat([jawab(6, 2, 0, 'c', 'ambil_pencairan', { z: 3 }), model2, ...giliran1, model1, pengantar]);
+  expect(r.map((k) => k.role)).toEqual(['user', 'model', 'user', 'model', 'user']);
+  expect(r[4]).toEqual({ role: 'user', parts: [{ functionResponse: { id: 'c', name: 'ambil_pencairan', response: { z: 3 } } }] });
+});
+
 test('catatan tidak masuk riwayat', () => {
   const catatan: LangkahRingkas = { ...dasar, nomor: 3, jenis: 'catatan', giliran: 1 };
   expect(bangunRiwayat([pengantar, catatan])).toEqual([pengantar.isi]);
@@ -43,12 +54,15 @@ test('gantiTandaTangan mengganti tanda tangan pada functionCall tanpa mengubah l
   const lengkap = [pengantar, model1, jawab(3, 1, 0, 'a', 'x', {}), jawab(4, 1, 1, 'b', 'y', {})];
   const r = bangunRiwayat(lengkap, { gantiTandaTangan: true });
   expect((r[1].parts![0] as { thoughtSignature: string }).thoughtSignature).toBe('skip_thought_signature_validator');
+  expect(r[1].parts![1]).not.toHaveProperty('thoughtSignature');
   expect((model1.isi as { parts: { thoughtSignature: string }[] }).parts[0].thoughtSignature).toBe('ttd-1');
 });
 
 test('pertanyaan pemilik terbuka sampai dijawab dengan jawab_pemilik', () => {
   const tanya = jawab(3, 1, 0, 'a', 'ajukan_klaim', { status: 'pertanyaan_pemilik', pertanyaan: 'Kenapa segini?' }, 'pertanyaan_pemilik');
   expect(pertanyaanTerbuka([pengantar, tanya])).toBe('Kenapa segini?');
+  const gagal = jawab(5, 2, 0, 'c', 'jawab_pemilik', { galat: { kode: 'ARGUMEN_TIDAK_SAH' } }, 'galat');
+  expect(pertanyaanTerbuka([pengantar, tanya, gagal])).toBe('Kenapa segini?');
   expect(pertanyaanTerbuka([pengantar, tanya, jawab(5, 2, 0, 'c', 'jawab_pemilik', { ok: true })])).toBeNull();
 });
 
@@ -56,6 +70,8 @@ test('alat yang pernah ditolak pemilik tercatat', () => {
   const tolak = jawab(3, 1, 0, 'a', 'ajukan_klaim', { status: 'ditolak_pemilik' }, 'ditolak_pemilik');
   expect(alatDitolakPemilik([pengantar, tolak])).toEqual(['ajukan_klaim']);
   expect(alatDitolakPemilik([pengantar])).toEqual([]);
+  const lain = jawab(4, 1, 1, 'b', 'lacak_resi', { ok: true });
+  expect(alatDitolakPemilik([pengantar, tolak, lain, { ...tolak, nomor: 6, giliran: 2 }])).toEqual(['ajukan_klaim']);
 });
 
 test('pemanggilan tanpa id: tertunda dengan id null, dan jawabannya tanpa id', () => {
