@@ -711,8 +711,10 @@ git commit -m "feat(inti): kalkulator nilai klaim paket hilang dan cek tenggat"
 
 ### Task 5: Data benih PasarSim
 
+> Diperbarui 17 Desember 2026 saat #10 dikerjakan. Delapan uji di Step 1 tidak berubah. Tambahannya: berkas `src/sim/pesanan.ts`, karena katalog, ongkir, dan baris riwayat dipakai oleh `benih.ts` dan `skenario.ts`, dan tanpa berkas ini keduanya saling mengimpor. Uji untuk setiap baris `02` bagian 6.3, aturan 6.2, dan angka 6.4 ada di berkas ujinya.
+
 **Files:**
-- Create: `src/sim/benih.ts`, `src/sim/skenario.ts`, `tests/sim/benih.test.ts`
+- Create: `src/sim/benih.ts`, `src/sim/skenario.ts`, `src/sim/pesanan.ts`, `tests/sim/benih.test.ts`
 
 **Interfaces:**
 - Consumes: `biayaLogistik`, `JAM_MS` (Task 3)
@@ -740,11 +742,17 @@ export function bangunDataBenih(t0?: Date, benih?: number): DataBenih;
 
 // src/sim/skenario.ts
 export function terapkanSkenario(data: DataBenih, t0: Date): DataBenih;
+
+// src/sim/pesanan.ts
+export function tambahJam(waktu: Date, jam: number): Date;
+export function hitungOngkir(jasaKirim: string, beratGram: number): number;
+export function pelacakanPesanan(p: PesananBenih, sekarang: Date, akhir?: Date): DataBenih['pelacakan'];   // akhir: tiba, hilang, atau berhenti bergerak
+export function pencairanPesanan(p: PesananBenih, tiba?: Date): DataBenih['pencairan'];                    // kosong bila belum terkirim
 ```
 
-`pesananAcak` diekspor karena Task 7 memakainya untuk tiga pesanan baru tiap hari.
+`pesananAcak` diekspor karena Task 7 memakainya untuk tiga pesanan baru tiap hari. `pelacakanPesanan` dan `pencairanPesanan` bisa dipakai Task 7 saat sebuah pesanan menjadi `terkirim`.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/sim/benih.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/sim/benih.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -809,19 +817,19 @@ test('tiga pesanan untuk tombol panel masih dalam pengiriman', () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/sim/benih.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/sim/benih.ts` dan `src/sim/skenario.ts`.** Aturan pesanan acak ada di `02-model-data.md` bagian 6.2, tabel skenario di bagian 6.3. Skenario ditulis sebagai data, satu konstanta per tabel di dokumen itu, lalu diterapkan dengan menimpa pesanan bernomor sama.
+- [x] **Step 3: Tulis `src/sim/benih.ts` dan `src/sim/skenario.ts`.** Aturan pesanan acak ada di `02-model-data.md` bagian 6.2, tabel skenario di bagian 6.3. Skenario ditulis sebagai data, satu konstanta per tabel di dokumen itu, lalu diterapkan dengan menimpa pesanan bernomor sama.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/sim/benih.test.ts`
-Expected: PASS, 8 uji.
+Expected: PASS, 45 uji: 8 dari Step 1 dan 37 tambahan.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
