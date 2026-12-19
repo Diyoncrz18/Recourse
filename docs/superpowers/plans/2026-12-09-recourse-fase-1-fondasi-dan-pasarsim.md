@@ -852,7 +852,7 @@ git commit -m "feat(sim): data benih terkunci dan skenario kebocoran tertanam"
 ```ts
 // src/bersama/tipe-pasar.ts : skema Zod dan tipe untuk 03-kontrak-api.md bagian B.2 dan D
 export const SkemaPesanan, SkemaBarisPelacakan, SkemaBarisPencairan, SkemaRetur, SkemaKlaim,
-             SkemaBadanKlaim, SkemaKejadianWebhook;
+             SkemaBadanKlaim, SkemaBadanToko, SkemaKejadianWebhook;   // SkemaBadanToko: badan POST /toko (B.4), ditambah #11
 export type Pesanan, BarisPelacakan, BarisPencairan, Retur, Klaim, BadanKlaim, KejadianWebhook;
 
 // src/sim/repo-sim.ts
@@ -867,13 +867,16 @@ export function daftarPelacakan(db: Db, simTokoId: string, nomor: string): Promi
 export function daftarPencairan(db: Db, simTokoId: string, nomorPesanan?: string): Promise<BarisPencairan[]>;
 
 // src/sim/otentikasi.ts
+export const hashKunci: (kunci: string) => string;                                                  // SHA-256 heks, dipakai juga oleh buatToko
 export function tokoDariKunci(db: Db, req: Request): Promise<{ id: string; url_webhook: string }>;  // GalatApi 401 KUNCI_SALAH
 export function wajibAdmin(req: Request): void;                                                     // GalatApi 401 KUNCI_ADMIN_SALAH
 ```
 
 Route Handler hanya membungkus: otentikasi, validasi, panggil fungsi repo, `jawabJson`, dan `jawabGalat` di `catch`. Di Next.js 16 `params` adalah Promise: `ctx: { params: Promise<{ nomor: string }> }`.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/api-baca.test.ts`**
+Diperbarui saat #11 dikerjakan: uji di bawah tetap ada di berkas ujinya, ditambah dua belas uji untuk endpoint yang belum tersentuh (urutan pesanan, 404 lintas toko, pelacakan, isolasi jam, pelacakan, dan pencairan antartoko, `nomor_pesanan` kosong, badan toko 422, reset, dan hapus). Pembantu `admin` di uji menerima metode HTTP sebagai parameter keempat.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/app/sim/api-baca.test.ts`**
 
 ```ts
 import { expect, test, vi } from 'vitest';
@@ -938,23 +941,23 @@ test('pencairan bisa disaring per pesanan', async () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/app/sim/api-baca.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/bersama/tipe-pasar.ts`** dari `03-kontrak-api.md` bagian B.2 dan D. Tipe diturunkan dari skema dengan `z.infer`.
+- [x] **Step 3: Tulis `src/bersama/tipe-pasar.ts`** dari `03-kontrak-api.md` bagian B.2 dan D. Tipe diturunkan dari skema dengan `z.infer`.
 
-- [ ] **Step 4: Tulis `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`.** `buatToko` membuat `kunci_api` dan `token_panel` dengan `randomBytes`, menyimpan SHA-256 kunci, lalu menyisipkan data benih dalam satu transaksi. `resetToko` menghapus data toko dan mengisinya ulang tanpa mengganti kunci.
+- [x] **Step 4: Tulis `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`.** `buatToko` membuat `kunci_api` dan `token_panel` dengan `randomBytes`, menyimpan SHA-256 kunci, lalu menyisipkan data benih dalam satu transaksi. `resetToko` menghapus data toko dan mengisinya ulang tanpa mengganti kunci.
 
-- [ ] **Step 5: Tulis delapan Route Handler** sesuai tabel di `03-kontrak-api.md` bagian B.3 dan B.4.
+- [x] **Step 5: Tulis delapan Route Handler** sesuai tabel di `03-kontrak-api.md` bagian B.3 dan B.4.
 
-- [ ] **Step 6: Jalankan, pastikan lulus**
+- [x] **Step 6: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/app/sim tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
