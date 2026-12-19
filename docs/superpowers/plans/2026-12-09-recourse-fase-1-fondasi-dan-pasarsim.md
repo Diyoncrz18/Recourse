@@ -874,7 +874,7 @@ export function wajibAdmin(req: Request): void;                                 
 
 Route Handler hanya membungkus: otentikasi, validasi, panggil fungsi repo, `jawabJson`, dan `jawabGalat` di `catch`. Di Next.js 16 `params` adalah Promise: `ctx: { params: Promise<{ nomor: string }> }`.
 
-Diperbarui saat #11 dikerjakan: uji di bawah tetap ada di berkas ujinya, ditambah sepuluh uji untuk endpoint yang belum tersentuh (urutan pesanan, 404 lintas toko, pelacakan, badan toko 422, reset, dan hapus). Pembantu `admin` di uji menerima metode HTTP sebagai parameter keempat.
+Diperbarui saat #11 dikerjakan: uji di bawah tetap ada di berkas ujinya, ditambah dua belas uji untuk endpoint yang belum tersentuh (urutan pesanan, 404 lintas toko, pelacakan, isolasi jam, pelacakan, dan pencairan antartoko, `nomor_pesanan` kosong, badan toko 422, reset, dan hapus). Pembantu `admin` di uji menerima metode HTTP sebagai parameter keempat.
 
 - [x] **Step 1: Tulis uji yang gagal di `tests/app/sim/api-baca.test.ts`**
 
