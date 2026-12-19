@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { expect, test, vi } from 'vitest';
 import { SkemaPesanan } from '@/bersama/tipe-pasar';
 import { db } from '@/db/klien';
-import { simJam, simPesanan } from '@/db/skema';
+import { simJam, simPencairan, simPesanan } from '@/db/skema';
 
 vi.mock('@/db/klien', async () => ({ db: await (await import('../../bantuan/db')).dbUji() }));
 process.env.PASARSIM_ADMIN_KEY = 'kunci-admin-uji';
@@ -21,6 +21,8 @@ const satuPesanan = async (kunci: string, nomor: string) => (await import('@/app
 const pelacakan = async (kunci: string, nomor: string) => (await import('@/app/sim/api/v1/pesanan/[nomor]/pelacakan/route')).GET(
   seller(`/pesanan/${nomor}/pelacakan`, kunci), { params: Promise.resolve({ nomor }) });
 const jam = async (kunci: string) => (await (await import('@/app/sim/api/v1/jam/route')).GET(seller('/jam', kunci))).json();
+const cair = async (kunci: string, kueri = '') => (await (await import('@/app/sim/api/v1/pencairan/route')).GET(
+  seller('/pencairan' + kueri, kunci))).json();
 const T0 = new Date('2026-12-01T09:00:00+07:00');
 
 // ---------- Uji dari rencana fase 1 Task 6 ----------
@@ -64,8 +66,7 @@ test('pesanan yang tidak ada dijawab 404', async () => {
 
 test('pencairan bisa disaring per pesanan', async () => {
   const t = await buatToko();
-  const r = await (await import('@/app/sim/api/v1/pencairan/route')).GET(seller('/pencairan?nomor_pesanan=A1100', t.kunci_api));
-  expect((await r.json()).data.map((b: { jenis: string }) => b.jenis)).toContain('ganti_rugi');
+  expect((await cair(t.kunci_api, '?nomor_pesanan=A1100')).data.map((b: { jenis: string }) => b.jenis)).toContain('ganti_rugi');
 });
 
 // ---------- Uji tambahan: endpoint yang tidak disentuh uji rencana ----------
@@ -101,6 +102,25 @@ test('pelacakan pesanan yang tidak ada dijawab 404', async () => {
   const t = await buatToko();
   const r = await pelacakan(t.kunci_api, 'Z9999');
   expect([r.status, (await r.json()).galat.kode]).toEqual([404, 'PESANAN_TIDAK_DITEMUKAN']);
+});
+
+// Data benih tiap toko sama, jadi data toko A diubah dulu supaya kebocoran dari toko lain terlihat.
+test('jam, pelacakan, dan pencairan hanya diambil dari toko pemilik kunci', async () => {
+  const a = await buatToko();
+  const b = await buatToko();
+  const jamA = new Date(T0.getTime() + 3 * 3_600_000);
+  await db.update(simJam).set({ sekarang: jamA }).where(eq(simJam.sim_toko_id, a.sim_toko_id));
+  await db.delete(simPesanan).where(and(eq(simPesanan.sim_toko_id, a.sim_toko_id), eq(simPesanan.nomor, 'A1128')));
+  await db.delete(simPencairan).where(and(eq(simPencairan.sim_toko_id, a.sim_toko_id), eq(simPencairan.nomor_pesanan, 'A1100')));
+  expect([new Date((await jam(a.kunci_api)).sekarang), new Date((await jam(b.kunci_api)).sekarang)]).toEqual([jamA, T0]);
+  expect([(await pelacakan(a.kunci_api, 'A1128')).status, (await pelacakan(b.kunci_api, 'A1128')).status]).toEqual([404, 200]);
+  expect((await cair(a.kunci_api, '?nomor_pesanan=A1100')).data).toEqual([]);
+  expect((await cair(b.kunci_api, '?nomor_pesanan=A1100')).data).not.toEqual([]);
+});
+
+test('nomor_pesanan kosong berarti tanpa saringan', async () => {
+  const t = await buatToko();
+  expect((await cair(t.kunci_api, '?nomor_pesanan=')).data).toHaveLength((await cair(t.kunci_api)).data.length);
 });
 
 test('badan toko yang tidak sah dijawab 422', async () => {

@@ -7,7 +7,8 @@ import { daftarPencairan } from '@/sim/repo-sim';
 export async function GET(req: Request) {
   try {
     const toko = await tokoDariKunci(db, req);
-    const nomorPesanan = new URL(req.url).searchParams.get('nomor_pesanan') ?? undefined;
+    // Parameter kosong (?nomor_pesanan=) diperlakukan sama dengan tanpa parameter.
+    const nomorPesanan = new URL(req.url).searchParams.get('nomor_pesanan') || undefined;
     return jawabJson({ data: await daftarPencairan(db, toko.id, nomorPesanan) });
   } catch (e) {
     return jawabGalat(e);
