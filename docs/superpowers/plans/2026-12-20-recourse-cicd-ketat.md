@@ -65,40 +65,40 @@ Task 1 sampai 3 tidak saling bergantung dan menyentuh berkas yang berbeda. Penge
 **Interfaces:**
 - Produces: job `periksa-kode` (dipakai Task 4) dan skrip npm `test:cakupan`.
 
-- [ ] **Step 1: Pasang dependensi cakupan.** Jalankan `npm i -D @vitest/coverage-v8@5.1.2`.
+- [x] **Step 1: Pasang dependensi cakupan.** Jalankan `npm i -D @vitest/coverage-v8@5.1.2`.
   Run: `npm ls vitest @vitest/coverage-v8`
   Expected: keduanya `5.1.2`, dan `package.json` menulisnya tanpa `^`.
 
-- [ ] **Step 2: Atur cakupan di `vitest.config.ts`.**
+- [x] **Step 2: Atur cakupan di `vitest.config.ts`.**
   - `test.coverage`: `provider: 'v8'`, `include: ['src/**/*.ts']`, `exclude: ['src/db/klien.ts']` (pool `pg` produksi, uji memakai PGlite), `reporter: ['text-summary', 'text']`.
   - Tambah skrip `"test:cakupan": "vitest run --coverage"`. Skrip `test` tidak berubah.
 
-- [ ] **Step 3: Ukur cakupan sekarang.**
+- [x] **Step 3: Ukur cakupan sekarang.**
   Run: `npm run test:cakupan`
   Expected: semua uji lulus. Catat empat angka global (lines, functions, branches, statements) dan empat angka untuk `src/inti/`.
 
-- [ ] **Step 4: Pasang ambang di `test.coverage.thresholds`.**
+- [x] **Step 4: Pasang ambang di `test.coverage.thresholds`.**
   - Global: angka langkah 3 dibulatkan ke bawah.
   - `'src/inti/**'`: 90 untuk keempat ukuran. Bila angka sekarang di bawah 90, pakai angka sekarang dibulatkan ke bawah, lalu tulis alasannya di catatan progres.
   - Tambah satu baris komentar: ambang hanya boleh naik.
 
-- [ ] **Step 5: Pastikan ambang menggigit.** Naikkan sementara ambang `lines` global ke 100.
+- [x] **Step 5: Pastikan ambang menggigit.** Naikkan sementara ambang `lines` global ke 100.
   Run: `npm run test:cakupan`
   Expected: GAGAL dengan pesan cakupan `lines` di bawah ambang. Kembalikan angkanya, lalu jalankan lagi. Expected: lulus.
 
-- [ ] **Step 6: Larang `console.log` di `src/`.**
+- [x] **Step 6: Larang `console.log` di `src/`.**
   - Di `eslint.config.mjs`, tambah blok `{ files: ['src/**/*.{ts,tsx}'], rules: { 'no-console': ['error', { allow: ['error', 'warn'] }] } }`.
   - Run: `npm run lint`. Expected: bersih.
   - Tambah sementara `console.log(1);` di `src/inti/kalkulator.ts`, lalu jalankan `npm run lint`. Expected: GAGAL dengan `no-console`.
   - Kembalikan berkasnya.
 
-- [ ] **Step 7: Periksa keselarasan skema dan migrasi.**
+- [x] **Step 7: Periksa keselarasan skema dan migrasi.**
   - Run: `npx drizzle-kit generate`. Expected: tidak ada perubahan skema, dan `git status --porcelain -- drizzle` kosong.
   - Bila perintah itu menuntut `DATABASE_URL_UNPOOLED`, isi nilai palsu `postgres://ci:ci@localhost:5432/ci` di `env` job. Perintah `generate` tidak menyambung ke basis data.
   - Uji gagalnya sekali: tambah kolom sementara di `src/db/skema.ts`, jalankan `generate`. Expected: berkas baru muncul di `drizzle/`.
   - Hapus berkas baru itu dan kembalikan skemanya.
 
-- [ ] **Step 8: Tulis `.github/workflows/ci.yml`.**
+- [x] **Step 8: Tulis `.github/workflows/ci.yml`.**
   - `name: CI`.
   - Pemicu: `pull_request` ke `development` dan `main`, serta `push` ke `development` dan `main`.
   - Job `periksa-kode` menjalankan langkah ini berurutan:
@@ -113,17 +113,17 @@ Task 1 sampai 3 tidak saling bergantung dan menyentuh berkas yang berbeda. Penge
     9. `npx drizzle-kit check`
   - `npm run build` berjalan tanpa rahasia. Bila build menuntut variabel, isi nilai palsu yang bukan rahasia di `env` job dan tulis alasannya di komentar.
 
-- [ ] **Step 9: Jalankan semua pemeriksaan di lokal.**
+- [x] **Step 9: Jalankan semua pemeriksaan di lokal.**
   Run: `npm run lint && npm run typecheck && npm run test:cakupan && npm run build`
   Expected: semuanya bersih.
 
-- [ ] **Step 10: Tulis catatan.** Ini meliputi catatan issue di `docs/progres-pengerjaan.md` bagian 3, bagian 1 yang ditulis ulang, satu baris log di `catatan-pemakaian-ai.md`, dan centang langkah ini.
+- [x] **Step 10: Tulis catatan.** Ini meliputi catatan issue di `docs/progres-pengerjaan.md` bagian 3, bagian 1 yang ditulis ulang, satu baris log di `catatan-pemakaian-ai.md`, dan centang langkah ini.
 
-- [ ] **Step 11: Commit, push, dan buka PR ke `development`.**
+- [x] **Step 11: Commit, push, dan buka PR ke `development`.**
   - Judul: `build: gerbang kode di GitHub Actions`.
   - Badan memuat `Closes #72`, daftar definisi selesai, dan bagian `## Dependensi baru` yang menjelaskan `@vitest/coverage-v8` (`05` bagian 11).
 
-- [ ] **Step 12: Periksa hasil di GitHub.**
+- [x] **Step 12: Periksa hasil di GitHub.**
   Run: `gh pr checks <nomor PR>`
   Expected: `periksa-kode` lulus. Bila gagal, baca `gh run view <id> --log-failed`, perbaiki, lalu push lagi.
 

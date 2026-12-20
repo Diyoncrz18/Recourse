@@ -6,17 +6,18 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11) dan PR #76 (#74) di-merge ke `development`.
+Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), dan PR #78 (#72) di-merge ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir diselesaikan:** #74 lewat PR #76 dan #11 lewat PR #71 (21 Desember), keduanya sudah di `development` dan belum naik ke produksi. Kedua issue masih terbuka dan ditutup manual, karena `Closes #n` baru berlaku saat masuk `main`. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir diselesaikan:** #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember), ketiganya sudah di `development` dan belum naik ke produksi. Ketiga issue masih terbuka dan ditutup manual, karena `Closes #n` baru berlaku saat masuk `main`. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #12 (kode), #13 (kode, `inti`), #14 (kode), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat, #72 lewat PR #78 dan #73 lewat PR #77 menunggu tinjauan, dan #75 menunggu #72 sampai #74 serta persetujuan Dion untuk langkah 7
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11) dan PR #76 (#74) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
+- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat, #73 lewat PR #77 menunggu tinjauan, dan #75 menunggu #72 sampai #74 serta persetujuan Dion untuk langkah 7
+- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`) dan `uji-asap` (`.github/workflows/asap.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset #75 dipasang. Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), dan PR #78 (#72) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -25,6 +26,7 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11) dan PR #76 (#74) di-
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
+  - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
@@ -68,6 +70,15 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11) dan PR #76 (#74) di-
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #72 CI: gerbang kode (20 Desember 2026)
+
+- **PR:** #78, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh konfigurasi ditulis sesi AI pelaksana
+- **Sekarang berfungsi:** setiap PR dan push ke `development` dan `main` menjalankan job `periksa-kode`: lint, typecheck, `npm run test:cakupan` dengan ambang, build, lalu keselarasan `src/db/skema.ts` dengan `drizzle/`. `console.log` di `src/` ditolak lint, `console.error` dan `console.warn` tetap boleh.
+- **Keputusan saat mengerjakan:** ambang global statements 97, branches 92, functions 93, lines 99, dari angka 20 Desember (97,22, 92,85, 93,18, 99,03). Ambang `src/inti/**` 90, kecuali branches 86: angka sekarang 86,66%, karena cabang cadangan `??` di `riwayat.ts` belum terjangkau uji. Checkout memakai `persist-credentials: false`.
+- **Beda dari rencana:** `ci.yml` tanpa `env` palsu, karena `drizzle-kit generate` dan `npm run build` jalan tanpa variabel apa pun.
+- **Jebakan:** ambang global ketat. Satu berkas `src/**/*.ts` baru satu baris tanpa uji sudah menjatuhkan keempat ambang (lines 98,56%), jadi tulis ujinya di PR yang sama. Berkas `.tsx` tidak dihitung. Ambang hanya boleh naik.
+- **Sisa:** `periksa-kode` baru wajib sesudah ruleset #75. PR #71 harus lulus `periksa-kode` sesudah di-rebase. Ambang branches `src/inti/**` bisa naik ke 90 bila cabang `??` di `riwayat.ts` diuji, tanpa issue tujuan.
 
 ### #74 Uji asap build produksi di atas PostgreSQL (20 Desember 2026)
 
