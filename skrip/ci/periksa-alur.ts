@@ -6,7 +6,8 @@ import * as z from 'zod';
 import { barisBaruDariDiff, berkasDariNameStatus, nomorIssueDariCabang, periksaAlur } from './alur';
 import type { Pelanggaran } from './alur';
 
-const SkemaCabang = z.object({ ref: z.string(), sha: z.string() });
+// repo bernilai null bila fork asalnya sudah dihapus.
+const SkemaCabang = z.object({ ref: z.string(), sha: z.string(), label: z.string(), repo: z.object({ full_name: z.string() }).nullable() });
 const SkemaEvent = z.object({
   pull_request: z.object({
     title: z.string(), body: z.string().nullable(), base: SkemaCabang, head: SkemaCabang,
@@ -29,13 +30,15 @@ if (!jalurEvent) throw new Error('GITHUB_EVENT_PATH kosong. Jalankan skrip ini l
 const pr = SkemaEvent.parse(JSON.parse(readFileSync(jalurEvent, 'utf8'))).pull_request;
 const dasar = pr.base.sha;
 const kepala = pr.head.sha;
+// Cabang fork dinamai pemilik:cabang, supaya fork bernama development tidak lolos sebagai PR rilis.
+const cabangKepala = pr.head.repo?.full_name === pr.base.repo?.full_name ? pr.head.ref : pr.head.label;
 const paketDi = (sha: string) => SkemaPaket.parse(JSON.parse(git('show', `${sha}:package.json`)));
 
 const pelanggaran: Pelanggaran[] = periksaAlur({
   judul: pr.title,
   badan: pr.body ?? '',
   dasar: pr.base.ref,
-  kepala: pr.head.ref,
+  kepala: cabangKepala,
   label: pr.labels.map((l) => l.name),
   pesanCommit: git('log', '--format=%B%x1e', `${dasar}..${kepala}`).split('\x1e').map((p) => p.trim()).filter(Boolean),
   berkas: berkasDariNameStatus(git('diff', '--name-status', '-M', `${dasar}...${kepala}`)),
@@ -44,7 +47,7 @@ const pelanggaran: Pelanggaran[] = periksaAlur({
   paketDasar: paketDi(dasar),
 });
 
-const nomor = nomorIssueDariCabang(pr.head.ref);
+const nomor = nomorIssueDariCabang(cabangKepala);
 if (pr.base.ref === 'development' && nomor !== null) {
   let keadaan: string;
   try {
