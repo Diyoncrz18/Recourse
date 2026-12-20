@@ -25,7 +25,7 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11) dan PR #76 (#74) di-
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
-  - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` masih kosong sampai PR #71 masuk
+  - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -72,11 +72,11 @@ Terbaru di atas.
 ### #74 Uji asap build produksi di atas PostgreSQL (20 Desember 2026)
 
 - **PR:** #76, dikerjakan oleh Dion, dengan bantuan AI: ya, skrip, workflow, dan catatannya ditulis sesi pelaksana AI
-- **Sekarang berfungsi:** job `uji-asap` menjalankan build produksi di atas `postgres:17` sementara, lalu `npx tsx skrip/ci/asap.ts <alamat>` memanggil `/api/kesehatan` dan `/`. Workflow `Asap produksi` memanggil kasus baca yang sama ke `URL_PRODUKSI` sesudah push ke `main`, lewat `workflow_dispatch`, dan setiap hari pukul 08.00 WIB.
+- **Sekarang berfungsi:** job `uji-asap` menjalankan build produksi di atas `postgres:17` sementara, lalu `npx tsx skrip/ci/asap.ts <alamat>` memanggil `/api/kesehatan`, `/`, dan siklus toko PasarSim (buat, jam T0, 150 pesanan, pelacakan A1128, ganti rugi A1100, hapus, lalu kunci lama ditolak 401). Workflow `Asap produksi` memanggil kasus baca yang sama ke `URL_PRODUKSI` sesudah push ke `main`, lewat `workflow_dispatch`, dan setiap hari pukul 08.00 WIB.
 - **Keputusan saat mengerjakan:** alamat disusun dengan `new URL(jalur, dasar)`, supaya garis miring di akhir alamat dasar tidak menghasilkan `//`. Galat `fetch` dicetak beserta `cause`-nya, karena pesan utamanya hanya "fetch failed". Aksi dikunci ke `actions/checkout` v7.0.1 dan `actions/setup-node` v7.2.0.
-- **Beda dari rencana:** `KASUS_PASARSIM` masih kosong karena PR #71 belum di-merge, jadi langkah 2 Task 3 belum dicentang.
+- **Beda dari rencana:** tidak ada. `KASUS_PASARSIM` (langkah 2 Task 3) ditulis saat PR #76 di-rebase sesudah PR #71 di-merge (21 Desember).
 - **Jebakan:** port 9 ada di daftar port yang diblokir `fetch` Node, jadi `asap.ts http://127.0.0.1:9` gagal dengan `bad port` tanpa mencoba menyambung. `asap.ts` dijalankan `tsx` sebagai CommonJS, jadi pintu masuknya `require.main === module`. Jangan jalankan uji asap ke server lokal yang memuat `.env.local`, karena isinya basis data produksi.
-- **Sisa:** isi `KASUS_PASARSIM` sesuai langkah 2 Task 3 sesudah PR #71 masuk (`TODO(#11)` di `asap.ts`). `asap-produksi` baru bisa dicoba sesudah rilis ke `main` dan sesudah `URL_PRODUKSI` diisi (#75 langkah 7). Pemicu `schedule` hanya jalan dari cabang default.
+- **Sisa:** `asap-produksi` baru bisa dicoba sesudah rilis ke `main` dan sesudah `URL_PRODUKSI` diisi (#75 langkah 7). Pemicu `schedule` hanya jalan dari cabang default.
 
 ### #11 PasarSim: toko, otentikasi, jam, dan API baca (19 Desember 2026)
 

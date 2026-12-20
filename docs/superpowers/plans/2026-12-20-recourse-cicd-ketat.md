@@ -369,7 +369,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
   - `GET /api/kesehatan` dijawab 200 dengan badan `{ ok: true, db: true }`.
   - `GET /` dijawab 200.
 
-- [ ] **Step 2: Tulis `KASUS_PASARSIM`, bila PR #71 sudah di-merge ke `development`.** Isinya satu kasus "PasarSim: buat, baca, hapus toko simulasi", berurutan. Angkanya dari `02` bagian 6:
+- [x] **Step 2: Tulis `KASUS_PASARSIM`, bila PR #71 sudah di-merge ke `development`.** Isinya satu kasus "PasarSim: buat, baca, hapus toko simulasi", berurutan. Angkanya dari `02` bagian 6:
   1. `POST /sim/api/v1/toko` dengan `X-PasarSim-Admin` dijawab 201. `kunci_api` cocok dengan `^ps_[0-9a-f]{48}$`.
   2. `GET /sim/api/v1/jam` dengan kunci itu menjawab `sekarang` yang sama dengan `2026-12-01T09:00:00+07:00`.
   3. `GET /sim/api/v1/pesanan` berisi 150 baris.
@@ -380,7 +380,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 
   Bila PR #71 belum di-merge, `KASUS_PASARSIM` berisi daftar kosong. Tulis hal itu sebagai sisa di catatan progres.
 
-  Belum dicentang (20 Desember 2026): PR #71 belum di-merge saat PR #76 dibuka, jadi `KASUS_PASARSIM` masih kosong dengan `TODO(#11)`.
+  Dikerjakan 21 Desember 2026 di PR #76 sesudah PR #71 di-merge, sebagai satu kasus berurutan dengan ketujuh pemeriksaan di atas.
 
 - [x] **Step 3: Pastikan skrip gagal tanpa server.**
   Run: `npx tsx skrip/ci/asap.ts http://127.0.0.1:9`
