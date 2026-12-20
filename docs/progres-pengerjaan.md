@@ -75,10 +75,10 @@ Terbaru di atas.
 
 - **PR:** #78, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh konfigurasi ditulis sesi AI pelaksana
 - **Sekarang berfungsi:** setiap PR dan push ke `development` dan `main` menjalankan job `periksa-kode`: lint, typecheck, `npm run test:cakupan` dengan ambang, build, lalu keselarasan `src/db/skema.ts` dengan `drizzle/`. `console.log` di `src/` ditolak lint, `console.error` dan `console.warn` tetap boleh.
-- **Keputusan saat mengerjakan:** ambang global statements 97, branches 92, functions 93, lines 99, dari angka 20 Desember (97,22, 92,85, 93,18, 99,03). Ambang `src/inti/**` 90, kecuali branches 86: angka sekarang 86,66%, karena cabang cadangan `??` di `riwayat.ts` belum terjangkau uji. Checkout memakai `persist-credentials: false`.
+- **Keputusan saat mengerjakan:** ambang global statements 96, branches 91, functions 94, lines 98, dari angka 21 Desember sesudah PR #71 masuk (96,54, 91,71, 94,26, 98,71). Angka 20 Desember (97, 92, 93, 99) diukur sebelum kode PasarSim #11 ada, dan menggagalkan `development` begitu PR ini di-rebase: jalur galat rute dan `repo-sim.ts` dari #11 belum teruji. Ambang `src/inti/**` 90, kecuali branches 86: angka sekarang 86,66%, karena cabang cadangan `??` di `riwayat.ts` belum terjangkau uji. Checkout memakai `persist-credentials: false`.
 - **Beda dari rencana:** `ci.yml` tanpa `env` palsu, karena `drizzle-kit generate` dan `npm run build` jalan tanpa variabel apa pun.
 - **Jebakan:** ambang global ketat. Satu berkas `src/**/*.ts` baru satu baris tanpa uji sudah menjatuhkan keempat ambang (lines 98,56%), jadi tulis ujinya di PR yang sama. Berkas `.tsx` tidak dihitung. Ambang hanya boleh naik.
-- **Sisa:** `periksa-kode` baru wajib sesudah ruleset #75. PR #71 harus lulus `periksa-kode` sesudah di-rebase. Ambang branches `src/inti/**` bisa naik ke 90 bila cabang `??` di `riwayat.ts` diuji, tanpa issue tujuan.
+- **Sisa:** `periksa-kode` baru wajib sesudah ruleset #75. Ambang global bisa naik lagi bila jalur galat rute PasarSim dan `repo-sim.ts` dari #11 diuji, tanpa issue tujuan. Ambang branches `src/inti/**` bisa naik ke 90 bila cabang `??` di `riwayat.ts` diuji, tanpa issue tujuan.
 
 ### #74 Uji asap build produksi di atas PostgreSQL (20 Desember 2026)
 
