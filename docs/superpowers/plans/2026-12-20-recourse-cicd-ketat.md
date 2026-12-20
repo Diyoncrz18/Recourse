@@ -173,7 +173,7 @@ export function periksaAlur(pr: DataPr): Pelanggaran[];
 | `BERKAS_RAHASIA` | `issue`, `dok` | Tidak boleh ada berkas yang namanya diawali `.env`, kecuali `.env.example` (11) |
 | `VERSI_DEPENDENSI` | `issue`, `dok` | Setiap versi di `paket` cocok dengan `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$` (11) |
 | `ALASAN_DEPENDENSI` | `issue`, `dok` | Setiap nama di `paket` yang tidak ada di `paketDasar` harus disebut di bagian `## Dependensi baru` di badan (11) |
-| `TODO` | `issue`, `dok` | Baris baru di berkas `.ts` atau `.tsx` yang memuat `TODO` harus berbentuk `TODO(#<nomor>)` (13) |
+| `TODO` | `issue`, `dok` | Baris baru di berkas `src/**/*.ts` atau `src/**/*.tsx` yang memuat `TODO` harus berbentuk `TODO(#<nomor>)` (13). Uji dan skrip tidak diperiksa, karena di sana TODO bisa berupa data. |
 
 PR `rilis` hanya diperiksa `CABANG`, `JUDUL`, dan `TANDA_PISAH` pada judul dan badannya, karena isinya kumpulan PR yang sudah lolos.
 
