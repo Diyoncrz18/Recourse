@@ -428,7 +428,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 ### Task 4: Ruleset cabang dan aturan tertulis
 
 **Files:**
-- Create: `.github/rulesets/development.json`, `.github/rulesets/main.json`
+- Create: `.github/rulesets/development.json`, `.github/rulesets/main.json`, `.github/CODEOWNERS`
 - Modify:
   - `docs/recourse/05-aturan-penulisan-kode.md` bagian 14
   - `AGENTS.md`, bagian "Selesai" dan "Batas tindakan"
@@ -437,7 +437,9 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 **Interfaces:**
 - Consumes: job `periksa-kode`, `periksa-alur`, dan `uji-asap` dari Task 1 sampai 3, serta cabang `dok-` dari Task 2.
 
-- [ ] **Step 1: Tulis `.github/rulesets/development.json` persis seperti ini.** `15368` adalah id aplikasi GitHub Actions, supaya status dengan nama sama dari sumber lain tidak dihitung.
+- [ ] **Step 1: Tulis `.github/rulesets/development.json` persis seperti ini.**
+  - `15368` adalah id aplikasi GitHub Actions, supaya status dengan nama sama dari sumber lain tidak dihitung.
+  - `require_code_owner_review` menegakkan `.github/CODEOWNERS` dari langkah 2.
 
 ```json
 {
@@ -452,7 +454,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     { "type": "pull_request", "parameters": {
       "required_approving_review_count": 1,
       "dismiss_stale_reviews_on_push": true,
-      "require_code_owner_review": false,
+      "require_code_owner_review": true,
       "require_last_push_approval": true,
       "required_review_thread_resolution": true,
       "allowed_merge_methods": ["squash"] } },
@@ -467,10 +469,24 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 }
 ```
 
-- [ ] **Step 2: Tulis `.github/rulesets/main.json`.** Isinya sama dengan langkah 1, dengan tiga beda:
-  - `"name": "main: gerbang rilis"`
-  - `"include": ["refs/heads/main"]`
-  - `"allowed_merge_methods": ["merge"]`
+- [ ] **Step 2: Tulis `.github/rulesets/main.json` dan `.github/CODEOWNERS`.**
+  - `main.json` sama dengan langkah 1, dengan tiga beda:
+    - `"name": "main: gerbang rilis"`
+    - `"include": ["refs/heads/main"]`
+    - `"allowed_merge_methods": ["merge"]`
+  - **Alasan `CODEOWNERS`:** event `pull_request` menjalankan workflow dan skrip dari cabang PR itu sendiri. Akibatnya PR yang mengubah `.github/` atau `skrip/ci/` bisa melemahkan pemeriksaannya sendiri dan tetap lulus.
+  - Dengan `CODEOWNERS`, perubahan di dua folder itu wajib disetujui salah satu pemiliknya. GitHub membaca berkas ini dari cabang tujuan, jadi PR tidak bisa mencoret pemiliknya sendiri.
+  - **Pemilik kedua dipilih Dion** sebelum langkah 6, dari anggota yang punya akses tulis.
+    - Pemilik kedua wajib ada, karena GitHub tidak menghitung persetujuan dari penulis PR.
+    - Tanpa pemilik kedua, PR Dion sendiri, termasuk yang ditulis AI atas akun Dion, tidak akan pernah bisa di-merge.
+  - Isi `CODEOWNERS` persis seperti ini, dengan `<anggota-kedua>` diganti:
+
+```
+# Gerbang CI: perubahan di sini bisa melemahkan pemeriksaan PR yang membawanya,
+# jadi wajib disetujui salah satu pemilik (rencana CI/CD Task 4 langkah 2).
+/.github/ @Diyoncrz18 @<anggota-kedua>
+/skrip/ci/ @Diyoncrz18 @<anggota-kedua>
+```
 
 - [ ] **Step 3: Perbarui `05` bagian 14.**
   - Ganti kalimat "Perubahan dokumen kecil boleh langsung di-commit ke `development`." dengan: "Perubahan dokumen tanpa issue memakai cabang `dok-<ringkas>` dan PR berjudul `docs: ...`. Tidak ada commit langsung ke `development` atau `main`."
@@ -481,6 +497,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     - satu anggota lain yang bukan pengirim commit terakhir menyetujuinya
     - Persetujuan gugur bila ada commit baru.
     - Label `tanpa-uji` hanya dipasang peninjau.
+    - PR yang mengubah `.github/` atau `skrip/ci/` juga wajib disetujui salah satu pemilik di `.github/CODEOWNERS`.
   - Di butir **Tinjauan**, rujuk bagian "Untuk peninjau" di templat PR.
 
 - [ ] **Step 4: Perbarui `AGENTS.md`.**
@@ -503,6 +520,10 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 - [ ] **Step 8: Verifikasi.**
   - Run: `gh api repos/Diyoncrz18/Recourse/rules/branches/development --jq '[.[].type]'`
     Expected: memuat `deletion`, `non_fast_forward`, `pull_request`, dan `required_status_checks`. Ulangi untuk `main`.
+  - Run: `gh api repos/Diyoncrz18/Recourse/rules/branches/development --jq '.[] | select(.type=="pull_request") | .parameters.require_code_owner_review'`
+    Expected: `true`. Ulangi untuk `main`.
+  - Run: `gh api repos/Diyoncrz18/Recourse/codeowners/errors --jq '.errors | length'`
+    Expected: `0`. Bila lebih, nama pemilik salah atau pemilik tidak punya akses tulis.
   - Buka PR uji dari cabang `dok-uji-ruleset` yang mengubah satu kalimat di `docs/`.
     Run: `gh pr view <nomor> --json mergeStateStatus --jq .mergeStateStatus`
     Expected: `BLOCKED` sebelum ada persetujuan.
