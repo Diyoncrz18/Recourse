@@ -6,17 +6,17 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 19 Desember 2026, sesudah #11 selesai di PR #71. PR itu menunggu tinjauan dan merge ke `development`.
+Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11) dan PR #76 (#74) di-merge ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir diselesaikan:** #11 lewat PR #71 (19 Desember), menunggu tinjauan dan merge, lalu ditutup manual. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** sesudah PR #71 di-merge dan #11 ditutup: #12 (kode), #13 (kode, `inti`), #14 (kode), #15 (kode, `inti`), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir diselesaikan:** #74 lewat PR #76 dan #11 lewat PR #71 (21 Desember), keduanya sudah di `development` dan belum naik ke produksi. Kedua issue masih terbuka dan ditutup manual, karena `Closes #n` baru berlaku saat masuk `main`. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue yang siap dikerjakan:** #12 (kode), #13 (kode, `inti`), #14 (kode), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** #11 (Dion), menunggu tinjauan PR #71
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11, bukan `inti`) perlu dibaca satu anggota lain sebelum merge: [ISI: nama peninjau]
+- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat, #72 lewat PR #78 dan #73 lewat PR #77 menunggu tinjauan, dan #75 menunggu #72 sampai #74 serta persetujuan Dion untuk langkah 7
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11) dan PR #76 (#74) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -25,6 +25,7 @@ Diperbarui terakhir: 19 Desember 2026, sesudah #11 selesai di PR #71. PR itu men
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
+  - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
@@ -67,6 +68,15 @@ Diperbarui terakhir: 19 Desember 2026, sesudah #11 selesai di PR #71. PR itu men
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #74 Uji asap build produksi di atas PostgreSQL (20 Desember 2026)
+
+- **PR:** #76, dikerjakan oleh Dion, dengan bantuan AI: ya, skrip, workflow, dan catatannya ditulis sesi pelaksana AI
+- **Sekarang berfungsi:** job `uji-asap` menjalankan build produksi di atas `postgres:17` sementara, lalu `npx tsx skrip/ci/asap.ts <alamat>` memanggil `/api/kesehatan`, `/`, dan siklus toko PasarSim (buat, jam T0, 150 pesanan, pelacakan A1128, ganti rugi A1100, hapus, lalu kunci lama ditolak 401). Workflow `Asap produksi` memanggil kasus baca yang sama ke `URL_PRODUKSI` sesudah push ke `main`, lewat `workflow_dispatch`, dan setiap hari pukul 08.00 WIB.
+- **Keputusan saat mengerjakan:** alamat disusun dengan `new URL(jalur, dasar)`, supaya garis miring di akhir alamat dasar tidak menghasilkan `//`. Galat `fetch` dicetak beserta `cause`-nya, karena pesan utamanya hanya "fetch failed". Aksi dikunci ke `actions/checkout` v7.0.1 dan `actions/setup-node` v7.2.0.
+- **Beda dari rencana:** tidak ada. `KASUS_PASARSIM` (langkah 2 Task 3) ditulis saat PR #76 di-rebase sesudah PR #71 di-merge (21 Desember).
+- **Jebakan:** port 9 ada di daftar port yang diblokir `fetch` Node, jadi `asap.ts http://127.0.0.1:9` gagal dengan `bad port` tanpa mencoba menyambung. `asap.ts` dijalankan `tsx` sebagai CommonJS, jadi pintu masuknya `require.main === module`. Jangan jalankan uji asap ke server lokal yang memuat `.env.local`, karena isinya basis data produksi.
+- **Sisa:** `asap-produksi` baru bisa dicoba sesudah rilis ke `main` dan sesudah `URL_PRODUKSI` diisi (#75 langkah 7). Pemicu `schedule` hanya jalan dari cabang default.
 
 ### #11 PasarSim: toko, otentikasi, jam, dan API baca (19 Desember 2026)
 

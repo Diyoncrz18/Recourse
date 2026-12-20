@@ -365,11 +365,11 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 - Skrip keluar dengan kode 1 bila ada yang gagal.
 - Setiap `fetch` memakai `AbortSignal.timeout(10_000)`.
 
-- [ ] **Step 1: Tulis `KASUS_BACA`.**
+- [x] **Step 1: Tulis `KASUS_BACA`.**
   - `GET /api/kesehatan` dijawab 200 dengan badan `{ ok: true, db: true }`.
   - `GET /` dijawab 200.
 
-- [ ] **Step 2: Tulis `KASUS_PASARSIM`, bila PR #71 sudah di-merge ke `development`.** Isinya satu kasus "PasarSim: buat, baca, hapus toko simulasi", berurutan. Angkanya dari `02` bagian 6:
+- [x] **Step 2: Tulis `KASUS_PASARSIM`, bila PR #71 sudah di-merge ke `development`.** Isinya satu kasus "PasarSim: buat, baca, hapus toko simulasi", berurutan. Angkanya dari `02` bagian 6:
   1. `POST /sim/api/v1/toko` dengan `X-PasarSim-Admin` dijawab 201. `kunci_api` cocok dengan `^ps_[0-9a-f]{48}$`.
   2. `GET /sim/api/v1/jam` dengan kunci itu menjawab `sekarang` yang sama dengan `2026-12-01T09:00:00+07:00`.
   3. `GET /sim/api/v1/pesanan` berisi 150 baris.
@@ -380,11 +380,13 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 
   Bila PR #71 belum di-merge, `KASUS_PASARSIM` berisi daftar kosong. Tulis hal itu sebagai sisa di catatan progres.
 
-- [ ] **Step 3: Pastikan skrip gagal tanpa server.**
+  Dikerjakan 21 Desember 2026 di PR #76 sesudah PR #71 di-merge, sebagai satu kasus berurutan dengan ketujuh pemeriksaan di atas.
+
+- [x] **Step 3: Pastikan skrip gagal tanpa server.**
   Run: `npx tsx skrip/ci/asap.ts http://127.0.0.1:9`
   Expected: keluar dengan kode 1, dan setiap kasus tercetak `GAGAL`.
 
-- [ ] **Step 4: Tulis `.github/workflows/asap.yml`.**
+- [x] **Step 4: Tulis `.github/workflows/asap.yml`.**
   - `name: Uji asap`, pemicunya sama dengan `ci.yml`.
   - Job `uji-asap` memakai layanan `postgres:17` (`POSTGRES_PASSWORD: postgres`, `POSTGRES_DB: recourse`, port 5432, opsi `--health-cmd pg_isready`).
   - Variabel job:
@@ -402,7 +404,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     8. `npx tsx skrip/ci/asap.ts http://localhost:3000`
     9. Dengan `if: failure()`, cetak `server.log`.
 
-- [ ] **Step 5: Tulis `.github/workflows/asap-produksi.yml`.** Pemeriksaan ini tidak wajib di ruleset.
+- [x] **Step 5: Tulis `.github/workflows/asap-produksi.yml`.** Pemeriksaan ini tidak wajib di ruleset.
   - `name: Asap produksi`.
   - Pemicu:
     - `push` ke `main`
@@ -413,15 +415,15 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
   - Lalu jalankan `npx tsx skrip/ci/asap.ts "$URL_PRODUKSI"` tanpa `PASARSIM_ADMIN_KEY`, jadi hanya `KASUS_BACA` yang jalan.
   - Tambah komentar `# jalan pintas: belum memastikan deploy yang diperiksa adalah commit ini, ganti bila /api/kesehatan memuat versi`.
 
-- [ ] **Step 6: Jalankan semua pemeriksaan dan tulis catatan.**
+- [x] **Step 6: Jalankan semua pemeriksaan dan tulis catatan.**
   - Jalankan `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build`. Expected: semuanya bersih.
   - Tulis catatan progres, log AI, dan centang langkah. Di "Yang belum dicek", tulis bahwa `asap-produksi` baru bisa dicoba sesudah rilis ke `main` dan sesudah `URL_PRODUKSI` diisi.
 
-- [ ] **Step 7: Commit, push, dan buka PR ke `development`.**
+- [x] **Step 7: Commit, push, dan buka PR ke `development`.**
   - Judul: `build: uji asap build produksi di atas PostgreSQL`.
   - Badan memuat `Closes #74`.
 
-- [ ] **Step 8: Periksa hasil di GitHub.**
+- [x] **Step 8: Periksa hasil di GitHub.**
   Run: `gh pr checks <nomor PR>`
   Expected: `uji-asap` lulus. Bila gagal, baca `gh run view <id> --log-failed` (termasuk isi `server.log`), perbaiki, lalu push lagi.
 

@@ -1,0 +1,67 @@
+# Rencana CI/CD ketat Task 3: build produksi dijalankan di atas PostgreSQL sungguhan, lalu endpoint-nya dipanggil.
+# Tanpa rahasia repo: basis datanya layanan sementara di job ini, dan kuncinya dibuat acak.
+name: Uji asap
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-asap-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uji-asap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: recourse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/recourse
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/recourse
+      APP_URL: http://localhost:3000
+      PASARSIM_URL: http://localhost:3000/sim/api/v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Buat kunci acak
+        run: |
+          echo "PASARSIM_ADMIN_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "WEBHOOK_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm run db:migrasi
+      - run: npx tsx skrip/benih-aturan.ts
+      - run: npm run build
+      - name: Nyalakan server
+        run: npm run start > server.log 2>&1 &
+      - name: Tunggu server
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/api/kesehatan > /dev/null && exit 0
+            sleep 1
+          done
+          echo "::error::Server tidak menjawab /api/kesehatan dalam 60 detik. Lihat server.log di langkah terakhir."
+          exit 1
+      - run: npx tsx skrip/ci/asap.ts http://localhost:3000
+      - name: Cetak server.log
+        if: failure()
+        run: cat server.log
