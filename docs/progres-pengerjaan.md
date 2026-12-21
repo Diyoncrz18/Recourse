@@ -10,7 +10,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #13 menambahkan detektor paket hilang. Sebelumnya #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue terakhir ditutup:** #13 lewat PR #80 menambahkan detektor paket hilang. Sebelumnya #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
 - **Issue yang siap dikerjakan:** #14 (kode) dan #54 (keputusan). #17 menunggu #14 dan #15. #18 memerlukan #17, #19 memerlukan #18. #21 menunggu #15 dan #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
@@ -26,7 +26,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #12 lewat PR #79 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
-  - Dari #13 tersedia `deteksiPaketHilang` dan `TemuanKasus` di `src/inti/detektor.ts`. `tests/bantuan/benih.ts` menyiapkan data sesuai bentuk respons API seller.
+  - Dari #13 lewat PR #80 tersedia `deteksiPaketHilang` dan `TemuanKasus` di `src/inti/detektor.ts`. `tests/bantuan/benih.ts` menyiapkan data sesuai bentuk respons API seller.
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
@@ -76,7 +76,7 @@ Terbaru di atas.
 
 ### #13 Detektor paket hilang (22 Desember 2026)
 
-- **PR:** cabang `issue-13-detektor-paket-hilang`, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
+- **PR:** #80, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
 - **Sekarang berfungsi:** dari 150 pesanan di T0, detektor menemukan tiga kasus terbuka senilai Rp634.000 dan tiga kasus hangus senilai Rp313.000. Totalnya Rp947.000 sesuai `02` bagian 6.4.
 - **Keputusan saat mengerjakan:** detektor menyusun himpunan nomor yang sudah mendapat ganti rugi. Paket dengan status `hilang` tidak perlu menunggu ambang macet. Nilai dan tenggat memakai aturan bersama.
 - **Beda dari rencana:** tipe temuan mengambil kolom dari `BarisKasus` lewat impor tipe. Bantuan uji memakai skema Zod respons agar penanda internal `macet` dan daftar foto tidak ikut. Urutan pesanan dan pencairan mengikuti API sesuai catatan Task 8.
