@@ -27,9 +27,11 @@ async function putuskanYangMenunggu({ tx, toko, sekarang, pesanan }: Pemajuan) {
     const putusan = putuskanKlaim({ ...klaim, jenis: 'paket_hilang' }, pesanan, dibayar, aturan);
     return { klaim, putusan };
   });
-  await catatPutusan(tx, toko, sekarang, daftar);
-  return menunggu.map((k) => kejadian(toko, sekarang,
-    k.status_banding === 'menunggu' ? 'banding.diputuskan' : 'klaim.diputuskan', { id_klaim: k.id }));
+  await catatPutusan({ tx, toko, sekarang, daftar });
+  return menunggu.map((k) => kejadian({
+    toko, sekarang, data: { id_klaim: k.id },
+    jenis: k.status_banding === 'menunggu' ? 'banding.diputuskan' : 'klaim.diputuskan',
+  }));
 }
 
 async function kembalikanDanaRetur({ tx, toko, sekarang, pesanan }: Pemajuan) {
@@ -46,7 +48,7 @@ async function kembalikanDanaRetur({ tx, toko, sekarang, pesanan }: Pemajuan) {
       keterangan: 'Pengembalian dana retur', dicatat_pada: r.tenggat,
     };
   }));
-  return lewat.map((r) => kejadian(toko, sekarang, 'retur.diterima_otomatis', { id_retur: r.id }));
+  return lewat.map((r) => kejadian({ toko, sekarang, jenis: 'retur.diterima_otomatis', data: { id_retur: r.id } }));
 }
 
 async function majukanPengiriman({ tx, toko, sebelum, sekarang, pesanan }: Pemajuan) {
@@ -115,6 +117,6 @@ export async function majukanJam(db: Db, toko: string, jam = 24): Promise<Kejadi
     const retur = await kembalikanDanaRetur(langkah);
     await majukanPengiriman(langkah);
     await tambahPesanan(langkah);
-    return [...klaim, ...retur, kejadian(toko, sekarang, 'jam.maju', {})];
+    return [...klaim, ...retur, kejadian({ toko, sekarang, jenis: 'jam.maju', data: {} })];
   });
 }

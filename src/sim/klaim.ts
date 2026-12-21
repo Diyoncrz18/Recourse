@@ -38,10 +38,10 @@ export function ikutJamToko<T>(
   });
 }
 
-export function kejadian(
-  simTokoId: string, sekarang: Date, jenis: KejadianWebhook['jenis'], data: KejadianWebhook['data'],
-): KejadianWebhook {
-  return { id: randomUUID(), sim_toko_id: simTokoId, waktu_sim: sekarang.toISOString(), jenis, data };
+type KejadianToko = Pick<KejadianWebhook, 'jenis' | 'data'> & { toko: string; sekarang: Date };
+
+export function kejadian({ toko, sekarang, jenis, data }: KejadianToko): KejadianWebhook {
+  return { id: randomUUID(), sim_toko_id: toko, waktu_sim: sekarang.toISOString(), jenis, data };
 }
 
 // Panel boleh memaksakan hasil. Keputusan otomatis tetap tunduk pada plafon di 03 bagian C.3.
@@ -113,13 +113,13 @@ async function bayarKlaim(db: Db, simTokoId: string, daftar: BarisKlaim[]) {
 }
 
 // Semua pemanggil mengunci baris toko sampai perubahan status dan pencairan selesai bersama.
-export async function catatPutusan(
-  tx: Db, simTokoId: string, sekarang: Date, daftar: PerubahanKlaim[],
-): Promise<BarisKlaim[]> {
+export async function catatPutusan({ tx, toko, sekarang, daftar }: {
+  tx: Db; toko: string; sekarang: Date; daftar: PerubahanKlaim[];
+}): Promise<BarisKlaim[]> {
   if (!daftar.length) return [];
   const hasil = daftar.map((p) => hasilAkhir(p, sekarang));
   const bayar = hasil.filter((k) => k.status === 'disetujui');
-  if (bayar.length) await bayarKlaim(tx, simTokoId, bayar);
+  if (bayar.length) await bayarKlaim(tx, toko, bayar);
   // Satu kueri untuk seluruh keputusan toko, tanpa menimpa data pengajuan dan bukti.
   const nilai = hasil.map((k) => sql`(${k.id}::uuid, ${k.status}::text, ${k.nilai_disetujui}::integer,
     ${k.alasan_keputusan}::text, ${k.status_banding}::text)`);
@@ -127,6 +127,6 @@ export async function catatPutusan(
     status: sql`hasil.status`, nilai_disetujui: sql`hasil.nilai`, alasan_keputusan: sql`hasil.alasan`,
     status_banding: sql`hasil.banding`, diputuskan_pada: sekarang,
   }).from(sql`(values ${sql.join(nilai, sql`, `)}) as hasil(id, status, nilai, alasan, banding)`)
-    .where(and(eq(simKlaim.sim_toko_id, simTokoId), eq(simKlaim.id, sql`hasil.id`)));
+    .where(and(eq(simKlaim.sim_toko_id, toko), eq(simKlaim.id, sql`hasil.id`)));
   return hasil;
 }

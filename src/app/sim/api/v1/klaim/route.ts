@@ -1,15 +1,15 @@
-import { GalatApi, jawabGalat, jawabJson } from '@/bersama/galat';
+import { jawabGalat, jawabJson } from '@/bersama/galat';
 import { SkemaBadanKlaim } from '@/bersama/tipe-pasar';
 import { db } from '@/db/klien';
+import { bacaBadan } from '@/sim/badan';
 import { tokoDariKunci } from '@/sim/otentikasi';
 import { buatKlaim } from '@/sim/repo-sim';
 
 export async function POST(req: Request) {
   try {
     const toko = await tokoDariKunci(db, req);
-    const badan = SkemaBadanKlaim.safeParse(await req.json().catch(() => undefined));
-    if (!badan.success) throw new GalatApi(422, 'BADAN_TIDAK_SAH', 'Badan permintaan tidak sah.');
-    const { klaim, baru } = await buatKlaim(db, toko.id, badan.data);
+    const badan = await bacaBadan(req, SkemaBadanKlaim);
+    const { klaim, baru } = await buatKlaim(db, toko.id, badan);
     return jawabJson(klaim, baru ? 201 : 200);
   } catch (e) {
     return jawabGalat(e);

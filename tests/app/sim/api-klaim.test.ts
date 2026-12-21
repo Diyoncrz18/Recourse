@@ -20,7 +20,7 @@ const konteks = (id: string) => ({ params: Promise.resolve({ id }) });
 function permintaan(badan?: unknown, kunci = toko.kunci_api, method = 'POST') {
   return new Request('http://uji.local/sim/api/v1/klaim', {
     method, headers: { Authorization: 'Bearer ' + kunci, 'Content-Type': 'application/json' },
-    body: typeof badan === 'string' ? badan : JSON.stringify(badan),
+    body: typeof badan === 'string' || badan instanceof ArrayBuffer ? badan : JSON.stringify(badan),
   });
 }
 const kirim = (badan: unknown = badanKlaim) => buat(permintaan(badan));
@@ -122,6 +122,36 @@ test('karakter nol pada teks dan bukti ditolak sebelum ditulis ke PostgreSQL', a
   await tolak(id);
   await galat(banding(permintaan({ ...bandingBaru, bukti: [{ jenis: 'resi', nama: 'a\0b' }] }),
     konteks(id)), 422, 'BADAN_TIDAK_SAH');
+});
+
+function utf8Rusak(badan: unknown) {
+  const bita = new TextEncoder().encode(JSON.stringify(badan));
+  bita[bita.indexOf('!'.charCodeAt(0))] = 0xff;
+  return bita.buffer;
+}
+
+test('bita UTF-8 yang rusak tidak boleh mengambil kunci idempotensi milik karakter pengganti', async () => {
+  await galat(kirim(utf8Rusak({ ...badanKlaim, kunci_idempotensi: 'k!1' })), 422, 'BADAN_TIDAK_SAH');
+  expect((await kirim({ ...badanKlaim, kunci_idempotensi: 'k\ufffd1' })).status).toBe(201);
+});
+
+test('banding dengan bita UTF-8 yang rusak tidak mengubah klaim', async () => {
+  const { id } = await baru();
+  await tolak(id);
+  const badan = utf8Rusak({ ...bandingBaru, teks: 'Tinjau!' });
+  await galat(banding(permintaan(badan), konteks(id)), 422, 'BADAN_TIDAK_SAH');
+  expect((await (await baca(permintaan(), konteks(id))).json()).status_banding).toBe('tidak_ada');
+});
+
+test.each(['pembatalan', 'penerimaan'])('%s menolak badan yang hanya berisi BOM', async (aksi) => {
+  const { id } = await baru();
+  const menerima = aksi === 'penerimaan';
+  if (menerima) await tawar(id);
+  const jalankan = menerima ? terima : batal;
+  await galat(jalankan(permintaan('\ufeff'), konteks(id)), 422, 'BADAN_TIDAK_SAH');
+  expect(await cair()).toHaveLength(0);
+  expect((await (await baca(permintaan(), konteks(id))).json()).status)
+    .toBe(menerima ? 'ditawar_sebagian' : 'menunggu');
 });
 
 test('badan tak terduga tidak boleh membatalkan klaim atau menerima tawaran', async () => {

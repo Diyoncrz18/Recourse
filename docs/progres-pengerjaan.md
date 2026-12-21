@@ -10,7 +10,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #12 masuk ke `development`
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #12 melengkapi API klaim dan pemajuan jam. Sebelumnya #73 lewat PR #77, #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember). Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue terakhir ditutup:** #12 lewat PR #79 melengkapi API klaim dan pemajuan jam. Sebelumnya #73 lewat PR #77, #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember). Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
 - **Issue yang siap dikerjakan:** #13 (kode `inti`), #14 (kode) dan #54 (keputusan). #14 membutuhkan rute #12 sesuai Task 9. #17 menunggu #13, #14 dan #15. #18 memerlukan #17, #19 memerlukan #18. #21 menunggu #15 dan #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
@@ -25,7 +25,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #12 masuk ke `development`
   - Dari #9 lewat PR #67: rumus ganti rugi paket hilang di `src/bersama/aturan.ts` (dipakai Recourse dan PasarSim), serta rincian nilai, sisa jam, dan cek tenggat di `src/inti/kalkulator.ts`
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
-  - Dari #12 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
+  - Dari #12 lewat PR #79 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
@@ -75,12 +75,12 @@ Terbaru di atas.
 
 ### #12 PasarSim, klaim dan jam simulasi (22 Desember 2026)
 
-- **PR:** cabang `issue-12-klaim-pasarsim`, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
+- **PR:** #79, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
 - **Sekarang berfungsi:** pengajuan, pembacaan, pembatalan, penerimaan tawaran, dan banding. Saat jam maju, PasarSim memutuskan klaim, mencatat pembayaran dan retur kedaluwarsa, lalu memperbarui pengiriman dan pesanan.
 - **Keputusan saat mengerjakan:** satu transaksi mengunci baris toko dulu, baru membaca jam. Penilaian banding memakai waktu pengajuan asli. Klaim gabungan mencairkan nilai per nomor seperti di `03` bagian C.3.
 - **Beda dari rencana:** fungsi transaksi dan pembayaran bersama dipisahkan ke `src/sim/klaim.ts`. Galat 404 klaim dan aturan beberapa nomor diperjelas di `03`. Tiga pesanan ditambahkan per hari simulasi penuh.
-- **Jebakan:** mengunci jam sebelum baris toko memicu 40P01 saat penghapusan toko berimpit dengan pencairan. Terbukti di PostgreSQL 17 dengan dua koneksi. Uji HTTP lokal juga menjalankan delapan permintaan serentak per tindakan tanpa pembayaran ganda.
-- **Sisa:** pengiriman kejadian di #18, tombol panel di #19. Pengujian memakai basis data lokal terpisah dari produksi.
+- **Jebakan:** mengunci jam sebelum baris toko memicu 40P01 saat penghapusan toko berimpit dengan pencairan. Terbukti di PostgreSQL 17 dengan dua koneksi. Uji HTTP lokal juga menjalankan delapan permintaan serentak per tindakan tanpa pembayaran ganda. Periksa bita permintaan sebelum membaca teks. `req.json()` menyamakan kunci yang rusak dengan karakter pengganti dan `req.text()` menyembunyikan BOM.
+- **Sisa:** pengiriman kejadian di #18, tombol panel di #19. Pengujian memakai basis data lokal terpisah dari produksi. Tinjauan oleh anggota tim lain belum tercatat.
 
 ### #73 Gerbang alur PR sesuai aturan cabang dan definisi selesai (20 Desember 2026)
 

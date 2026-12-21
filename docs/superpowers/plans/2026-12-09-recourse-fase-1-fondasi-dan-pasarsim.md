@@ -1005,7 +1005,7 @@ export function majukanJam(db: Db, simTokoId: string, jam?: number): Promise<Kej
 
 `putuskanKlaim` hanya menangani `paket_hilang`. Klaim selisih berat dipotong (#22).
 
-Catatan pelaksanaan #12. `src/sim/klaim.ts` menyatukan penguncian toko, hasil panel, dan penulisan putusan beserta pencairannya. Fungsi publik tetap di `repo-sim.ts`. `putuskanKlaim` cukup membaca nomor dan jenis pencairan. Uji memakai `tests/bantuan/klaim-sim.ts`. Aturan beberapa nomor, banding, dan galat 404 klaim dijelaskan di `03` bagian B, C, dan F. Perilaku jam selain 24 jam ada di `02` bagian 7.
+Catatan pelaksanaan #12. `src/sim/klaim.ts` menyatukan penguncian toko, hasil panel, dan penulisan putusan beserta pencairannya. Fungsi publik tetap di `repo-sim.ts`. `putuskanKlaim` cukup membaca nomor dan jenis pencairan. `src/sim/badan.ts` memeriksa UTF-8 dan panjang badan sebelum memproses klaim dan banding. Uji memakai `tests/bantuan/klaim-sim.ts`. Aturan beberapa nomor, banding, dan galat 404 klaim dijelaskan di `03` bagian B, C, dan F. Perilaku jam selain 24 jam ada di `02` bagian 7.
 
 - [x] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
 

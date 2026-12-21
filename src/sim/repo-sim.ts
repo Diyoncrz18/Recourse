@@ -151,7 +151,8 @@ export function buatKlaim(db: Db, toko: string, b: BadanKlaim): Promise<{ klaim:
 }
 
 function denganKlaim<T>(
-  db: Db, toko: string, id: string, aksi: (tx: Db, k: BarisKlaim, sekarang: Date) => Promise<T>,
+  { db, toko, id }: { db: Db; toko: string; id: string },
+  aksi: (tx: Db, k: BarisKlaim, sekarang: Date) => Promise<T>,
 ): Promise<T> {
   return ikutJamToko(db, toko, async (tx, sekarang) => {
     const k = await barisKlaim(tx, toko, id);
@@ -161,7 +162,7 @@ function denganKlaim<T>(
 }
 
 export function batalkanKlaim(db: Db, toko: string, id: string): Promise<Klaim> {
-  return denganKlaim(db, toko, id, async (tx, k) => {
+  return denganKlaim({ db, toko, id }, async (tx, k) => {
     if (k.status === 'dibatalkan') return keKlaim(k);
     if (k.status !== 'menunggu') {
       throw new GalatApi(409, 'KLAIM_SUDAH_DIPUTUSKAN', 'Klaim sudah diputuskan dan tidak bisa dibatalkan.');
@@ -172,20 +173,19 @@ export function batalkanKlaim(db: Db, toko: string, id: string): Promise<Klaim> 
 }
 
 export function terimaTawaran(db: Db, toko: string, id: string): Promise<Klaim> {
-  return denganKlaim(db, toko, id, async (tx, k, sekarang) => {
+  return denganKlaim({ db, toko, id }, async (tx, k, sekarang) => {
     if (k.status === 'disetujui') return keKlaim(k);
     if (k.status !== 'ditawar_sebagian') {
       throw new GalatApi(409, 'TIDAK_ADA_TAWARAN', 'Tidak ada tawaran sebagian untuk diterima.');
     }
-    const [hasil] = await catatPutusan(tx, toko, sekarang, [{
-      klaim: k, putusan: { status: 'disetujui', nilai_disetujui: k.nilai_disetujui, alasan: null },
-    }]);
+    const putusan = { status: 'disetujui' as const, nilai_disetujui: k.nilai_disetujui, alasan: null };
+    const [hasil] = await catatPutusan({ tx, toko, sekarang, daftar: [{ klaim: k, putusan }] });
     return keKlaim(hasil);
   });
 }
 
 export function ajukanBanding(db: Db, toko: string, id: string, b: BadanBanding): Promise<Klaim> {
-  return denganKlaim(db, toko, id, async (tx, k) => {
+  return denganKlaim({ db, toko, id }, async (tx, k) => {
     if (k.status_banding === 'menunggu') return keKlaim(k);
     if (k.status !== 'ditolak' || k.status_banding !== 'tidak_ada') {
       throw new GalatApi(409, 'BANDING_TIDAK_BERLAKU', 'Banding hanya berlaku sekali untuk klaim yang ditolak.');
@@ -199,9 +199,9 @@ export function ajukanBanding(db: Db, toko: string, id: string, b: BadanBanding)
 }
 
 export function terapkanPutusan(db: Db, toko: string, id: string, p: PilihanPanel): Promise<KejadianWebhook> {
-  return denganKlaim(db, toko, id, async (tx, k, sekarang) => {
-    await catatPutusan(tx, toko, sekarang, [{ klaim: k, putusan: putusanPanel(k, p) }]);
+  return denganKlaim({ db, toko, id }, async (tx, k, sekarang) => {
+    await catatPutusan({ tx, toko, sekarang, daftar: [{ klaim: k, putusan: putusanPanel(k, p) }] });
     const jenis = k.status_banding === 'menunggu' ? 'banding.diputuskan' : 'klaim.diputuskan';
-    return kejadian(toko, sekarang, jenis, { id_klaim: id });
+    return kejadian({ toko, sekarang, jenis, data: { id_klaim: id } });
   });
 }
