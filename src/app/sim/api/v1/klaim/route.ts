@@ -1,7 +1,7 @@
+import { bacaBadan } from '@/bersama/badan';
 import { jawabGalat, jawabJson } from '@/bersama/galat';
 import { SkemaBadanKlaim } from '@/bersama/tipe-pasar';
 import { db } from '@/db/klien';
-import { bacaBadan } from '@/sim/badan';
 import { tokoDariKunci } from '@/sim/otentikasi';
 import { buatKlaim } from '@/sim/repo-sim';
 

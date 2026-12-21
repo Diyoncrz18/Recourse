@@ -43,8 +43,12 @@ export async function buatToko(
     await tx.insert(simJam).values({ sim_toko_id: t.id, sekarang: T0_BAWAAN });
     await isiBenih(tx, t.id);
     return t.id;
+  }).catch(() => {
+    // Galat Drizzle memuat parameter INSERT, termasuk hash kunci dan token panel.
+    throw new Error('Gagal menyimpan toko simulasi dan data benih.');
   });
-  return { sim_toko_id: simTokoId, kunci_api: kunciApi, url_panel: `${appUrl}/pasarsim/masuk?token=${tokenPanel}` };
+  const urlPanel = appUrl.replace(/\/+$/, '') + '/pasarsim/masuk?token=' + tokenPanel;
+  return { sim_toko_id: simTokoId, kunci_api: kunciApi, url_panel: urlPanel };
 }
 
 // Kunci API dan token panel tidak diganti, jadi Recourse tetap tersambung sesudah reset.

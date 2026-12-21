@@ -52,7 +52,7 @@ export const SkemaRetur = z.object({
 export type Retur = z.infer<typeof SkemaRetur>;
 
 export const SkemaKlaim = z.object({
-  id: z.string(),
+  id: z.uuid(),
   jenis: z.literal('paket_hilang'),
   nomor_pesanan: z.array(z.string()),
   nilai_diminta: rupiah,
@@ -81,6 +81,22 @@ export const SkemaBadanKlaim = z.strictObject({
 }).refine((b) => b.nilai_diminta >= b.nomor_pesanan.length);
 export type BadanKlaim = z.infer<typeof SkemaBadanKlaim>;
 
+// B.3. Hanya jawaban 201 terikat pada isi pengajuan baru. Kunci lama mengembalikan klaim yang pernah disimpan.
+export function buatSkemaKlaimBaru(b: BadanKlaim) {
+  return SkemaKlaim.refine((k) => {
+    const nomor = new Set(k.nomor_pesanan);
+    return k.status === 'menunggu' && k.status_banding === 'tidak_ada' && k.nilai_diminta === b.nilai_diminta
+      && k.diputuskan_pada === null && k.nilai_disetujui === null && k.alasan_keputusan === null
+      && nomor.size === k.nomor_pesanan.length && nomor.size === b.nomor_pesanan.length
+      && b.nomor_pesanan.every((n) => nomor.has(n));
+  });
+}
+
+export const SkemaKlaimDibatalkan = SkemaKlaim.refine((k) => k.status === 'dibatalkan');
+export const SkemaKlaimDisetujui = SkemaKlaim.refine((k) =>
+  k.status === 'disetujui' && k.nilai_disetujui !== null && k.nilai_disetujui > 0);
+export const SkemaBandingDiajukan = SkemaKlaim.refine((k) => k.status === 'ditolak' && k.status_banding === 'menunggu');
+
 export const SkemaBadanBanding = z.strictObject({
   teks: teksKlaim.trim().min(1),
   bukti: SkemaBadanKlaim.shape.bukti,
@@ -89,11 +105,30 @@ export type BadanBanding = z.infer<typeof SkemaBadanBanding>;
 
 export const SkemaAlasanPenolakan = teksKlaim.trim().min(5).max(300);
 
+// B.3: jawaban yang dibungkus oleh API seller.
+export const SkemaJam = z.object({ sekarang: waktu });
+export const SkemaDaftarPesanan = z.object({ data: z.array(SkemaPesanan) });
+export const SkemaDaftarPelacakan = z.object({ data: z.array(SkemaBarisPelacakan) });
+export const SkemaDaftarPencairan = z.object({ data: z.array(SkemaBarisPencairan) });
+export const SkemaGalatPasar = z.object({ galat: z.object({ kode: z.string(), pesan: z.string() }) });
+
 // B.4: badan POST /toko di API admin.
 export const SkemaBadanToko = z.strictObject({
   nama: z.string().min(1),
   url_webhook: z.url({ protocol: /^https?$/ }),
 });
+
+export type BadanToko = z.infer<typeof SkemaBadanToko>;
+export const SkemaResetToko = z.object({ sim_toko_id: z.uuid() });
+export const SkemaTokoBaru = SkemaResetToko.extend({
+  kunci_api: z.string().regex(/^ps_[0-9a-f]{48}$/),
+  url_panel: z.url({ protocol: /^https?$/ }).refine((alamat) => {
+    const url = URL.parse(alamat);
+    if (!url || url.username || url.password || url.hash) return false;
+    return url.pathname === '/pasarsim/masuk' && /^\?token=[0-9a-f]{64}$/.test(url.search);
+  }),
+});
+export const SkemaTanpaIsi = z.undefined();
 
 export const SkemaKejadianWebhook = z.strictObject({
   id: z.uuid(),

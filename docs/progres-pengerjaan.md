@@ -6,12 +6,12 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`.
+Diperbarui terakhir: 22 Desember 2026. Posisi setelah #14 masuk ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #13 lewat PR #80 menambahkan detektor paket hilang. Sebelumnya #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
-- **Issue yang siap dikerjakan:** #14 (kode) dan #54 (keputusan). #17 menunggu #14 dan #15. #18 memerlukan #17, #19 memerlukan #18. #21 menunggu #15 dan #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
+- **Issue terakhir ditutup:** #14 lewat PR #81 menambahkan klien HTTP dan sesi demo. Sebelumnya #13 lewat PR #80, #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue yang siap dikerjakan:** #54 (keputusan). Di jalur kode MVP, #17 masih menunggu #15. #18 memerlukan #17, #19 memerlukan #18. #21 menunggu #15 dan #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
@@ -27,6 +27,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
   - Dari #12 lewat PR #79 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
   - Dari #13 lewat PR #80 tersedia `deteksiPaketHilang` dan `TemuanKasus` di `src/inti/detektor.ts`. `tests/bantuan/benih.ts` menyiapkan data sesuai bentuk respons API seller.
+  - Dari #14 lewat PR #81 tersedia 10 metode seller dan 3 fungsi admin di `src/layanan/pasar-klien.ts`, `tokoDariSesi`, `wajibToko`, `buatTokoDemo` serta `POST /api/demo` dan `POST /api/keluar`. Konfigurasi Recourse mulai dibaca di `src/layanan/lingkungan.ts`.
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
@@ -38,7 +39,7 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** klien dan sesi Recourse, sinkronisasi, dasbor, webhook, panel serta loop agen. Halaman awal masih bawaan Next.js.
+- **Belum ada:** sinkronisasi, dasbor, webhook, panel serta loop agen. Halaman awal masih bawaan Next.js. Tujuan `/dasbor` pada respons demo baru dibuat di #17.
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. M1 belum selesai pada 17 Desember, sehingga rencana mengarahkan tim untuk memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
@@ -73,6 +74,15 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #13 masuk ke `development`
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #14 Klien PasarSim dan sesi toko demo (22 Desember 2026)
+
+- **PR:** #81, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
+- **Sekarang berfungsi:** `POST /api/demo` membuat sepasang toko dan memasang cookie. Sesi sah mendapat 200 tanpa membuat toko lain. `POST /api/keluar` menghapus cookie sesi aktif. Uji HTTP memakai PostgreSQL 17 dan dua profil Chromium lokal.
+- **Keputusan saat mengerjakan:** waktu pembuatan dan batas 24 jam memakai satu pembacaan jam dinding. Server menolak sesi yang lewat batas. Jika konfirmasi transaksi hilang, periksa ulang pasangan dan token sesi. Hapus toko simulasi baru hanya bila penulisan gagal dan tidak ada pemilik.
+- **Beda dari rencana:** Task 9 memulai `lingkungan.ts` untuk variabel konfigurasi dan memindahkan pembaca badan ke `src/bersama/badan.ts`. Rute pengajuan, banding dan klien memeriksa UTF-8 dengan pembaca yang sama. Skema respons ditambahkan di `tipe-pasar.ts`.
+- **Jebakan:** galat kueri Drizzle dapat memuat token dan kunci. Layanan sesi dan pembuatan toko simulasi mengganti pesan sebelum mencatatnya. Pembuatan toko lewat HTTP tidak ikut batal ketika kueri lokal gagal. Uji kegagalan simpan memastikan jumlah toko di kedua sisi tetap.
+- **Sisa:** #17 menambah sinkronisasi di rute demo sebelum memasang cookie. #24 memasang bukti bawaan. #45 membatasi jumlah toko baru. #46 menghapus toko kedaluwarsa dan menambah login akun tetap serta reset. Tinjauan anggota tim lain belum tercatat.
 
 ### #13 Detektor paket hilang (22 Desember 2026)
 
