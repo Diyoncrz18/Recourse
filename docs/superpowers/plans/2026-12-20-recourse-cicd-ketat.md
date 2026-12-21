@@ -173,11 +173,11 @@ export function periksaAlur(pr: DataPr): Pelanggaran[];
 | `BERKAS_RAHASIA` | `issue`, `dok` | Tidak boleh ada berkas yang namanya diawali `.env`, kecuali `.env.example` (11) |
 | `VERSI_DEPENDENSI` | `issue`, `dok` | Setiap versi di `paket` cocok dengan `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$` (11) |
 | `ALASAN_DEPENDENSI` | `issue`, `dok` | Setiap nama di `paket` yang tidak ada di `paketDasar` harus disebut di bagian `## Dependensi baru` di badan (11) |
-| `TODO` | `issue`, `dok` | Baris baru di berkas `.ts` atau `.tsx` yang memuat `TODO` harus berbentuk `TODO(#<nomor>)` (13) |
+| `TODO` | `issue`, `dok` | Baris baru di berkas `src/**/*.ts` atau `src/**/*.tsx` yang memuat `TODO` harus berbentuk `TODO(#<nomor>)` (13). Uji dan skrip tidak diperiksa, karena di sana TODO bisa berupa data. |
 
 PR `rilis` hanya diperiksa `CABANG`, `JUDUL`, dan `TANDA_PISAH` pada judul dan badannya, karena isinya kumpulan PR yang sudah lolos.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/skrip/ci/alur.test.ts`.**
+- [x] **Step 1: Tulis uji yang gagal di `tests/skrip/ci/alur.test.ts`.**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -263,19 +263,19 @@ test('baris baru diambil dari diff beserta jalurnya, berkas biner dan berkas ter
 });
 ```
 
-- [ ] **Step 2: Jalankan uji dan lihat gagal.**
+- [x] **Step 2: Jalankan uji dan lihat gagal.**
   Run: `npx vitest run tests/skrip/ci/alur.test.ts`
   Expected: GAGAL karena `skrip/ci/alur` belum ada.
 
-- [ ] **Step 3: Tulis `skrip/ci/alur.ts`.** Isinya keempat fungsi dan semua tipe di Interfaces, dengan aturan dari tabel di atas.
+- [x] **Step 3: Tulis `skrip/ci/alur.ts`.** Isinya keempat fungsi dan semua tipe di Interfaces, dengan aturan dari tabel di atas.
   - Jumlah butir definisi selesai disimpan sebagai konstanta `JUMLAH_BUTIR_DEFINISI = 9`, dengan komentar rujukan ke `05` bagian 15.
   - Setiap `pesan` adalah satu kalimat yang menyebut cara memperbaikinya, misalnya `Badan PR belum memuat Closes #11.`
 
-- [ ] **Step 4: Jalankan uji dan lihat lulus.**
+- [x] **Step 4: Jalankan uji dan lihat lulus.**
   Run: `npx vitest run tests/skrip/ci/alur.test.ts`
   Expected: semua uji lulus.
 
-- [ ] **Step 5: Tulis pelari `skrip/ci/periksa-alur.ts`.** Pelari tidak punya logika aturan sendiri.
+- [x] **Step 5: Tulis pelari `skrip/ci/periksa-alur.ts`.** Pelari tidak punya logika aturan sendiri.
   - Baca `pull_request` dari berkas `GITHUB_EVENT_PATH`: `title`, `body` (null menjadi `''`), `base.ref`, `head.ref`, `labels[].name`, `base.sha`, dan `head.sha`.
   - Kumpulkan data git lewat `execFileSync`:
     - `git diff --name-status -M <base>...<head>`
@@ -286,14 +286,14 @@ test('baris baru diambil dari diff beserta jalurnya, berkas biner dan berkas ter
   - Untuk PR `issue`, jalankan `gh issue view <n> --json state --jq .state`. Hasil yang bukan `OPEN`, termasuk galat, ditambahkan sebagai pelanggaran `ISSUE`.
   - Cetak setiap pelanggaran sebagai `::error title=<kode>::<pesan>`, tulis daftarnya ke `GITHUB_STEP_SUMMARY`, lalu keluar dengan kode 1 bila ada pelanggaran.
 
-- [ ] **Step 6: Tulis `.github/workflows/alur-pr.yml` dan buat label.**
+- [x] **Step 6: Tulis `.github/workflows/alur-pr.yml` dan buat label.**
   - `name: Alur PR`.
   - Pemicu: `pull_request` ke `development` dan `main`, dengan tipe `opened`, `edited`, `synchronize`, `reopened`, `labeled`, `unlabeled`.
   - Izin: `contents: read`, `issues: read`, `pull-requests: read`.
   - Job `periksa-alur`: checkout dengan `fetch-depth: 0`, setup-node 24, `npm ci`, lalu `npx tsx skrip/ci/periksa-alur.ts` dengan `GH_TOKEN: ${{ github.token }}`.
   - Buat label `tanpa-uji`: `gh label create tanpa-uji --description "Perubahan src tanpa uji, disetujui peninjau" --color BFD4F2`.
 
-- [ ] **Step 7: Tulis `.github/pull_request_template.md` persis seperti ini.** Judul bagiannya dibaca `periksaAlur`, dan butir definisi selesainya disalin dari `05` bagian 15.
+- [x] **Step 7: Tulis `.github/pull_request_template.md` persis seperti ini.** Judul bagiannya dibaca `periksaAlur`, dan butir definisi selesainya disalin dari `05` bagian 15.
 
 ```markdown
 Closes #
@@ -331,16 +331,16 @@ Perintah yang dijalankan beserta hasilnya.
 <!-- PR yang menambah dependensi menambah bagian "## Dependensi baru" berisi nama dan alasannya (05 bagian 11). -->
 ```
 
-- [ ] **Step 8: Coba di PR ini sendiri.**
+- [x] **Step 8: Coba di PR ini sendiri.**
   - Buka PR (langkah 10). Pastikan `periksa-alur` jalan.
   - Selama kotak "Penulis bisa menjelaskan" belum dicentang, `periksa-alur` diharapkan gagal dengan kode `DEFINISI_SELESAI` saja.
   - Edit badan PR dengan perubahan kecil di luar daftar centang. Expected: `gh pr checks <nomor>` menunjukkan `periksa-alur` jalan lagi.
 
-- [ ] **Step 9: Jalankan semua pemeriksaan dan tulis catatan.**
+- [x] **Step 9: Jalankan semua pemeriksaan dan tulis catatan.**
   - Jalankan `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build`. Expected: semuanya bersih.
   - Tulis catatan progres, log AI, dan centang langkah.
 
-- [ ] **Step 10: Commit, push, dan buka PR ke `development`.**
+- [x] **Step 10: Commit, push, dan buka PR ke `development`.**
   - Judul: `build: gerbang alur PR sesuai aturan cabang dan definisi selesai`.
   - Badan memakai templat langkah 7 dan memuat `Closes #73`.
 

@@ -6,18 +6,18 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), dan PR #78 (#72) di-merge ke `development`.
+Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) di-merge ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir diselesaikan:** #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember), ketiganya sudah di `development` dan belum naik ke produksi. Ketiga issue masih terbuka dan ditutup manual, karena `Closes #n` baru berlaku saat masuk `main`. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
+- **Issue terakhir diselesaikan:** #73 lewat PR #77, #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember), keempatnya sudah di `development` dan belum naik ke produksi. Keempat issue masih terbuka dan ditutup manual, karena `Closes #n` baru berlaku saat masuk `main`. Issue terakhir ditutup: #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
 - **Issue yang siap dikerjakan:** #12 (kode), #13 (kode, `inti`), #14 (kode), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat, #73 lewat PR #77 menunggu tinjauan, dan #75 menunggu #72 sampai #74 serta persetujuan Dion untuk langkah 7
-- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`) dan `uji-asap` (`.github/workflows/asap.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset #75 dipasang. Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), dan PR #78 (#72) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
+- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat tinggal #75 (ruleset), yang siap sesudah #72, #73, dan #74 ditutup, dan langkah 7-nya menunggu persetujuan Dion serta pemilik kedua `CODEOWNERS`
+- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset #75 dipasang. Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -28,7 +28,8 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), dan P
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
-  - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
+  - Dari #73 lewat PR #77: job `periksa-alur` (workflow "Alur PR") yang menilai setiap PR ke `development` dan `main` dengan aturan `05` bagian 8 dan 11 sampai 16 (`skrip/ci/alur.ts`, `skrip/ci/periksa-alur.ts`), templat PR `.github/pull_request_template.md`, dan label `tanpa-uji`. Belum wajib sampai ruleset #75 dipasang
+  - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana CI/CD ketat (`docs/superpowers/plans/2026-12-20-recourse-cicd-ketat.md`), rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
   - Susunan tim (Dion sebagai ketua, Jordan, Adit, Adriel) di indeks bagian 5 nomor 3, dan aturan mengambil issue di rencana issue bagian 3 butir 1
   - Pendaftaran lomba diterima. Nama tim dan nama ketua yang persis ada di `docs/lomba/daftar-periksa-pengumpulan.md`, dan identitas tim untuk sampul di kerangka proposal bagian A
@@ -70,6 +71,15 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), dan P
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #73 Gerbang alur PR sesuai aturan cabang dan definisi selesai (20 Desember 2026)
+
+- **PR:** #77, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode dan ujinya ditulis AI dalam sesi pelaksana Claude Code
+- **Sekarang berfungsi:** setiap PR ke `development` atau `main` menjalankan job `periksa-alur` (workflow "Alur PR"), juga saat badan PR diedit atau labelnya berubah. Job itu menilai 13 aturan dari `05` bagian 8 dan 11 sampai 16, mencetak tiap pelanggaran beserta cara memperbaikinya, dan gagal bila ada pelanggaran. 36 uji di `tests/skrip/ci/alur.test.ts` lulus.
+- **Keputusan saat mengerjakan:** event GitHub dan `package.json` divalidasi dengan Zod. Galat `gh issue view` dicatat sebagai pelanggaran `ISSUE`. Cabang dari fork dinilai sebagai `pemilik:cabang`, jadi fork bernama `development` tidak lolos sebagai PR rilis, dan PR dari fork gagal di `CABANG`. Berkas `.env*` yang dihapus tidak dianggap `BERKAS_RAHASIA`, karena menghapusnya justru perbaikan. Berkas berganti nama dinilai dari jalur lama dan barunya.
+- **Beda dari rencana:** aturan `TODO` hanya memeriksa `src/**/*.ts` dan `src/**/*.tsx` (keputusan sesi utama). Uji dari rencana dan `alur.ts` sendiri memuat kata TODO sebagai data, jadi dengan aturan lama `periksa-alur` di PR ini akan selalu gagal. Tabel aturan Task 2 sudah diperbarui.
+- **Jebakan:** event `pull_request` menjalankan skrip dan workflow dari PR itu sendiri, jadi PR yang mengubah `skrip/ci/` atau `.github/` bisa melemahkan pemeriksaannya sendiri. Penahannya persetujuan wajib di #75, jadi peninjau perlu membaca perubahan di dua folder itu. `periksa-alur` sengaja merah sampai penulis mencentang "Penulis bisa menjelaskan".
+- **Sisa:** pemeriksaan ini belum wajib sampai ruleset #75 dipasang. PR cabang `dok-` dan PR rilis ke `main` baru dicoba lewat uji, belum lewat PR sungguhan.
 
 ### #72 CI: gerbang kode (20 Desember 2026)
 
