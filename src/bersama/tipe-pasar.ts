@@ -85,8 +85,8 @@ export type BadanKlaim = z.infer<typeof SkemaBadanKlaim>;
 export function buatSkemaKlaimBaru(b: BadanKlaim) {
   return SkemaKlaim.refine((k) => {
     const nomor = new Set(k.nomor_pesanan);
-    return k.status === 'menunggu' && k.status_banding === 'tidak_ada'
-      && k.diputuskan_pada === null && k.nilai_disetujui === null && k.nilai_diminta === b.nilai_diminta
+    return k.status === 'menunggu' && k.status_banding === 'tidak_ada' && k.nilai_diminta === b.nilai_diminta
+      && k.diputuskan_pada === null && k.nilai_disetujui === null && k.alasan_keputusan === null
       && nomor.size === k.nomor_pesanan.length && nomor.size === b.nomor_pesanan.length
       && b.nomor_pesanan.every((n) => nomor.has(n));
   });

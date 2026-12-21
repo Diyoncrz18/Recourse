@@ -254,6 +254,7 @@ test.each([
   { nomor_pesanan: ['A1124'] }, { nomor_pesanan: [] }, { nomor_pesanan: ['A1128', 'A1128'] },
   { status: 'dibatalkan' }, { status_banding: 'menunggu' }, { nilai_diminta: 1 },
   { id: 'bukan-uuid' }, { nilai_disetujui: 120_000 }, { diputuskan_pada: diajukan.diajukan_pada },
+  { alasan_keputusan: 'Klaim ditolak.' },
 ])('jawaban 201 harus sesuai pengajuan baru, tolak %j', async (perubahan) => {
   vi.stubGlobal('fetch', async () => Response.json({ ...diajukan, ...perubahan }, { status: 201 }));
   await expect(buatKlienPasar(dasar, 'uji').ajukanKlaim(badanKlaim)).rejects.toMatchObject(gagal);
