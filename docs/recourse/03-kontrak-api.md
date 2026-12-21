@@ -313,7 +313,7 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
   bukti: { jenis: string; nama: string }[] }
 ```
 
-- Klaim diterima dengan status `menunggu`. Simulator tidak menilai apa pun saat klaim masuk. Penilaian terjadi saat jam dimajukan atau lewat panel (bagian C).
+- Klaim diterima dengan status `menunggu`. Simulator tidak menilai apa pun saat klaim masuk. Penilaian terjadi saat jam dimajukan atau lewat panel (bagian C). Jawaban 201 memuat UUID klaim, nomor pesanan dan nilai dari pengajuan, tanpa keputusan atau banding.
 - `kunci_idempotensi` yang sama mengembalikan klaim yang sudah ada dengan status 200.
 - Simulator hanya mencatat jenis dan nama bukti. Berkasnya tidak dikirim.
 - Galat 404 `PESANAN_TIDAK_DITEMUKAN` berlaku bila satu saja nomor tidak ditemukan di toko itu. Galat 409 `KLAIM_SUDAH_ADA` berlaku bila salah satu pesanan punya klaim lain yang `menunggu`, `disetujui`, atau bandingnya sedang menunggu.
@@ -340,7 +340,7 @@ Dipakai Recourse untuk memasangkan toko. Header `X-PasarSim-Admin: <PASARSIM_ADM
 | `POST /toko/{id}/reset` | tidak ada | `{ "sim_toko_id": string }` |
 | `DELETE /toko/{id}` | tidak ada | 204 |
 
-`POST /toko` membuat baris `sim_toko`, memasang jam di T0, dan mengisi data benih (`02-model-data.md` bagian 6). `kunci_api` hanya dikirim satu kali di jawaban ini. `reset` menghapus semua data toko itu dan mengisinya ulang tanpa mengganti kunci dan tautan panel.
+`POST /toko` membuat baris `sim_toko`, memasang jam di T0, dan mengisi data benih (`02-model-data.md` bagian 6). `kunci_api` hanya dikirim satu kali di jawaban ini. `reset` menghapus semua data toko itu dan mengisinya ulang tanpa mengganti kunci dan tautan panel. Tautan panel memakai asal `APP_URL` dan jalur `/pasarsim/masuk` dengan satu parameter `token` berisi 64 karakter heksadesimal kecil.
 
 ## C. Panel PasarSim
 

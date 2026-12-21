@@ -81,7 +81,7 @@ Terbaru di atas.
 - **Sekarang berfungsi:** `POST /api/demo` membuat sepasang toko dan memasang cookie. Sesi sah mendapat 200 tanpa membuat toko lain. `POST /api/keluar` menghapus cookie sesi aktif. Uji HTTP memakai PostgreSQL 17 dan dua profil Chromium lokal.
 - **Keputusan saat mengerjakan:** waktu pembuatan dan batas 24 jam memakai satu pembacaan jam dinding. Server menolak sesi yang lewat batas. Jika konfirmasi transaksi hilang, periksa ulang pasangan dan token sesi. Hapus toko simulasi baru hanya bila penulisan gagal dan tidak ada pemilik.
 - **Beda dari rencana:** Task 9 memulai `lingkungan.ts` untuk variabel konfigurasi dan memindahkan pembaca badan ke `src/bersama/badan.ts`. Rute pengajuan, banding dan klien memeriksa UTF-8 dengan pembaca yang sama. Skema respons ditambahkan di `tipe-pasar.ts`.
-- **Jebakan:** galat kueri Drizzle dapat memuat token dan kunci. Sesi mengganti pesan sebelum mencatatnya. Pembuatan toko lewat HTTP tidak ikut batal ketika kueri lokal gagal. Uji kegagalan simpan memastikan jumlah toko di kedua sisi tetap.
+- **Jebakan:** galat kueri Drizzle dapat memuat token dan kunci. Layanan sesi dan pembuatan toko simulasi mengganti pesan sebelum mencatatnya. Pembuatan toko lewat HTTP tidak ikut batal ketika kueri lokal gagal. Uji kegagalan simpan memastikan jumlah toko di kedua sisi tetap.
 - **Sisa:** #17 menambah sinkronisasi di rute demo sebelum memasang cookie. #24 memasang bukti bawaan. #45 membatasi jumlah toko baru. #46 menghapus toko kedaluwarsa dan menambah login akun tetap serta reset. Tinjauan anggota tim lain belum tercatat.
 
 ### #13 Detektor paket hilang (22 Desember 2026)

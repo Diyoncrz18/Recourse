@@ -52,7 +52,7 @@ export const SkemaRetur = z.object({
 export type Retur = z.infer<typeof SkemaRetur>;
 
 export const SkemaKlaim = z.object({
-  id: z.string(),
+  id: z.uuid(),
   jenis: z.literal('paket_hilang'),
   nomor_pesanan: z.array(z.string()),
   nilai_diminta: rupiah,
@@ -81,6 +81,22 @@ export const SkemaBadanKlaim = z.strictObject({
 }).refine((b) => b.nilai_diminta >= b.nomor_pesanan.length);
 export type BadanKlaim = z.infer<typeof SkemaBadanKlaim>;
 
+// B.3. Hanya jawaban 201 terikat pada isi pengajuan baru. Kunci lama mengembalikan klaim yang pernah disimpan.
+export function buatSkemaKlaimBaru(b: BadanKlaim) {
+  return SkemaKlaim.refine((k) => {
+    const nomor = new Set(k.nomor_pesanan);
+    return k.status === 'menunggu' && k.status_banding === 'tidak_ada'
+      && k.diputuskan_pada === null && k.nilai_disetujui === null && k.nilai_diminta === b.nilai_diminta
+      && nomor.size === k.nomor_pesanan.length && nomor.size === b.nomor_pesanan.length
+      && b.nomor_pesanan.every((n) => nomor.has(n));
+  });
+}
+
+export const SkemaKlaimDibatalkan = SkemaKlaim.refine((k) => k.status === 'dibatalkan');
+export const SkemaKlaimDisetujui = SkemaKlaim.refine((k) =>
+  k.status === 'disetujui' && k.nilai_disetujui !== null && k.nilai_disetujui > 0);
+export const SkemaBandingDiajukan = SkemaKlaim.refine((k) => k.status === 'ditolak' && k.status_banding === 'menunggu');
+
 export const SkemaBadanBanding = z.strictObject({
   teks: teksKlaim.trim().min(1),
   bukti: SkemaBadanKlaim.shape.bukti,
@@ -108,9 +124,8 @@ export const SkemaTokoBaru = SkemaResetToko.extend({
   kunci_api: z.string().regex(/^ps_[0-9a-f]{48}$/),
   url_panel: z.url({ protocol: /^https?$/ }).refine((alamat) => {
     const url = URL.parse(alamat);
-    if (!url || url.pathname !== '/pasarsim/masuk') return false;
-    const token = url.searchParams.getAll('token');
-    return token.length === 1 && token[0].trim().length > 0;
+    if (!url || url.username || url.password || url.hash) return false;
+    return url.pathname === '/pasarsim/masuk' && /^\?token=[0-9a-f]{64}$/.test(url.search);
   }),
 });
 export const SkemaTanpaIsi = z.undefined();

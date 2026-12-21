@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Klaim } from '@/bersama/tipe-pasar';
 import { db } from '@/db/klien';
 import { GalatPasar, adminBuatToko, adminHapusToko, adminResetToko, buatKlienPasar } from '@/layanan/pasar-klien';
 import { terapkanPutusan } from '@/sim/repo-sim';
@@ -202,6 +204,29 @@ test('alamat aplikasi dengan garis miring di akhir menghasilkan jalur masuk pane
   expect(new URL(t.url_panel).pathname).toBe('/pasarsim/masuk');
 });
 
+test.each([
+  ['https://lain.local', 'a'.repeat(64)], ['http://uji.local', 'token-pendek'],
+  ['http://uji.local', 'z'.repeat(64)], ['http://tamu@uji.local', 'a'.repeat(64)],
+])('tolak asal atau bentuk token panel yang tidak sah dari %s', async (asal, token) => {
+  const toko = await adminBuatToko(badan);
+  const url_panel = asal + '/pasarsim/masuk?token=' + token;
+  vi.stubGlobal('fetch', async () => Response.json({ ...toko, url_panel }, { status: 201 }));
+  await expect(adminBuatToko(badan)).rejects.toMatchObject(gagal);
+});
+
+test('penolakan penyimpanan toko simulasi tidak membocorkan parameter kueri ke log', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  await db.execute(sql`ALTER TABLE sim_toko ADD CONSTRAINT tolak_uji CHECK (nama <> 'Tolak Uji')`);
+  try {
+    await expect(adminBuatToko({ ...badan, nama: 'Tolak Uji' })).rejects.toMatchObject({ status: 500 });
+    expect(log).toHaveBeenCalledOnce();
+    const pesan = log.mock.calls.flat().map(String).join();
+    expect(/Tolak Uji|[0-9a-f]{64}/.test(pesan)).toBe(false);
+  } finally {
+    await db.execute(sql`ALTER TABLE sim_toko DROP CONSTRAINT tolak_uji`);
+  }
+});
+
 test('jawaban dengan nomor pesanan atau id klaim lain tidak diterima', async () => {
   const { klien } = await buat();
   const [pesanan, data, klaim] = await Promise.all([
@@ -217,6 +242,67 @@ test('jawaban dengan nomor pesanan atau id klaim lain tidak diterima', async () 
   await expect(klien.batalkanKlaim(id)).rejects.toMatchObject(gagal);
   await expect(klien.terimaSebagian(id)).rejects.toMatchObject(gagal);
   await expect(klien.ajukanBanding(id, { teks: 'Ulang', bukti: [] })).rejects.toMatchObject(gagal);
+});
+
+const diajukan: Klaim = {
+  id: randomUUID(), jenis: 'paket_hilang', nomor_pesanan: ['A1128'], nilai_diminta: 120_000,
+  teks: badanKlaim.teks, bukti: badanKlaim.bukti, diajukan_pada: '2026-12-01T02:00:00Z',
+  status: 'menunggu', nilai_disetujui: null, alasan_keputusan: null, diputuskan_pada: null, status_banding: 'tidak_ada',
+};
+
+test.each([
+  { nomor_pesanan: ['A1124'] }, { nomor_pesanan: [] }, { nomor_pesanan: ['A1128', 'A1128'] },
+  { status: 'dibatalkan' }, { status_banding: 'menunggu' }, { nilai_diminta: 1 },
+  { id: 'bukan-uuid' }, { nilai_disetujui: 120_000 }, { diputuskan_pada: diajukan.diajukan_pada },
+])('jawaban 201 harus sesuai pengajuan baru, tolak %j', async (perubahan) => {
+  vi.stubGlobal('fetch', async () => Response.json({ ...diajukan, ...perubahan }, { status: 201 }));
+  await expect(buatKlienPasar(dasar, 'uji').ajukanKlaim(badanKlaim)).rejects.toMatchObject(gagal);
+});
+
+test('semua nomor pengajuan baru harus sama, urutannya boleh berbeda', async () => {
+  const klien = buatKlienPasar(dasar, 'uji');
+  const banyak = { ...badanKlaim, nomor_pesanan: ['A1128', 'A1124'] };
+  const jawaban = (nomor_pesanan: string[]) => Response.json({ ...diajukan, nomor_pesanan }, { status: 201 });
+  vi.stubGlobal('fetch', async () => jawaban(['A1124', 'A1128']));
+  await expect(klien.ajukanKlaim(banyak)).resolves.toMatchObject({ id: diajukan.id });
+  vi.stubGlobal('fetch', async () => jawaban(['A1128', 'A1128']));
+  await expect(klien.ajukanKlaim(banyak)).rejects.toMatchObject(gagal);
+});
+
+test('jawaban 200 untuk kunci yang sama tetap mengembalikan klaim lama setelah pembatalan', async () => {
+  const { klien } = await buat();
+  const k = await klien.ajukanKlaim(badanKlaim);
+  const lama = await klien.batalkanKlaim(k.id);
+  expect(await klien.ajukanKlaim({ ...badanKlaim, nomor_pesanan: ['A1124'] })).toEqual(lama);
+});
+
+test.each(['batalkanKlaim', 'terimaSebagian'] as const)('%s menolak jawaban yang masih menunggu', async (aksi) => {
+  vi.stubGlobal('fetch', async () => Response.json(diajukan));
+  await expect(buatKlienPasar(dasar, 'uji')[aksi](diajukan.id)).rejects.toMatchObject(gagal);
+});
+
+test('penerimaan harus menyertakan nilai ganti rugi positif', async () => {
+  const klien = buatKlienPasar(dasar, 'uji');
+  for (const nilai_disetujui of [null, 0]) {
+    vi.stubGlobal('fetch', async () => Response.json({ ...diajukan, status: 'disetujui', nilai_disetujui }));
+    await expect(klien.terimaSebagian(diajukan.id)).rejects.toMatchObject(gagal);
+  }
+});
+
+test('banding hanya berhasil jika berstatus menunggu pada klaim yang ditolak', async () => {
+  const klien = buatKlienPasar(dasar, 'uji');
+  for (const keadaan of [{ status: 'ditolak' }, { status_banding: 'menunggu' }]) {
+    vi.stubGlobal('fetch', async () => Response.json({ ...diajukan, ...keadaan }));
+    await expect(klien.ajukanBanding(diajukan.id, { teks: 'Ulang', bukti: [] })).rejects.toMatchObject(gagal);
+  }
+});
+
+test('status sukses lain tidak berarti pengajuan atau pembuatan toko sudah selesai', async () => {
+  const toko = await adminBuatToko(badan);
+  vi.stubGlobal('fetch', async () => Response.json(toko, { status: 202 }));
+  await expect(adminBuatToko(badan)).rejects.toMatchObject(gagal);
+  vi.stubGlobal('fetch', async () => Response.json(diajukan, { status: 202 }));
+  await expect(buatKlienPasar(dasar, 'uji').ajukanKlaim(badanKlaim)).rejects.toMatchObject(gagal);
 });
 
 test('bantuan lokal menjawab 404 untuk jalur atau metode yang tidak ada', async () => {
