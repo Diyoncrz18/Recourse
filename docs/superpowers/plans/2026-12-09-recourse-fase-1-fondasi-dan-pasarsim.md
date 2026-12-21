@@ -1179,7 +1179,9 @@ export function dataApi(d: DataBenih): { pesanan: Pesanan[]; pencairan: BarisPen
 
 `dataApi` mengubah data benih ke bentuk API (waktu menjadi teks ISO, tanpa kolom `macet`), supaya uji detektor memakai bentuk yang sama dengan yang nanti datang lewat HTTP.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/inti/detektor.test.ts`**
+Catatan pelaksanaan #13. `TemuanKasus` mengambil kolom dari tipe `BarisKasus`. Fungsi tetap memakai empat argumen sesuai kontrak `04` bagian 12. `dataApi` memakai skema respons bersama dan memberi ID berurutan untuk baris pencairan dan retur di uji. Urutan pesanan dan pencairan mengikuti `daftarPesanan` dan `daftarPencairan`, termasuk saat waktunya sama. Jika ambang macet kosong, paket berstatus `dikirim` tidak dianggap macet.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/inti/detektor.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1228,19 +1230,19 @@ test('jasa kirim tanpa baris aturan tidak membuka kasus', () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/inti/detektor.test.ts`
 Expected: FAIL karena `deteksiPaketHilang` belum ada.
 
-- [ ] **Step 3: Tulis `tests/bantuan/benih.ts` dan `src/inti/detektor.ts`.** Syarat membuka kasus ada di `04-spesifikasi-agen.md` bagian 12, baris "Paket hilang".
+- [x] **Step 3: Tulis `tests/bantuan/benih.ts` dan `src/inti/detektor.ts`.** Syarat membuka kasus ada di `04-spesifikasi-agen.md` bagian 12, baris "Paket hilang".
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/inti tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
