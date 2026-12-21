@@ -44,7 +44,8 @@ export async function buatToko(
     await isiBenih(tx, t.id);
     return t.id;
   });
-  return { sim_toko_id: simTokoId, kunci_api: kunciApi, url_panel: `${appUrl}/pasarsim/masuk?token=${tokenPanel}` };
+  const urlPanel = appUrl.replace(/\/+$/, '') + '/pasarsim/masuk?token=' + tokenPanel;
+  return { sim_toko_id: simTokoId, kunci_api: kunciApi, url_panel: urlPanel };
 }
 
 // Kunci API dan token panel tidak diganti, jadi Recourse tetap tersambung sesudah reset.

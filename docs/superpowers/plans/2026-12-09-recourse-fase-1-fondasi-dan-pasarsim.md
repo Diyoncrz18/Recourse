@@ -1255,6 +1255,8 @@ git commit -m "feat(inti): detektor paket hilang dengan uji enam kebocoran terta
 
 **Files:**
 - Create: `src/layanan/pasar-klien.ts`, `src/layanan/sesi.ts`, `src/app/api/demo/route.ts`, `src/app/api/keluar/route.ts`
+- Create: `src/layanan/lingkungan.ts` untuk konfigurasi yang dibaca klien dan sesi
+- Modify: `src/bersama/tipe-pasar.ts` dan empat rute tindakan klaim. Pindahkan `src/sim/badan.ts` dari Task 7 ke `src/bersama/badan.ts`
 - Create: `tests/bantuan/ambil-lokal.ts`, `tests/bantuan/kuki.ts`
 - Test: `tests/layanan/pasar-klien.test.ts`, `tests/app/api/demo.test.ts`
 
@@ -1299,9 +1301,11 @@ Empat metode retur ditambahkan ke `KlienPasar` di fase 3. Semua metode memvalida
 
 Uji memakai `vi.stubGlobal('fetch', ambilLokal)` dan `vi.mock('next/headers', () => ({ cookies: async () => kukiTiruan }))`.
 
-- [ ] **Step 1: Tulis `tests/bantuan/ambil-lokal.ts` dan `tests/bantuan/kuki.ts`.** `ambilLokal` mencocokkan jalur permintaan dengan daftar pola, mengimpor modul Route Handler yang sesuai, dan memanggil fungsi metodenya dengan `params` berupa Promise. Jalur yang tidak dikenal dijawab 404.
+Catatan pelaksanaan #14. Sesuai `05` bagian 3.2, pembacaan variabel lingkungan berada di `lingkungan.ts`. Task 11 akan menambah `buatLingkungan` di sana. Skema jawaban jam, daftar dan admin ada di `tipe-pasar.ts` sesuai `03` bagian 0. Validasi badan kosong dipakai di kedua sisi. Masa sesi pengunjung sudah diperiksa di sini agar cookie lama tidak membuka toko setelah 24 jam. Pagar pembuatan baru dan penghapusan toko kedaluwarsa tetap di #45 dan #46. Tautan panel dari `src/sim/repo-sim.ts` membuang garis miring berlebih di ujung `APP_URL` sebelum merangkai jalur masuk. Respons klien diperiksa sampai ke nomor pesanan dan ID klaim.
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/layanan/pasar-klien.test.ts`**
+- [x] **Step 1: Tulis `tests/bantuan/ambil-lokal.ts` dan `tests/bantuan/kuki.ts`.** `ambilLokal` mencocokkan jalur permintaan dengan daftar pola, mengimpor modul Route Handler yang sesuai, dan memanggil fungsi metodenya dengan `params` berupa Promise. Jalur yang tidak dikenal dijawab 404.
+
+- [x] **Step 2: Tulis uji yang gagal di `tests/layanan/pasar-klien.test.ts`**
 
 ```ts
 test('klien membaca pesanan lewat HTTP dan memvalidasinya', async () => {
@@ -1328,7 +1332,7 @@ test('PasarSim yang mati melempar GalatPasar 502', async () => {
 });
 ```
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/api/demo.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/api/demo.test.ts`**
 
 ```ts
 test('POST /api/demo membuat toko pengunjung dan memasang cookie', async () => {
@@ -1355,21 +1359,21 @@ test('bila PasarSim gagal, tidak ada baris toko yang tertinggal', async () => {
 });
 ```
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/layanan tests/app/api/demo.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis `src/layanan/pasar-klien.ts`.** Satu fungsi dalam `minta(jalur, opsi, skema)` dipakai semua metode: pasang header, batas waktu dengan `AbortSignal.timeout(10_000)`, petakan galat, validasi dengan skema.
+- [x] **Step 5: Tulis `src/layanan/pasar-klien.ts`.** Satu fungsi dalam `minta(jalur, opsi, skema)` dipakai semua metode: pasang header, batas waktu dengan `AbortSignal.timeout(10_000)`, petakan galat, validasi dengan skema.
 
-- [ ] **Step 6: Tulis `src/layanan/sesi.ts` dan dua Route Handler.** `buatTokoDemo` menjalankan langkah 2 sampai 4 dari `03-kontrak-api.md` bagian E. Langkah 5 dan 6 ditambahkan di fase 2 Task 2 dan di Task 11.
+- [x] **Step 6: Tulis `src/layanan/sesi.ts` dan dua Route Handler.** `buatTokoDemo` menjalankan langkah 2 sampai 4 dari `03-kontrak-api.md` bagian E. Langkah 5 dan 6 ditambahkan di fase 2 Task 2 dan di Task 11.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/layanan tests/app/api`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1505,7 +1509,8 @@ git commit -m "feat(agen): klien model Gemini dan catatan hasil uji model"
 ### Task 11: Sinkronisasi, "Periksa sekarang", dan dasbor minimal [inti]
 
 **Files:**
-- Create: `src/layanan/lingkungan.ts`, `src/layanan/repo-kasus.ts`, `src/layanan/repo-run.ts`, `src/layanan/sinkron.ts`, `src/layanan/papan.ts`, `src/agen/prompt.ts`, `src/bersama/format.ts`
+- Modify: `src/layanan/lingkungan.ts` dari Task 9
+- Create: `src/layanan/repo-kasus.ts`, `src/layanan/repo-run.ts`, `src/layanan/sinkron.ts`, `src/layanan/papan.ts`, `src/agen/prompt.ts`, `src/bersama/format.ts`
 - Create: `src/app/api/periksa/route.ts`, `src/app/api/papan/route.ts`
 - Create: `src/app/(recourse)/layout.tsx`, `src/app/(recourse)/page.tsx`, `src/app/(recourse)/dasbor/page.tsx`, `src/komponen/recourse/tombol-aksi.tsx`
 - Create: `tests/bantuan/toko-demo.ts`, `tests/bantuan/model-tiruan.ts`

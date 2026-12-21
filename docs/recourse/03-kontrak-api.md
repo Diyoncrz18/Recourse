@@ -23,6 +23,8 @@ Dokumen ini punya empat bagian utama: **A** API Recourse, **B** API seller Pasar
 
 Sesi adalah cookie `recourse_sesi` berisi `token_sesi` toko (`HttpOnly`, `SameSite=Lax`, `Secure` di produksi, `Path=/`). Tanpa cookie yang sah, endpoint bersesi menjawab 401 `BELUM_MASUK`. Data milik toko lain dijawab 404 `TIDAK_DITEMUKAN`, bukan 403.
 
+Sesi pengunjung berlaku sampai tepat 24 jam sejak toko dibuat menurut jam dinding. Setelah itu server menganggap sesi tidak sah walaupun cookie dan baris toko masih ada. Sesi akun tetap tidak memiliki tenggat ini.
+
 Semua perubahan memakai `POST`. Karena cookie `SameSite=Lax` tidak ikut terkirim pada `POST` lintas situs, tidak ada token CSRF tambahan.
 
 ### A.2 Ringkasan
@@ -57,14 +59,14 @@ Semua perubahan memakai `POST`. Karena cookie `SameSite=Lax` tidak ikut terkirim
 - Bila pemanggil sudah punya sesi yang sah, jawab 200 dengan toko itu dan tidak membuat toko baru.
 - Bila tidak, jalankan alur di bagian E, pasang cookie, jawab 201.
 - Jawaban: `{ "toko": { "nama": string, "jenis": JenisToko }, "arahkan": "/dasbor" }`.
-- Galat: 429 `BATAS_TOKO_HARIAN`, 502 `PASAR_TIDAK_MENJAWAB`.
+- Badan yang tidak kosong dijawab 422 `BADAN_TIDAK_SAH`. Galat lainnya adalah 429 `BATAS_TOKO_HARIAN` dan 502 `PASAR_TIDAK_MENJAWAB`.
 
 **`POST /api/masuk`** badan `{ "kode": string }`.
 - Mencari toko berjenis `tetap` dengan `kode_akses_hash` sama dengan SHA-256 dari kode. Bila ada, pasang cookie toko itu.
 - Jawaban 200 sama dengan `POST /api/demo`. Galat: 401 `KODE_SALAH`.
 - Kode akses memang diumumkan di README, jadi tidak ada pembatas percobaan.
 
-**`POST /api/keluar`** menghapus cookie. Jawaban `{ "ok": true }`.
+**`POST /api/keluar`** memerlukan sesi sah dan menghapus cookie tanpa menghapus toko. Jawaban `{ "ok": true }`. Badan yang tidak kosong dijawab 422 `BADAN_TIDAK_SAH`.
 
 **`POST /api/demo/reset`** memanggil reset toko di PasarSim (B.4), menghapus kasus, mandat, dan bukti toko, memasang ulang bukti bawaan, lalu menjalankan sinkronisasi. Baris `toko` dan cookie tetap. Jawaban `{ "ok": true }`.
 
@@ -443,7 +445,7 @@ Dijalankan oleh `POST /api/demo`, dan oleh skrip pembuat akun tetap.
 6. Recourse menjalankan `sinkronkanToko`, yang membuka kasus awal dan membuat run-nya.
 7. Recourse memasang cookie `recourse_sesi`.
 
-Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya tidak ada toko yatim.
+Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya tidak ada toko yatim. Jika konfirmasi transaksi langkah 4 terlambat, Recourse membaca ulang pasangan toko. Pasangan hanya dipulihkan bila token sesi sama. Toko simulasi tidak dihapus bila sudah terpasang atau hasil transaksi belum dapat dipastikan.
 
 ## F. Kode galat
 

@@ -89,11 +89,31 @@ export type BadanBanding = z.infer<typeof SkemaBadanBanding>;
 
 export const SkemaAlasanPenolakan = teksKlaim.trim().min(5).max(300);
 
+// B.3: jawaban yang dibungkus oleh API seller.
+export const SkemaJam = z.object({ sekarang: waktu });
+export const SkemaDaftarPesanan = z.object({ data: z.array(SkemaPesanan) });
+export const SkemaDaftarPelacakan = z.object({ data: z.array(SkemaBarisPelacakan) });
+export const SkemaDaftarPencairan = z.object({ data: z.array(SkemaBarisPencairan) });
+export const SkemaGalatPasar = z.object({ galat: z.object({ kode: z.string(), pesan: z.string() }) });
+
 // B.4: badan POST /toko di API admin.
 export const SkemaBadanToko = z.strictObject({
   nama: z.string().min(1),
   url_webhook: z.url({ protocol: /^https?$/ }),
 });
+
+export type BadanToko = z.infer<typeof SkemaBadanToko>;
+export const SkemaResetToko = z.object({ sim_toko_id: z.uuid() });
+export const SkemaTokoBaru = SkemaResetToko.extend({
+  kunci_api: z.string().regex(/^ps_[0-9a-f]{48}$/),
+  url_panel: z.url({ protocol: /^https?$/ }).refine((alamat) => {
+    const url = URL.parse(alamat);
+    if (!url || url.pathname !== '/pasarsim/masuk') return false;
+    const token = url.searchParams.getAll('token');
+    return token.length === 1 && token[0].trim().length > 0;
+  }),
+});
+export const SkemaTanpaIsi = z.undefined();
 
 export const SkemaKejadianWebhook = z.strictObject({
   id: z.uuid(),

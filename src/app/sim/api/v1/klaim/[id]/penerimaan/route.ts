@@ -1,6 +1,6 @@
+import { pastikanTanpaBadan } from '@/bersama/badan';
 import { jawabGalat, jawabJson } from '@/bersama/galat';
 import { db } from '@/db/klien';
-import { pastikanTanpaBadan } from '@/sim/badan';
 import { tokoDariKunci } from '@/sim/otentikasi';
 import { terimaTawaran } from '@/sim/repo-sim';
 
