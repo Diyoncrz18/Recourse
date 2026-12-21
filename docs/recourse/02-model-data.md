@@ -488,6 +488,8 @@ Tombol "Maju 1 hari" menjalankan langkah ini berurutan di dalam satu transaksi, 
 4. Pesanan `dikirim` dengan `macet = false` yang estimasi tibanya sudah lewat menjadi `terkirim`, lengkap dengan baris pelacakan dan pencairannya.
 5. Tiga pesanan baru dibuat dengan aturan pesanan acak, bernomor lanjutan, berstatus `dikirim`. Tujuannya supaya selalu ada pesanan untuk tombol "Hilangkan paket".
 
+Panel selalu memajukan 24 jam. Dalam uji, `majukanJam` juga menerima jumlah jam bulat positif. Setiap kelipatan 24 jam sejak T0 yang terlewati menambah tiga pesanan. Ketiganya dibuat empat jam sebelum batas hari itu dan dijemput tepat di batasnya. Benih acak ditambah nomor hari supaya satu lompatan beberapa hari menghasilkan pesanan yang sama dengan beberapa lompatan sehari. A1142 sudah terlambat pada T0 sehingga kedatangannya dicatat pada pemajuan pertama. Tenggat retur masih berlaku tepat pada batasnya. Pengembalian otomatis dicatat dengan waktu tenggat ketika jam sudah melewati batas itu.
+
 ## 8. Transisi status
 
 ### 8.1 Kasus

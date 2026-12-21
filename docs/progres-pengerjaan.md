@@ -6,12 +6,12 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) di-merge ke `development` dan keempat issue-nya ditutup.
+Diperbarui terakhir: 22 Desember 2026. Posisi setelah #12 masuk ke `development`.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #73 lewat PR #77, #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember), keempatnya sudah di `development` dan belum naik ke produksi. Keempatnya ditutup manual hari itu juga, karena `Closes #n` baru berlaku saat masuk `main`. Sebelumnya #20 lewat PR #69, #10 lewat PR #68, dan #9 lewat PR #67 (18 Desember), ketiganya naik ke produksi lewat PR rilis #70. Sebelumnya #8 lewat PR #65 dan #7 lewat PR #61 dan PR #64 (16 Desember), keduanya naik ke produksi lewat PR rilis #66. Sebelumnya #22 (16 Desember), tanpa PR. Sebelumnya #6 (15 Desember), kodenya lewat PR #59 dan deploy-nya lewat PR rilis #63. Sebelumnya #5 lewat PR #58 dan PR #60, #3 lewat PR #57, #4 lewat PR #56, #2 lewat PR #55, dan #1 lewat PR #53 dengan sisanya pindah ke #54
-- **Issue yang siap dikerjakan:** #12 (kode), #13 (kode, `inti`), #14 (kode), dan #54 (keputusan). Mulai dari nomor terkecil. #13 memakai tipe `Pesanan` dan `BarisPencairan` dari #11 walau kolom "Butuh"-nya belum mencatatnya (temuan tinjauan 1). Percobaan #15 butuh kunci API Gemini dan foto paket buatan sendiri. #17 menunggu #13, #14, dan #15, sedangkan #21 menunggu #15 dan #17. Ambil dan assign sesuai `2026-12-13-rencana-issue-github.md` bagian 3 butir 1
+- **Issue terakhir ditutup:** #12 melengkapi API klaim dan pemajuan jam. Sebelumnya #73 lewat PR #77, #72 lewat PR #78, #74 lewat PR #76, dan #11 lewat PR #71 (21 Desember). Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue yang siap dikerjakan:** #13 (kode `inti`), #14 (kode) dan #54 (keputusan). #14 membutuhkan rute #12 sesuai Task 9. #17 menunggu #13, #14 dan #15. #18 memerlukan #17, #19 memerlukan #18. #21 menunggu #15 dan #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
@@ -25,6 +25,7 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), PR #7
   - Dari #9 lewat PR #67: rumus ganti rugi paket hilang di `src/bersama/aturan.ts` (dipakai Recourse dan PasarSim), serta rincian nilai, sisa jam, dan cek tenggat di `src/inti/kalkulator.ts`
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
+  - Dari #12 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
   - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
@@ -36,7 +37,7 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), PR #7
   - Aturan klaim dari halaman resmi Shopee dan TikTok Shop di `02-model-data.md` bagian 6.1, dengan titik hitung tenggat paket hilang di `dikirim_pada`. Rencana fase 1 Task 3 sampai 5 sudah memakai angka ini
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
-- **Belum ada:** semua kode di `src/` selain halaman bawaan, `galat.ts`, endpoint kesehatan, lapisan basis data dari #7, aturan klaim dari #8, kalkulator dari #9, data benih dari #10, riwayat percakapan dari #20, dan API baca PasarSim dari #11
+- **Belum ada:** detektor, klien dan sesi Recourse, sinkronisasi, dasbor, webhook, panel serta loop agen. Halaman awal masih bawaan Next.js.
 - **Penghalang terbuka:** saldo Gemini (#16)
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. M1 belum selesai pada 17 Desember, sehingga rencana mengarahkan tim untuk memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
@@ -71,6 +72,15 @@ Diperbarui terakhir: 21 Desember 2026, sesudah PR #71 (#11), PR #76 (#74), PR #7
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #12 PasarSim, klaim dan jam simulasi (22 Desember 2026)
+
+- **PR:** cabang `issue-12-klaim-pasarsim`, dikerjakan oleh Jordan dengan bantuan AI untuk kode, uji, dokumentasi dan tinjauan
+- **Sekarang berfungsi:** pengajuan, pembacaan, pembatalan, penerimaan tawaran, dan banding. Saat jam maju, PasarSim memutuskan klaim, mencatat pembayaran dan retur kedaluwarsa, lalu memperbarui pengiriman dan pesanan.
+- **Keputusan saat mengerjakan:** satu transaksi mengunci baris toko dulu, baru membaca jam. Penilaian banding memakai waktu pengajuan asli. Klaim gabungan mencairkan nilai per nomor seperti di `03` bagian C.3.
+- **Beda dari rencana:** fungsi transaksi dan pembayaran bersama dipisahkan ke `src/sim/klaim.ts`. Galat 404 klaim dan aturan beberapa nomor diperjelas di `03`. Tiga pesanan ditambahkan per hari simulasi penuh.
+- **Jebakan:** mengunci jam sebelum baris toko memicu 40P01 saat penghapusan toko berimpit dengan pencairan. Terbukti di PostgreSQL 17 dengan dua koneksi. Uji HTTP lokal juga menjalankan delapan permintaan serentak per tindakan tanpa pembayaran ganda.
+- **Sisa:** pengiriman kejadian di #18, tombol panel di #19. Pengujian memakai basis data lokal terpisah dari produksi.
 
 ### #73 Gerbang alur PR sesuai aturan cabang dan definisi selesai (20 Desember 2026)
 

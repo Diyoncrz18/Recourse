@@ -303,10 +303,10 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 **`POST /klaim`**
 
 ```ts
-{ kunci_idempotensi: string;                 // Recourse mengisi "<id kasus>:klaim"
+{ kunci_idempotensi: string;                 // 1 sampai 256 karakter, Recourse mengisi "<id kasus>:klaim"
   jenis: 'paket_hilang';
-  nomor_pesanan: string[];                   // minimal 1, semuanya milik toko
-  nilai_diminta: number;                     // bilangan bulat lebih dari 0
+  nomor_pesanan: string[];                   // minimal 1, unik, semuanya milik toko
+  nilai_diminta: number;                     // minimal Rp1 per nomor, maksimal 2.147.483.647
   teks: string;                              // 50 sampai 1.500 karakter
   bukti: { jenis: string; nama: string }[] }
 ```
@@ -314,7 +314,8 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 - Klaim diterima dengan status `menunggu`. Simulator tidak menilai apa pun saat klaim masuk. Penilaian terjadi saat jam dimajukan atau lewat panel (bagian C).
 - `kunci_idempotensi` yang sama mengembalikan klaim yang sudah ada dengan status 200.
 - Simulator hanya mencatat jenis dan nama bukti. Berkasnya tidak dikirim.
-- Galat: 404 `PESANAN_TIDAK_DITEMUKAN`, 409 `KLAIM_SUDAH_ADA` (pesanan itu punya klaim lain yang `menunggu` atau `disetujui`).
+- Galat 404 `PESANAN_TIDAK_DITEMUKAN` berlaku bila satu saja nomor tidak ditemukan di toko itu. Galat 409 `KLAIM_SUDAH_ADA` berlaku bila salah satu pesanan punya klaim lain yang `menunggu`, `disetujui`, atau bandingnya sedang menunggu.
+- Nomor klaim yang tidak sah, tidak ada, atau milik toko lain dijawab 404 `KLAIM_TIDAK_DITEMUKAN`. Pembatalan dan penerimaan tidak menerima badan. Teks banding harus berisi tulisan. Karakter nol dan Unicode yang tidak sah dalam badan klaim dan banding ditolak dengan 422 sebelum masuk PostgreSQL.
 
 **Idempotensi tindakan.** Empat `POST` tindakan (`tanggapan`, `pembatalan`, `penerimaan`, `banding`) menjawab 200 dengan keadaan sekarang bila sumber dayanya sudah berada di keadaan yang diminta. Bila berada di keadaan lain yang bertentangan, jawabannya 409:
 
@@ -323,9 +324,9 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 | `tanggapan` | Retur menjadi `diterima` atau `ditolak`. Bila diterima, baris `pengembalian_dana` senilai minus harga barang ditambahkan | `RETUR_SUDAH_DITANGGAPI`, `TENGGAT_LEWAT` |
 | `pembatalan` | Klaim menjadi `dibatalkan` | `KLAIM_SUDAH_DIPUTUSKAN` |
 | `penerimaan` | Klaim `ditawar_sebagian` menjadi `disetujui`, baris `ganti_rugi` senilai tawaran ditambahkan | `TIDAK_ADA_TAWARAN` |
-| `banding` | `status_banding` menjadi `menunggu`, daftar bukti klaim diganti dengan daftar di badan | `BANDING_TIDAK_BERLAKU` |
+| `banding` | Satu kali per klaim ditolak. `status_banding` menjadi `menunggu`, daftar bukti klaim diganti dengan daftar di badan. Permintaan ulang selama menunggu tidak mengganti bukti lagi | `BANDING_TIDAK_BERLAKU`, `KLAIM_SUDAH_ADA` bila ada klaim lain yang aktif |
 
-Tindakan dari seller tidak mengirim webhook.
+Tindakan dari seller tidak mengirim webhook. Pencairan lewat panel atau penerimaan tawaran pada pesanan yang sudah dibayar ditolak dengan 409 `KLAIM_SUDAH_ADA`. Mengulang penerimaan yang sudah berhasil tetap mengembalikan keadaan saat ini.
 
 ### B.4 API admin
 
@@ -393,6 +394,8 @@ Klaim `paket_hilang`:
 | 6 | Selain itu | disetujui | kosong |
 
 Saat disetujui, `nilai_disetujui` adalah yang lebih kecil antara `nilai_diminta` dan nilai menurut aturan, dan baris `ganti_rugi` senilai itu ditambahkan ke pencairan dengan `id_klaim` terisi. Bukti wajib, tenggat, dan rumus dibaca dari tabel `aturan_klaim` lewat fungsi di `src/bersama/aturan.ts`, yaitu fungsi yang sama dengan yang dipakai Recourse.
+
+Recourse mengirim satu nomor per kasus. Bila klien PasarSim mengirim beberapa nomor, semua paket harus lolos pemeriksaan. Batas otomatis adalah jumlah batas tiap paket. Tiap pesanan mendapat satu baris pencairan agar detektor dapat mengenali setiap pembayaran. Bagi sisa nilai dengan banyaknya paket tersisa, bulatkan ke bawah, dan batasi menurut plafon paket. Mulai dari plafon terkecil. Paket terakhir mendapat sisanya, termasuk jika panel sengaja memaksakan nilai di atas aturan. Tawaran sebagian juga harus cukup untuk membayar minimal Rp1 per nomor.
 
 Banding `menunggu` dinilai ulang dengan aturan yang sama, memakai daftar bukti dari banding dan `diajukan_pada` klaim aslinya. Lolos berarti `dikabulkan`: klaim menjadi `disetujui` dan baris `ganti_rugi` ditambahkan. Tidak lolos berarti `ditolak`.
 
@@ -471,6 +474,7 @@ Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya 
 | `TANDA_TANGAN_SALAH` | 401 | Recourse | Tanda tangan webhook tidak cocok |
 | `KUNCI_SALAH`, `KUNCI_ADMIN_SALAH` | 401 | PasarSim | Kunci API atau kunci admin salah |
 | `PESANAN_TIDAK_DITEMUKAN` | 404 | PasarSim, Recourse | Nomor pesanan bukan milik toko |
+| `KLAIM_TIDAK_DITEMUKAN` | 404 | PasarSim | Klaim tidak ada di toko ini |
 | `KLAIM_SUDAH_ADA` | 409 | PasarSim | Pesanan sudah punya klaim yang hidup |
 | `RETUR_SUDAH_DITANGGAPI`, `TIDAK_ADA_TAWARAN`, `BANDING_TIDAK_BERLAKU` | 409 | PasarSim | Tindakan bertentangan dengan keadaan sekarang |
 | `PANEL_BELUM_MASUK` | 401 | PasarSim | Cookie panel tidak sah |
