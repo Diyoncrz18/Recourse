@@ -1005,7 +1005,9 @@ export function majukanJam(db: Db, simTokoId: string, jam?: number): Promise<Kej
 
 `putuskanKlaim` hanya menangani `paket_hilang`. Klaim selisih berat dipotong (#22).
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
+Catatan pelaksanaan #12. `src/sim/klaim.ts` menyatukan penguncian toko, hasil panel, dan penulisan putusan beserta pencairannya. Fungsi publik tetap di `repo-sim.ts`. `putuskanKlaim` cukup membaca nomor dan jenis pencairan. `src/sim/badan.ts` memeriksa UTF-8 dan panjang badan sebelum memproses klaim dan banding. Uji memakai `tests/bantuan/klaim-sim.ts`. Aturan beberapa nomor, banding, dan galat 404 klaim dijelaskan di `03` bagian B, C, dan F. Perilaku jam selain 24 jam ada di `02` bagian 7.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1046,7 +1048,7 @@ test('pesanan yang masih dikirim dan tidak macet ditolak', () => {
 });
 ```
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/sim/jam.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/sim/jam.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1092,7 +1094,7 @@ test('retur A1137 diterima otomatis pada maju kedua, bukan yang pertama', async 
 });
 ```
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/sim/api-klaim.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/sim/api-klaim.test.ts`**
 
 Pakai pola `vi.mock('@/db/klien', ...)` dan pembantu `buatToko` dari Task 6. Uji dan pernyataannya:
 
@@ -1128,21 +1130,21 @@ test('klaim untuk pesanan toko lain dijawab 404', async () => {
 });
 ```
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/sim tests/app/sim/api-klaim.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis `src/sim/keputusan-klaim.ts`** mengikuti tabel `paket_hilang` di `03-kontrak-api.md` bagian C.3, baris demi baris.
+- [x] **Step 5: Tulis `src/sim/keputusan-klaim.ts`** mengikuti tabel `paket_hilang` di `03-kontrak-api.md` bagian C.3, baris demi baris.
 
-- [ ] **Step 6: Tulis tambahan `repo-sim.ts`, `src/sim/jam.ts`, dan lima Route Handler.** `majukanJam` menjalankan lima langkah di `02-model-data.md` bagian 7 dalam satu transaksi dan mengembalikan daftar kejadian dengan `jam.maju` di akhir. Mengirim kejadian itu bukan tugas fungsi ini (lihat Task 12). Banding yang menunggu dinilai ulang dengan `putuskanKlaim` memakai daftar bukti terbaru.
+- [x] **Step 6: Tulis tambahan `repo-sim.ts`, `src/sim/jam.ts`, dan lima Route Handler.** `majukanJam` menjalankan lima langkah di `02-model-data.md` bagian 7 dalam satu transaksi dan mengembalikan daftar kejadian dengan `jam.maju` di akhir. Mengirim kejadian itu bukan tugas fungsi ini (lihat Task 12). Banding yang menunggu dinilai ulang dengan `putuskanKlaim` memakai daftar bukti terbaru.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/sim tests/app/sim`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A

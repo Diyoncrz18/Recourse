@@ -67,16 +67,27 @@ export const SkemaKlaim = z.object({
 });
 export type Klaim = z.infer<typeof SkemaKlaim>;
 
+// PostgreSQL menolak karakter nol di text dan jsonb, juga Unicode yang tidak sah di jsonb.
+const teksKlaim = z.string().refine((s) => !s.includes('\0') && s.isWellFormed());
+
 // Badan permintaan memakai strictObject: kunci yang tidak dikenal dijawab 422 (03-kontrak-api.md bagian 0).
 export const SkemaBadanKlaim = z.strictObject({
-  kunci_idempotensi: z.string().min(1),
+  kunci_idempotensi: teksKlaim.min(1).max(256),
   jenis: z.literal('paket_hilang'),
-  nomor_pesanan: z.array(z.string()).min(1),
-  nilai_diminta: rupiah.positive(),
-  teks: z.string().min(50).max(1_500),
-  bukti: z.array(z.strictObject({ jenis: z.string(), nama: z.string() })),
-});
+  nomor_pesanan: z.array(teksKlaim.min(1)).min(1).refine((daftar) => new Set(daftar).size === daftar.length),
+  nilai_diminta: rupiah.positive().max(2_147_483_647),
+  teks: teksKlaim.min(50).max(1_500),
+  bukti: z.array(z.strictObject({ jenis: teksKlaim, nama: teksKlaim })),
+}).refine((b) => b.nilai_diminta >= b.nomor_pesanan.length);
 export type BadanKlaim = z.infer<typeof SkemaBadanKlaim>;
+
+export const SkemaBadanBanding = z.strictObject({
+  teks: teksKlaim.trim().min(1),
+  bukti: SkemaBadanKlaim.shape.bukti,
+});
+export type BadanBanding = z.infer<typeof SkemaBadanBanding>;
+
+export const SkemaAlasanPenolakan = teksKlaim.trim().min(5).max(300);
 
 // B.4: badan POST /toko di API admin.
 export const SkemaBadanToko = z.strictObject({

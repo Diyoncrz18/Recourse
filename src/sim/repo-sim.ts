@@ -1,12 +1,16 @@
 // 02-model-data.md bagian 5 dan 6, 03-kontrak-api.md bagian B. Setiap kueri disaring dengan toko simulasinya.
 import { randomBytes } from 'node:crypto';
-import { and, asc, desc, eq } from 'drizzle-orm';
-import { SkemaBarisPelacakan, SkemaBarisPencairan, SkemaPesanan } from '@/bersama/tipe-pasar';
-import type { BarisPelacakan, BarisPencairan, Pesanan } from '@/bersama/tipe-pasar';
+import { and, arrayOverlaps, asc, desc, eq, inArray, or } from 'drizzle-orm';
+import * as z from 'zod';
+import { GalatApi } from '@/bersama/galat';
+import { SkemaBarisPelacakan, SkemaBarisPencairan, SkemaKlaim, SkemaPesanan } from '@/bersama/tipe-pasar';
+import type { BadanBanding, BadanKlaim, BarisPelacakan, BarisPencairan, KejadianWebhook, Klaim, Pesanan } from '@/bersama/tipe-pasar';
 import { simJam, simKlaim, simPelacakan, simPencairan, simPesanan, simRetur, simToko } from '@/db/skema';
 import type { Db } from '@/db/tipe';
 import { BENIH_BAWAAN, T0_BAWAAN, bangunDataBenih } from '@/sim/benih';
 import { hashKunci } from '@/sim/otentikasi';
+import { catatPutusan, ikutJamToko, kejadian, kunciToko, putusanPanel } from '@/sim/klaim';
+import type { BarisKlaim, PilihanPanel } from '@/sim/klaim';
 
 // Baris tabel ke bentuk API: waktu menjadi teks ISO, lalu parse membuang kolom di luar kontrak (id, sim_toko_id, macet).
 const keIso = (baris: Record<string, unknown>) =>
@@ -46,6 +50,7 @@ export async function buatToko(
 // Kunci API dan token panel tidak diganti, jadi Recourse tetap tersambung sesudah reset.
 export async function resetToko(db: Db, simTokoId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    await kunciToko(tx, simTokoId);
     // sim_pelacakan ikut terhapus lewat pesanannya.
     await tx.delete(simPesanan).where(eq(simPesanan.sim_toko_id, simTokoId));
     await tx.delete(simPencairan).where(eq(simPencairan.sim_toko_id, simTokoId));
@@ -99,4 +104,104 @@ export async function daftarPencairan(db: Db, simTokoId: string, nomorPesanan?: 
     ))
     .orderBy(asc(simPencairan.dicatat_pada), asc(simPencairan.id));
   return baris.map((b) => SkemaBarisPencairan.parse(keIso(b)));
+}
+
+const keKlaim = (k: BarisKlaim) => SkemaKlaim.parse(keIso(k));
+const milikToko = (toko: string, id: string) => and(eq(simKlaim.sim_toko_id, toko), eq(simKlaim.id, id));
+export const klaimTidakDitemukan = () =>
+  new GalatApi(404, 'KLAIM_TIDAK_DITEMUKAN', 'Klaim tidak ditemukan di toko ini.');
+
+async function barisKlaim(db: Db, toko: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [k] = await db.select().from(simKlaim).where(milikToko(toko, id));
+  return k ?? null;
+}
+
+export async function ambilKlaim(db: Db, toko: string, id: string): Promise<Klaim | null> {
+  const k = await barisKlaim(db, toko, id);
+  return k ? keKlaim(k) : null;
+}
+
+async function pastikanTanpaKlaimAktif(tx: Db, toko: string, nomor: string[]) {
+  const [aktif] = await tx.select({ id: simKlaim.id }).from(simKlaim).where(and(
+    eq(simKlaim.sim_toko_id, toko), arrayOverlaps(simKlaim.nomor_pesanan, nomor),
+    or(inArray(simKlaim.status, ['menunggu', 'disetujui']), eq(simKlaim.status_banding, 'menunggu')),
+  )).limit(1);
+  if (aktif) throw new GalatApi(409, 'KLAIM_SUDAH_ADA', 'Pesanan sudah memiliki klaim aktif.');
+}
+
+export function buatKlaim(db: Db, toko: string, b: BadanKlaim): Promise<{ klaim: Klaim; baru: boolean }> {
+  return ikutJamToko(db, toko, async (tx, sekarang) => {
+    const [lama] = await tx.select().from(simKlaim).where(and(
+      eq(simKlaim.sim_toko_id, toko), eq(simKlaim.kunci_idempotensi, b.kunci_idempotensi),
+    ));
+    if (lama) return { klaim: keKlaim(lama), baru: false };
+    const pesanan = await tx.select({ nomor: simPesanan.nomor }).from(simPesanan).where(and(
+      eq(simPesanan.sim_toko_id, toko), inArray(simPesanan.nomor, b.nomor_pesanan),
+    ));
+    if (pesanan.length !== b.nomor_pesanan.length) {
+      throw new GalatApi(404, 'PESANAN_TIDAK_DITEMUKAN', 'Pesanan tidak ditemukan di toko ini.');
+    }
+    await pastikanTanpaKlaimAktif(tx, toko, b.nomor_pesanan);
+    const [k] = await tx.insert(simKlaim).values({
+      ...b, sim_toko_id: toko, status: 'menunggu', diajukan_pada: sekarang,
+    }).returning();
+    return { klaim: keKlaim(k), baru: true };
+  });
+}
+
+function denganKlaim<T>(
+  { db, toko, id }: { db: Db; toko: string; id: string },
+  aksi: (tx: Db, k: BarisKlaim, sekarang: Date) => Promise<T>,
+): Promise<T> {
+  return ikutJamToko(db, toko, async (tx, sekarang) => {
+    const k = await barisKlaim(tx, toko, id);
+    if (!k) throw klaimTidakDitemukan();
+    return aksi(tx, k, sekarang);
+  });
+}
+
+export function batalkanKlaim(db: Db, toko: string, id: string): Promise<Klaim> {
+  return denganKlaim({ db, toko, id }, async (tx, k) => {
+    if (k.status === 'dibatalkan') return keKlaim(k);
+    if (k.status !== 'menunggu') {
+      throw new GalatApi(409, 'KLAIM_SUDAH_DIPUTUSKAN', 'Klaim sudah diputuskan dan tidak bisa dibatalkan.');
+    }
+    const [hasil] = await tx.update(simKlaim).set({ status: 'dibatalkan' }).where(milikToko(toko, id)).returning();
+    return keKlaim(hasil);
+  });
+}
+
+export function terimaTawaran(db: Db, toko: string, id: string): Promise<Klaim> {
+  return denganKlaim({ db, toko, id }, async (tx, k, sekarang) => {
+    if (k.status === 'disetujui') return keKlaim(k);
+    if (k.status !== 'ditawar_sebagian') {
+      throw new GalatApi(409, 'TIDAK_ADA_TAWARAN', 'Tidak ada tawaran sebagian untuk diterima.');
+    }
+    const putusan = { status: 'disetujui' as const, nilai_disetujui: k.nilai_disetujui, alasan: null };
+    const [hasil] = await catatPutusan({ tx, toko, sekarang, daftar: [{ klaim: k, putusan }] });
+    return keKlaim(hasil);
+  });
+}
+
+export function ajukanBanding(db: Db, toko: string, id: string, b: BadanBanding): Promise<Klaim> {
+  return denganKlaim({ db, toko, id }, async (tx, k) => {
+    if (k.status_banding === 'menunggu') return keKlaim(k);
+    if (k.status !== 'ditolak' || k.status_banding !== 'tidak_ada') {
+      throw new GalatApi(409, 'BANDING_TIDAK_BERLAKU', 'Banding hanya berlaku sekali untuk klaim yang ditolak.');
+    }
+    await pastikanTanpaKlaimAktif(tx, toko, k.nomor_pesanan);
+    const [hasil] = await tx.update(simKlaim).set({
+      status_banding: 'menunggu', bukti: b.bukti, teks_banding: b.teks,
+    }).where(milikToko(toko, id)).returning();
+    return keKlaim(hasil);
+  });
+}
+
+export function terapkanPutusan(db: Db, toko: string, id: string, p: PilihanPanel): Promise<KejadianWebhook> {
+  return denganKlaim({ db, toko, id }, async (tx, k, sekarang) => {
+    await catatPutusan({ tx, toko, sekarang, daftar: [{ klaim: k, putusan: putusanPanel(k, p) }] });
+    const jenis = k.status_banding === 'menunggu' ? 'banding.diputuskan' : 'klaim.diputuskan';
+    return kejadian({ toko, sekarang, jenis, data: { id_klaim: id } });
+  });
 }
