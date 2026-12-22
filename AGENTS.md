@@ -31,6 +31,8 @@ Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refact
 
 Pekerjaan kode selesai bila daftar "Definisi selesai" di `05` bagian 15 terpenuhi. Laporkan perintah yang dijalankan beserta hasilnya, dan sebut apa yang belum dicek.
 
+PR baru dilaporkan siap ditinjau bila `periksa-kode`, `periksa-alur`, dan `uji-asap` lulus. `periksa-alur` boleh gagal hanya karena kotak "Penulis bisa menjelaskan", yang hanya dicentang penulisnya sendiri.
+
 **Setiap issue yang selesai wajib dicatat** di `docs/progres-pengerjaan.md` sebelum kamu melaporkannya selesai: satu catatan baru di bagian 3 dan bagian 1 yang ditulis ulang, dengan format di bagian 2 berkas itu. Sesi berikutnya hanya tahu apa yang kamu tulis di sana, jadi isi dengan yang tidak terlihat dari git: keputusan, beda dari rencana, jebakan, dan sisa pekerjaan.
 
 Bila sesi berhenti di tengah issue, centang langkah rencana fase yang sudah selesai, supaya sesi berikutnya bisa melanjutkan dari langkah pertama yang belum tercentang.
@@ -39,6 +41,7 @@ Bila sesi berhenti di tengah issue, centang langkah rencana fase yang sudah sele
 
 - Cabang kerja dibuat dari `development`, dan PR menuju `development`. `main` adalah produksi dan hanya menerima rilis dari `development` (`05` bagian 14).
 - Commit, push, membuka PR, serta membuat atau menutup issue hanya dilakukan bila user memintanya.
+- Ruleset dan variabel repo GitHub hanya diubah pemilik repo.
 - Pesan commit dan badan PR tanpa trailer atau baris atribusi alat AI.
 - Rahasia hanya ada di `.env.local`, yang tidak pernah di-commit.
 

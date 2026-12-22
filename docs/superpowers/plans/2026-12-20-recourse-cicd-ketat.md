@@ -439,7 +439,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 **Interfaces:**
 - Consumes: job `periksa-kode`, `periksa-alur`, dan `uji-asap` dari Task 1 sampai 3, serta cabang `dok-` dari Task 2.
 
-- [ ] **Step 1: Tulis `.github/rulesets/development.json` persis seperti ini.**
+- [x] **Step 1: Tulis `.github/rulesets/development.json` persis seperti ini.**
   - `15368` adalah id aplikasi GitHub Actions, supaya status dengan nama sama dari sumber lain tidak dihitung.
   - `require_code_owner_review` menegakkan `.github/CODEOWNERS` dari langkah 2.
 
@@ -471,11 +471,12 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 }
 ```
 
-- [ ] **Step 2: Tulis `.github/rulesets/main.json` dan `.github/CODEOWNERS`.**
-  - `main.json` sama dengan langkah 1, dengan tiga beda:
+- [x] **Step 2: Tulis `.github/rulesets/main.json` dan `.github/CODEOWNERS`.**
+  - `main.json` sama dengan langkah 1, dengan empat beda:
     - `"name": "main: gerbang rilis"`
     - `"include": ["refs/heads/main"]`
     - `"allowed_merge_methods": ["merge"]`
+    - `"strict_required_status_checks_policy": false`. Diubah 22 Desember 2026: merge commit rilis di `main` tidak pernah masuk ke `development`, yang hanya menerima squash. Dengan `true`, PR rilis selalu dianggap tertinggal dan tidak bisa di-merge.
   - **Alasan `CODEOWNERS`:** event `pull_request` menjalankan workflow dan skrip dari cabang PR itu sendiri. Akibatnya PR yang mengubah `.github/` atau `skrip/ci/` bisa melemahkan pemeriksaannya sendiri dan tetap lulus.
   - Dengan `CODEOWNERS`, perubahan di dua folder itu wajib disetujui salah satu pemiliknya. GitHub membaca berkas ini dari cabang tujuan, jadi PR tidak bisa mencoret pemiliknya sendiri.
   - **Pemilik kedua dipilih Dion** sebelum langkah 6, dari anggota yang punya akses tulis.
@@ -490,7 +491,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 /skrip/ci/ @Diyoncrz18 @<anggota-kedua>
 ```
 
-- [ ] **Step 3: Perbarui `05` bagian 14.**
+- [x] **Step 3: Perbarui `05` bagian 14.**
   - Ganti kalimat "Perubahan dokumen kecil boleh langsung di-commit ke `development`." dengan: "Perubahan dokumen tanpa issue memakai cabang `dok-<ringkas>` dan PR berjudul `docs: ...`. Tidak ada commit langsung ke `development` atau `main`."
   - Tambah butir **Gerbang CI**: PR baru bisa di-merge bila syarat ini terpenuhi:
     - `periksa-kode`, `periksa-alur`, dan `uji-asap` lulus
@@ -502,22 +503,22 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     - PR yang mengubah `.github/` atau `skrip/ci/` juga wajib disetujui salah satu pemilik di `.github/CODEOWNERS`.
   - Di butir **Tinjauan**, rujuk bagian "Untuk peninjau" di templat PR.
 
-- [ ] **Step 4: Perbarui `AGENTS.md`.**
+- [x] **Step 4: Perbarui `AGENTS.md`.**
   - Di "Selesai", tambahkan bahwa PR baru dilaporkan siap ditinjau bila ketiga pemeriksaan CI lulus. `periksa-alur` boleh gagal hanya karena kotak "Penulis bisa menjelaskan", yang hanya dicentang penulisnya sendiri.
   - Di "Batas tindakan", tambahkan bahwa ruleset dan variabel repo GitHub hanya diubah pemilik repo.
 
-- [ ] **Step 5: Perbarui `docs/2026-12-13-rencana-issue-github.md` bagian 3 butir 2.** Tambahkan bahwa PR hanya bisa di-merge sesudah tiga pemeriksaan CI lulus dan disetujui satu anggota lain (`05` bagian 14).
+- [x] **Step 5: Perbarui `docs/2026-12-13-rencana-issue-github.md` bagian 3 butir 2.** Tambahkan bahwa PR hanya bisa di-merge sesudah tiga pemeriksaan CI lulus dan disetujui satu anggota lain (`05` bagian 14).
 
 - [ ] **Step 6: Tulis catatan, lalu commit, push, dan buka PR ke `development`.**
   - Judul: `chore: ruleset development dan main serta aturan gerbang CI`.
   - Badan memuat `Closes #75`.
   - PR ini di-merge sesudah PR Task 1 sampai 3.
 
-- [ ] **Step 7: Terapkan pengaturan, hanya dengan persetujuan Dion di chat dan sesudah PR Task 1 sampai 4 di-merge ke `development`.**
+- [ ] **Step 7: Terapkan pengaturan, hanya dengan persetujuan Dion di chat dan sesudah PR Task 1 sampai 4 di-merge ke `development`.** Kedua ruleset dipasang lebih dulu, supaya aturan `deletion` sudah melindungi `development` saat penghapusan cabang otomatis dinyalakan.
   - `gh api -X POST repos/Diyoncrz18/Recourse/rulesets --input .github/rulesets/development.json`
   - `gh api -X POST repos/Diyoncrz18/Recourse/rulesets --input .github/rulesets/main.json`
   - `gh repo edit Diyoncrz18/Recourse --delete-branch-on-merge`
-  - `gh variable set URL_PRODUKSI --body "<alamat produksi dari Dion>"`
+  - `gh variable set URL_PRODUKSI --body "https://recourse-lemon.vercel.app"`
 
 - [ ] **Step 8: Verifikasi.**
   - Run: `gh api repos/Diyoncrz18/Recourse/rules/branches/development --jq '[.[].type]'`
@@ -530,4 +531,5 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     Run: `gh pr view <nomor> --json mergeStateStatus --jq .mergeStateStatus`
     Expected: `BLOCKED` sebelum ada persetujuan.
   - Tutup PR uji itu dan hapus cabangnya.
+  - Sesudah rilis pertama ke `main`, pastikan cabang `development` masih ada.
   - PR yang masih terbuka, misalnya #71, sekarang juga butuh ketiga pemeriksaan dan satu persetujuan.

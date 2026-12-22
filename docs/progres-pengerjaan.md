@@ -15,8 +15,8 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #14 masuk ke `development`
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** #15 dipegang Adriel. Dari rencana CI/CD ketat tinggal #75 (ruleset), yang sudah bisa dikerjakan karena #72, #73, dan #74 sudah ditutup. Langkah 7-nya menunggu persetujuan Dion serta pemilik kedua `CODEOWNERS`
-- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset #75 dipasang. Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
+- **Sedang diselesaikan:** #15 dipegang Adriel. #75 (ruleset) dikerjakan Dion: berkas ruleset, `CODEOWNERS`, dan aturan tertulisnya sudah ada. Sisanya langkah 7 dan 8 rencana CI/CD Task 4, yaitu memasangnya di GitHub dengan persetujuan Dion
+- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset di `.github/rulesets/` dipasang (#75 langkah 7). Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
 - **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #77 dicentang sesi AI atas pernyataan Dion, sedangkan di PR #71, #76, dan #78 masih kosong
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
@@ -74,6 +74,15 @@ Diperbarui terakhir: 22 Desember 2026. Posisi setelah #14 masuk ke `development`
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #75 Ruleset development dan main serta aturan gerbang CI (22 Desember 2026, belum dipasang)
+
+- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, berkas dan dokumennya ditulis AI
+- **Sekarang berfungsi:** berkas `.github/rulesets/development.json`, `.github/rulesets/main.json`, dan `.github/CODEOWNERS` siap dipasang. Aturan tertulisnya ada di `05` bagian 14. Selama belum dipasang, merge belum tertahan.
+- **Keputusan saat mengerjakan:** `URL_PRODUKSI` diisi alamat produksi yang sudah tercatat di bagian 1. Pemilik kedua `CODEOWNERS`: Jordan.
+- **Beda dari rencana:** `main.json` memakai `strict_required_status_checks_policy: false`. Merge commit rilis di `main` tidak pernah masuk ke `development`, jadi dengan `true` setiap PR rilis tertinggal dan tidak bisa di-merge. Rencananya sudah diperbarui.
+- **Jebakan:** di PR rilis, pengirim commit terakhir adalah orang yang terakhir me-merge ke `development`. Penyetujunya harus orang lain, dan bukan pembuat PR rilis. Setelah ruleset dipasang, catatan susulan juga harus lewat PR `dok-<ringkas>`.
+- **Sisa:** langkah 7 (pasang ruleset, hapus cabang otomatis, `URL_PRODUKSI`) dan langkah 8 (verifikasi dengan PR uji), keduanya di #75.
 
 ### #14 Klien PasarSim dan sesi toko demo (22 Desember 2026)
 

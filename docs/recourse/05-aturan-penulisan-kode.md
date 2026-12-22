@@ -194,7 +194,7 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
 - **Dua cabang tetap.**
   - `development` adalah cabang integrasi. Semua PR issue menuju ke sini.
   - `main` adalah versi produksi yang di-deploy Vercel (keputusan K-09), dan hanya menerima PR dari `development`.
-- **Cabang kerja** `issue-<nomor>-<ringkas>` dibuat dari `development` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR ke `development`. Perubahan dokumen kecil boleh langsung di-commit ke `development`.
+- **Cabang kerja** `issue-<nomor>-<ringkas>` dibuat dari `development` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR ke `development`. Perubahan dokumen tanpa issue memakai cabang `dok-<ringkas>` dan PR berjudul `docs: ...`. Tidak ada commit langsung ke `development` atau `main`.
 - **Pesan commit** mengikuti *Conventional Commits* berbahasa Indonesia: `<jenis>(<ruang>): <ringkasan>`.
   - Jenis: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`.
   - Ruang: `inti`, `agen`, `layanan`, `sim`, `db`, `api`, `ui`, `bersama`.
@@ -203,7 +203,14 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
   - Tanpa trailer alat AI. Pemakaian AI dicatat di `catatan-pemakaian-ai.md`.
 - **Commit kecil**, satu per siklus uji atau per langkah rencana. Setiap commit di `development` dan `main` lulus uji.
 - **PR** berjudul seperti pesan commit, dengan badan berisi `Closes #<nomor>`, ringkasan perubahan, cara mengujinya, dan daftar definisi selesai (bagian 15) yang dicentang.
-- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca sampai peninjaunya bisa menjelaskan isinya, supaya setiap bagian inti bisa dijelaskan minimal oleh dua orang kepada juri.
+- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca sampai peninjaunya bisa menjelaskan isinya, supaya setiap bagian inti bisa dijelaskan minimal oleh dua orang kepada juri. Yang diperiksa peninjau ada di bagian "Untuk peninjau" di `.github/pull_request_template.md`.
+- **Gerbang CI.** Ruleset di `.github/rulesets/` menahan merge sampai semua syarat ini terpenuhi:
+  - `periksa-kode`, `periksa-alur`, dan `uji-asap` lulus.
+  - Cabangnya sudah memuat `development` terbaru. Syarat ini tidak berlaku untuk PR rilis ke `main`.
+  - Semua percakapan tinjauan selesai.
+  - Satu anggota lain yang bukan pengirim commit terakhir menyetujuinya. Persetujuan gugur bila ada commit baru.
+  - PR yang mengubah `.github/` atau `skrip/ci/` juga disetujui salah satu pemilik di `.github/CODEOWNERS`.
+  - Label `tanpa-uji` hanya dipasang peninjau.
 - **Merge ke `development`** dengan *squash and merge*, lalu cabang kerjanya dihapus.
 - **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default.
 - **Rilis ke `main`** lewat PR dari `development` ke `main` berjudul `rilis: <isi singkat>`, di-merge dengan *create a merge commit* supaya commit tiap issue tetap terbaca di `main`.
