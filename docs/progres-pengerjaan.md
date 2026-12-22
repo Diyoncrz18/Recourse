@@ -77,7 +77,7 @@ Terbaru di atas.
 
 ### #75 Ruleset development dan main serta aturan gerbang CI (22 Desember 2026, belum dipasang)
 
-- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, berkas dan dokumennya ditulis AI
+- **PR:** #82, dikerjakan oleh Dion, dengan bantuan AI: ya, berkas dan dokumennya ditulis AI
 - **Sekarang berfungsi:** berkas `.github/rulesets/development.json`, `.github/rulesets/main.json`, dan `.github/CODEOWNERS` siap dipasang. Aturan tertulisnya ada di `05` bagian 14. Selama belum dipasang, merge belum tertahan.
 - **Keputusan saat mengerjakan:** `URL_PRODUKSI` diisi alamat produksi yang sudah tercatat di bagian 1. Pemilik kedua `CODEOWNERS`: Jordan.
 - **Beda dari rencana:** `main.json` memakai `strict_required_status_checks_policy: false`. Merge commit rilis di `main` tidak pernah masuk ke `development`, jadi dengan `true` setiap PR rilis tertinggal dan tidak bisa di-merge. Rencananya sudah diperbarui.
