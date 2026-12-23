@@ -194,7 +194,7 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
 - **Dua cabang tetap.**
   - `development` adalah cabang integrasi. Semua PR issue menuju ke sini.
   - `main` adalah versi produksi yang di-deploy Vercel (keputusan K-09), dan hanya menerima PR dari `development`.
-- **Cabang kerja** `issue-<nomor>-<ringkas>` dibuat dari `development` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR ke `development`. Perubahan dokumen kecil boleh langsung di-commit ke `development`.
+- **Cabang kerja** `issue-<nomor>-<ringkas>` dibuat dari `development` terbaru, misalnya `issue-8-aturan-klaim`. Perubahan kode selalu masuk lewat PR ke `development`. Perubahan dokumen tanpa issue memakai cabang `dok-<ringkas>` dan PR berjudul `docs: ...`. Tidak ada commit langsung ke `development` atau `main`.
 - **Pesan commit** mengikuti *Conventional Commits* berbahasa Indonesia: `<jenis>(<ruang>): <ringkasan>`.
   - Jenis: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`.
   - Ruang: `inti`, `agen`, `layanan`, `sim`, `db`, `api`, `ui`, `bersama`.
@@ -203,19 +203,26 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
   - Tanpa trailer alat AI. Pemakaian AI dicatat di `catatan-pemakaian-ai.md`.
 - **Commit kecil**, satu per siklus uji atau per langkah rencana. Setiap commit di `development` dan `main` lulus uji.
 - **PR** berjudul seperti pesan commit, dengan badan berisi `Closes #<nomor>`, ringkasan perubahan, cara mengujinya, dan daftar definisi selesai (bagian 15) yang dicentang.
-- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca sampai peninjaunya bisa menjelaskan isinya, supaya setiap bagian inti bisa dijelaskan minimal oleh dua orang kepada juri.
+- **Tinjauan.** Setiap PR dibaca minimal satu anggota lain sebelum di-merge. PR berlabel `inti` dibaca sampai peninjaunya bisa menjelaskan isinya, supaya setiap bagian inti bisa dijelaskan minimal oleh dua orang kepada juri. Yang diperiksa peninjau ada di bagian "Untuk peninjau" di `.github/pull_request_template.md`.
+- **Gerbang CI.** Ruleset di `.github/rulesets/` menahan merge sampai semua syarat ini terpenuhi:
+  - `periksa-kode`, `periksa-alur`, dan `uji-asap` lulus.
+  - Cabangnya sudah memuat `development` terbaru. Syarat ini tidak berlaku untuk PR rilis ke `main`.
+  - Semua percakapan tinjauan selesai.
+  - Satu anggota lain yang bukan pengirim commit terakhir menyetujuinya. Persetujuan gugur bila ada commit baru.
+  - PR yang mengubah `.github/` atau `skrip/ci/` juga disetujui salah satu pemilik di `.github/CODEOWNERS`.
+  - Label `tanpa-uji` hanya dipasang peninjau.
 - **Merge ke `development`** dengan *squash and merge*, lalu cabang kerjanya dihapus.
-- **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default.
+- **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default. Issue yang masih punya butir untuk dicek sesudah merge, misalnya cek produksi, baru ditutup sesudah butir itu lulus. Pesan commit dan pesan *squash*-nya tidak memuat `Closes #<nomor>`, supaya rilis ke `main` tidak menutupnya lebih dulu.
 - **Rilis ke `main`** lewat PR dari `development` ke `main` berjudul `rilis: <isi singkat>`, di-merge dengan *create a merge commit* supaya commit tiap issue tetap terbaca di `main`.
   - Rilis dibuat setiap kali sebuah issue perlu dicek di produksi, dan paling lambat di akhir setiap milestone.
   - Pembekuan 3 Januari adalah rilis terakhir, dan tag `v1.0.0` dipasang di `main` sesudahnya.
 
 ## 15. Definisi selesai
 
-Sebuah issue kode selesai bila semua ini benar:
+PR sebuah issue kode siap di-merge bila semua ini benar. Issue-nya selesai sesudah butir yang ditunda ikut lulus.
 
-- [ ] Semua butir "Selesai bila" di issue tercentang
-- [ ] Langkah task di rencana fase tercentang. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
+- [ ] Semua butir "Selesai bila" di issue tercentang, kecuali yang baru bisa dicek sesudah merge. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai butir itu lulus
+- [ ] Langkah task di rencana fase tercentang, dengan pengecualian yang sama. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
 - [ ] Uji baru pernah gagal sebelum kodenya ditulis, dan sekarang lulus
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build` bersih
 - [ ] Dokumen `02`, `03`, atau `04` ikut diperbarui bila perilaku yang dijelaskannya berubah

@@ -12,8 +12,8 @@ Perintah yang dijalankan beserta hasilnya.
 
 ## Definisi selesai
 
-- [ ] Semua butir "Selesai bila" di issue tercentang
-- [ ] Langkah task di rencana fase tercentang. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
+- [ ] Semua butir "Selesai bila" di issue tercentang, kecuali yang baru bisa dicek sesudah merge. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai butir itu lulus
+- [ ] Langkah task di rencana fase tercentang, dengan pengecualian yang sama. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
 - [ ] Uji baru pernah gagal sebelum kodenya ditulis, dan sekarang lulus
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build` bersih
 - [ ] Dokumen `02`, `03`, atau `04` ikut diperbarui bila perilaku yang dijelaskannya berubah
