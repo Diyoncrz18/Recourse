@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // AGENTS.md ditulis tim. Tanpa dua baris ini, next dev menambahkan blok berbahasa Inggris setiap kali dijalankan.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {

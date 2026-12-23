@@ -32,6 +32,20 @@ export async function wajibToko(): Promise<BarisToko> {
   return t;
 }
 
+async function bersihkanTokoSim(idSim: string): Promise<void> {
+  try {
+    await adminHapusToko(idSim);
+  } catch {
+    console.error('Gagal membersihkan toko simulasi yang belum terpasang.');
+  }
+}
+
+// Untuk pemasangan yang gagal sesudah tokonya tersimpan, supaya tidak ada toko yatim di kedua sisi.
+export async function hapusTokoDemo(basis: Db, t: BarisToko): Promise<void> {
+  await basis.delete(toko).where(eq(toko.id, t.id));
+  await bersihkanTokoSim(t.sim_toko_id);
+}
+
 async function periksaPemasangan(basis: Db, idSim: string, calon?: BarisToko): Promise<BarisToko> {
   let terpasang: BarisToko | undefined;
   try {
@@ -42,13 +56,7 @@ async function periksaPemasangan(basis: Db, idSim: string, calon?: BarisToko): P
 
   // Konfirmasi COMMIT bisa hilang. Hanya sesi yang dibuat permintaan ini boleh dipulihkan.
   if (terpasang && terpasang.token_sesi === calon?.token_sesi) return terpasang;
-  if (!terpasang && !calon) {
-    try {
-      await adminHapusToko(idSim);
-    } catch {
-      console.error('Gagal membersihkan toko simulasi yang belum terpasang.');
-    }
-  }
+  if (!terpasang && !calon) await bersihkanTokoSim(idSim);
   throw new Error('Gagal menyimpan toko demo.');
 }
 

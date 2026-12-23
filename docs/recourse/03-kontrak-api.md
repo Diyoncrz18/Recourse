@@ -9,7 +9,7 @@ Dokumen ini punya empat bagian utama: **A** API Recourse, **B** API seller Pasar
 
 ## 0. Aturan umum
 
-- Badan permintaan dan jawaban berupa JSON UTF-8, kecuali unggahan bukti (multipart) dan berkas gambar.
+- Badan permintaan dan jawaban berupa JSON UTF-8, kecuali unggahan bukti (multipart), berkas gambar, dan kabar bertahap `POST /api/periksa` (satu JSON per baris).
 - Waktu ditulis ISO 8601 dengan zona, contoh `2026-12-01T09:00:00+07:00`. Uang berupa bilangan bulat rupiah.
 - Jawaban sukses mengembalikan data langsung. Daftar dibungkus `{ "data": [...] }`.
 - Jawaban galat selalu berbentuk `{ "galat": { "kode": "KODE_KAPITAL", "pesan": "kalimat untuk pengguna" } }`.
@@ -97,6 +97,17 @@ type Papan = {
 Definisi enam angka ada di `02-model-data.md` bagian 9. `perlu_keputusan` berisi persetujuan berstatus `menunggu`, diurutkan menurut tenggat terdekat. `dikerjakan_sendiri` berisi baris `catatan_aksi` dengan `diputuskan_oleh = 'mandat'`. `bisa_dibatalkan` benar bila aksinya `ajukan_klaim` dan kasusnya masih `diajukan`.
 
 **`POST /api/periksa`** menjalankan `sinkronkanToko`. Jawaban `{ "waktu_sim": string, "kasus_baru": number, "kasus_berubah": number }`. Galat: 502 `PASAR_TIDAK_MENJAWAB`.
+
+Dengan kepala `Accept: application/x-ndjson`, jawabannya dikirim bertahap (disetujui Dion 23 Desember 2026, dipakai dasbor). Tiap baris adalah satu objek JSON yang dikirim sesudah satu langkah selesai, dengan urutan tetap. Tipenya ada di `src/bersama/kabar-periksa.ts`:
+
+```ts
+{ langkah: 'ambil_data'; pesanan: number; pencairan: number }      // jumlah yang dibaca dari PasarSim
+{ langkah: 'cari_paket'; ditemukan: number; baru: number }         // baru: belum pernah tercatat sebagai kasus
+{ langkah: 'cek_tenggat'; lewat: number }                          // kasus terbuka yang tenggatnya baru lewat
+{ langkah: 'simpan'; waktu_sim: string; kasus_baru: number; kasus_berubah: number }
+```
+
+Tanpa sesi, jawabannya tetap 401 biasa. Galat sesudah aliran dimulai menjadi baris terakhir berbentuk `{ "galat": { "kode", "pesan" } }` dengan status HTTP 200, jadi pemanggil menganggap berhasil hanya bila baris `simpan` diterima. Bila pemanggil menutup sambungan, sinkronisasinya tidak ikut dibatalkan.
 
 **`GET /api/kasus/{id}`**
 
