@@ -28,7 +28,7 @@ export function PeriksaToko() {
     aturAlur({ selesai, galat: '' });
     let sejak = Date.now();
     try {
-      for await (const kabar of bacaKabar(await kirim('/api/periksa', TIPE_KABAR))) {
+      for await (const kabar of bacaKabar(await kirim('/api/periksa', { accept: TIPE_KABAR }))) {
         await tunggu(sejak + JEDA_MS - Date.now());
         sejak = Date.now();
         if ('galat' in kabar) throw new GalatApi(502, kabar.galat.kode, kabar.galat.pesan);

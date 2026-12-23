@@ -26,6 +26,10 @@ export function tanggalPendek(w: Date): string {
   return w.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' });
 }
 
+export function hariTanggal(w: Date): string {
+  return w.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short' });
+}
+
 export function waktuWib(w: Date): string {
   const zona = { timeZone: 'Asia/Jakarta' } as const;
   const tanggal = w.toLocaleDateString('id-ID', { ...zona, day: 'numeric', month: 'long', year: 'numeric' });

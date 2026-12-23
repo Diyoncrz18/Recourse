@@ -21,7 +21,7 @@ export const ONGKIR_DASAR: Record<string, number> = {
 };
 const ONGKIR_PER_KG = 3_000;
 
-const ISI_PELACAKAN = {
+export const ISI_PELACAKAN = {
   dijemput: { lokasi: 'Gudang asal', keterangan: 'Paket diambil kurir dari penjual.' },
   transit: { lokasi: 'Dalam perjalanan', keterangan: 'Paket berangkat ke kota tujuan.' },
   tiba_di_gudang: { lokasi: 'Gudang Bekasi', keterangan: 'Paket tiba di gudang transit.' },

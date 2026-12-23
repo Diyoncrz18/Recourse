@@ -361,6 +361,8 @@ Panel dipakai presenter dan juri untuk memicu kejadian. Ia milik PasarSim, punya
 
 `GET /pasarsim/masuk?token=<token_panel>` memasang cookie `pasarsim_panel` (`HttpOnly`, `SameSite=Lax`) lalu mengalihkan ke `/pasarsim`. Tautan itu adalah `url_panel` yang disimpan Recourse di `toko.sim_url_panel` dan ditampilkan di dasbor sebagai "Buka panel PasarSim". Token ini hanya membuka panel sebuah toko simulasi, dan pengalihan membuatnya tidak tertinggal di bilah alamat.
 
+Token yang tidak dikenal tetap dialihkan ke `/pasarsim` tanpa memasang cookie, dan halamannya meminta pengunjung membuka panel dari dasbor. Di produksi cookie ini memakai `Secure`.
+
 Tanpa cookie yang sah, API panel menjawab 401 `PANEL_BELUM_MASUK`.
 
 ### C.2 Endpoint
