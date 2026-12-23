@@ -310,8 +310,8 @@ Perintah yang dijalankan beserta hasilnya.
 
 ## Definisi selesai
 
-- [ ] Semua butir "Selesai bila" di issue tercentang
-- [ ] Langkah task di rencana fase tercentang. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
+- [ ] Semua butir "Selesai bila" di issue tercentang, kecuali yang baru bisa dicek sesudah merge. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai butir itu lulus
+- [ ] Langkah task di rencana fase tercentang, dengan pengecualian yang sama. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
 - [ ] Uji baru pernah gagal sebelum kodenya ditulis, dan sekarang lulus
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build` bersih
 - [ ] Dokumen `02`, `03`, atau `04` ikut diperbarui bila perilaku yang dijelaskannya berubah
@@ -502,6 +502,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
     - Label `tanpa-uji` hanya dipasang peninjau.
     - PR yang mengubah `.github/` atau `skrip/ci/` juga wajib disetujui salah satu pemilik di `.github/CODEOWNERS`.
   - Di butir **Tinjauan**, rujuk bagian "Untuk peninjau" di templat PR.
+  - Ditambahkan 23 Desember 2026: butir 1 dan 2 di `05` bagian 15 dan templat PR (Task 2) mengecualikan yang baru bisa dicek sesudah merge. Tanpa ini, `periksa-alur` tidak akan pernah lulus dengan jujur untuk issue yang menuntut cek produksi (#17, #19, #21, #30, #33, #38, #50) dan untuk #75 sendiri. Sesudah ruleset dipasang, PR-nya tertahan selamanya. Jumlah kotaknya tetap 9, jadi `skrip/ci/alur.ts` tidak berubah.
 
 - [x] **Step 4: Perbarui `AGENTS.md`.**
   - Di "Selesai", tambahkan bahwa PR baru dilaporkan siap ditinjau bila ketiga pemeriksaan CI lulus. `periksa-alur` boleh gagal hanya karena kotak "Penulis bisa menjelaskan", yang hanya dicentang penulisnya sendiri.
@@ -509,7 +510,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
 
 - [x] **Step 5: Perbarui `docs/2026-12-13-rencana-issue-github.md` bagian 3 butir 2.** Tambahkan bahwa PR hanya bisa di-merge sesudah tiga pemeriksaan CI lulus dan disetujui satu anggota lain (`05` bagian 14).
 
-- [ ] **Step 6: Tulis catatan, lalu commit, push, dan buka PR ke `development`.**
+- [x] **Step 6: Tulis catatan, lalu commit, push, dan buka PR ke `development`.**
   - Judul: `chore: ruleset development dan main serta aturan gerbang CI`.
   - Badan memuat `Closes #75`.
   - PR ini di-merge sesudah PR Task 1 sampai 3.

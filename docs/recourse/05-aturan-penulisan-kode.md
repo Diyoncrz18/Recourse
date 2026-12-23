@@ -212,17 +212,17 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
   - PR yang mengubah `.github/` atau `skrip/ci/` juga disetujui salah satu pemilik di `.github/CODEOWNERS`.
   - Label `tanpa-uji` hanya dipasang peninjau.
 - **Merge ke `development`** dengan *squash and merge*, lalu cabang kerjanya dihapus.
-- **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default.
+- **Menutup issue.** `Closes #<nomor>` baru menutup issue otomatis saat perubahannya masuk ke cabang default, yaitu `main`. Karena antrean issue bergantung pada issue yang sudah ditutup, tutup issue begitu PR-nya di-merge ke `development`: `gh issue close <nomor> --comment "Selesai lewat #<PR>"`. Langkah manual ini hilang bila pemilik repo menjadikan `development` cabang default. Issue yang masih punya butir untuk dicek sesudah merge, misalnya cek produksi, baru ditutup sesudah butir itu lulus. Pesan commit dan pesan *squash*-nya tidak memuat `Closes #<nomor>`, supaya rilis ke `main` tidak menutupnya lebih dulu.
 - **Rilis ke `main`** lewat PR dari `development` ke `main` berjudul `rilis: <isi singkat>`, di-merge dengan *create a merge commit* supaya commit tiap issue tetap terbaca di `main`.
   - Rilis dibuat setiap kali sebuah issue perlu dicek di produksi, dan paling lambat di akhir setiap milestone.
   - Pembekuan 3 Januari adalah rilis terakhir, dan tag `v1.0.0` dipasang di `main` sesudahnya.
 
 ## 15. Definisi selesai
 
-Sebuah issue kode selesai bila semua ini benar:
+PR sebuah issue kode siap di-merge bila semua ini benar. Issue-nya selesai sesudah butir yang ditunda ikut lulus.
 
-- [ ] Semua butir "Selesai bila" di issue tercentang
-- [ ] Langkah task di rencana fase tercentang. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
+- [ ] Semua butir "Selesai bila" di issue tercentang, kecuali yang baru bisa dicek sesudah merge. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai butir itu lulus
+- [ ] Langkah task di rencana fase tercentang, dengan pengecualian yang sama. Bila berbeda dari rencana, rencananya diperbarui dengan alasan
 - [ ] Uji baru pernah gagal sebelum kodenya ditulis, dan sekarang lulus
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build` bersih
 - [ ] Dokumen `02`, `03`, atau `04` ikut diperbarui bila perilaku yang dijelaskannya berubah

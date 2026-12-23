@@ -29,7 +29,7 @@ Guidebook mengizinkan AI untuk brainstorming, dokumentasi, debugging, dan refact
 
 ## Selesai
 
-Pekerjaan kode selesai bila daftar "Definisi selesai" di `05` bagian 15 terpenuhi. Laporkan perintah yang dijalankan beserta hasilnya, dan sebut apa yang belum dicek.
+Pekerjaan kode selesai bila daftar "Definisi selesai" di `05` bagian 15 terpenuhi. Laporkan perintah yang dijalankan beserta hasilnya, dan sebut apa yang belum dicek. Butir yang baru bisa dicek sesudah merge, misalnya cek produksi, ditulis di "Yang belum dicek" di badan PR, dan issue-nya tetap terbuka sampai butir itu lulus.
 
 PR baru dilaporkan siap ditinjau bila `periksa-kode`, `periksa-alur`, dan `uji-asap` lulus. `periksa-alur` boleh gagal hanya karena kotak "Penulis bisa menjelaskan", yang hanya dicentang penulisnya sendiri.
 

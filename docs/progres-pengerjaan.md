@@ -80,6 +80,7 @@ Terbaru di atas.
 - **PR:** #82, dikerjakan oleh Dion, dengan bantuan AI: ya, berkas dan dokumennya ditulis AI
 - **Sekarang berfungsi:** berkas `.github/rulesets/development.json`, `.github/rulesets/main.json`, dan `.github/CODEOWNERS` siap dipasang. Aturan tertulisnya ada di `05` bagian 14. Selama belum dipasang, merge belum tertahan.
 - **Keputusan saat mengerjakan:** `URL_PRODUKSI` diisi alamat produksi yang sudah tercatat di bagian 1. Pemilik kedua `CODEOWNERS`: Jordan.
+- **Pengecualian Definisi selesai (23 Desember, disetujui Dion):** butir "Selesai bila" dan langkah rencana yang baru bisa dicek sesudah merge tidak menahan PR. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai lulus. Sebelumnya PR yang issue-nya menuntut cek produksi tidak bisa membuat `periksa-alur` hijau dengan jujur.
 - **Beda dari rencana:** `main.json` memakai `strict_required_status_checks_policy: false`. Merge commit rilis di `main` tidak pernah masuk ke `development`, jadi dengan `true` setiap PR rilis tertinggal dan tidak bisa di-merge. Rencananya sudah diperbarui.
 - **Jebakan:** di PR rilis, pengirim commit terakhir adalah orang yang terakhir me-merge ke `development`. Penyetujunya harus orang lain, dan bukan pembuat PR rilis. Setelah ruleset dipasang, catatan susulan juga harus lewat PR `dok-<ringkas>`.
 - **Sisa:** langkah 7 (pasang ruleset, hapus cabang otomatis, `URL_PRODUKSI`) dan langkah 8 (verifikasi dengan PR uji), keduanya di #75.
