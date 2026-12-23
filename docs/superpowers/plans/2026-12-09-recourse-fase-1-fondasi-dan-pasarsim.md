@@ -1689,7 +1689,7 @@ Catatan pelaksanaan #17 (23 Desember 2026). Yang berbeda dari rencana:
 - Tiruan `fetch` di `tests/app/api/demo.test.ts` kini hanya meniru API admin, karena rute demo ikut membaca pesanan.
 - Pesan commit di Step 10 memakai ruang `layanan`, karena `recourse` bukan ruang yang terdaftar di `05` bagian 14.
 
-- [ ] **Step 9: Cek dengan tangan di produksi**
+- [x] **Step 9: Cek dengan tangan di produksi**
 
 Deploy, buka alamat produksi, tekan "Coba demo".
 Expected: dasbor menampilkan Ditemukan Rp947.000, Diajukan Rp0, Kembali Rp0, Hangus Rp313.000, dan enam baris kasus.
@@ -1930,7 +1930,7 @@ Catatan pelaksanaan #19 (23 Desember 2026). Yang berbeda dari rencana:
 - Paket yang sudah punya klaim hanya tampil di "Klaim" atau "Diputuskan". Pada T0 data benih berisi 7 paket di Bekasi dan 4 di Hilang, lebih banyak daripada artboard, jadi halamannya lebih tinggi dan kisi kartunya menyesuaikan lebar layar. Karena itu jalur Hilang sering di luar layar: baris judul beserta kabarnya menempel di atas (kecuali layar setinggi di bawah 600 px), dan sesudah "Hilangkan paket" halaman bergulir ke paket yang baru hilang.
 - Uji memakai toko dari `tests/bantuan`, jadi alamat webhooknya `http://uji.local/hook`. Tambahan uji: token salah, klaim milik toko lain, `ajukan_retur` dijawab 422, rahasia webhook kosong, `isiPanel`, dan pemetaan stasiun.
 
-- [ ] **Step 6: Cek dengan tangan di produksi**
+- [x] **Step 6: Cek dengan tangan di produksi**
 
 Deploy. Dari dasbor buka "Buka panel PasarSim", tekan "Hilangkan paket" pada `A1149`, kembali ke dasbor, muat ulang.
 Expected: ada kasus ketujuh untuk `A1149` bernilai Rp96.000, dan angka Ditemukan menjadi Rp1.043.000. Kasus itu muncul tanpa menekan "Periksa sekarang", yang membuktikan webhook bekerja di produksi. Bila tidak muncul, baca log fungsi di Vercel: penyebab paling mungkin adalah `APP_URL` yang salah.
