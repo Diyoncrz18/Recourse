@@ -32,6 +32,11 @@ export async function wajibToko(): Promise<BarisToko> {
   return t;
 }
 
+export async function tokoDariSim(basis: Db, idSim: string): Promise<BarisToko | undefined> {
+  const [t] = await basis.select().from(toko).where(eq(toko.sim_toko_id, idSim));
+  return t;
+}
+
 async function bersihkanTokoSim(idSim: string): Promise<void> {
   try {
     await adminHapusToko(idSim);
@@ -49,7 +54,7 @@ export async function hapusTokoDemo(basis: Db, t: BarisToko): Promise<void> {
 async function periksaPemasangan(basis: Db, idSim: string, calon?: BarisToko): Promise<BarisToko> {
   let terpasang: BarisToko | undefined;
   try {
-    [terpasang] = await basis.select().from(toko).where(eq(toko.sim_toko_id, idSim));
+    terpasang = await tokoDariSim(basis, idSim);
   } catch {
     throw new Error('Status pemasangan belum diketahui. Toko simulasi tidak dihapus.');
   }
