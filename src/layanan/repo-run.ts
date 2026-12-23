@@ -21,7 +21,7 @@ export function tulisLangkah(
 export function buatRun(db: Db, k: BarisKasus, model: string, pengantar: string): Promise<BarisRun> {
   return db.transaction(async (tx) => {
     const [baru] = await tx.insert(run).values({ kasus_id: k.id, toko_id: k.toko_id, status: 'berjalan', model }).returning();
-    await tulisLangkah(tx, baru.id, { jenis: 'pengantar', giliran: 0, isi: { role: 'user', parts: [{ text: pengantar }] } });
+    await tulisLangkah(tx, baru.id, { jenis: 'pengantar', giliran: 0, isi: { role: 'user', content: pengantar } });
     return baru;
   });
 }

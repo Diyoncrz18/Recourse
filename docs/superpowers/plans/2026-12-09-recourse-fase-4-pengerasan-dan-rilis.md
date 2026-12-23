@@ -28,7 +28,7 @@
 - Rahasia hanya di variabel lingkungan. Kode akses akun tetap memang diumumkan di README, tetapi yang disimpan hanya SHA-256-nya.
 - Semua data di video, tangkapan layar, dan rekaman putar ulang adalah data sintetis.
 - Angka dari simulator selalu ditulis sebagai hasil pada data simulasi, tidak pernah sebagai bukti dampak.
-- Uji tidak memanggil Gemini. Teks antarmuka tanpa tanda pisah panjang. Commit *conventional* berbahasa Indonesia tanpa trailer alat AI.
+- Uji tidak memanggil model. Teks antarmuka tanpa tanda pisah panjang. Commit *conventional* berbahasa Indonesia tanpa trailer alat AI.
 - Commit terakhir yang mengubah kode terjadi paling lambat 6 Januari 2027. Targetnya 3 Januari.
 
 ## Review Focus
@@ -36,7 +36,7 @@
 1. **Kuota harian habis di tengah pekerjaan.** Run berhenti rapi, tetap `berjalan`, kuncinya lepas, layar menjelaskan dan menawarkan putar ulang. Uji di Task 2.
 2. **Cookie toko yang sudah kedaluwarsa atau dihapus.** Dijawab 401 dan pengunjung kembali ke beranda, bukan halaman galat. Uji di Task 3.
 3. **Dua juri memakai kode akses yang sama dan salah satunya menekan reset.** Yang lain tidak mendapat galat server: kasus lama dijawab 404 dan run lama berhenti diam-diam. Uji di Task 3.
-4. **Basis data tidur atau Gemini mati saat juri membuka tautan.** Beranda dan putar ulang tetap tampil. Uji di Task 4.
+4. **Basis data tidur atau model mati saat juri membuka tautan.** Beranda dan putar ulang tetap tampil. Uji di Task 4.
 
 ---
 
@@ -418,7 +418,7 @@ Expected: PASS.
 
 - [ ] **Step 10: Cek dengan tangan saat layanan mati**
 
-Ganti `DATABASE_URL` dan `GEMINI_API_KEY` di lingkungan *preview* Vercel dengan nilai yang salah, lalu buka `/` dan `/putar-ulang` di alamat *preview* itu.
+Ganti `DATABASE_URL` dan `LLM_API_KEY` di lingkungan *preview* Vercel dengan nilai yang salah, lalu buka `/` dan `/putar-ulang` di alamat *preview* itu.
 Expected: keduanya tampil utuh. Tombol "Coba demo" menampilkan pesan yang bisa dimengerti, bukan halaman galat. Kembalikan nilainya sesudah itu.
 
 - [ ] **Step 11: Commit**
@@ -531,8 +531,8 @@ git commit -m "test(eval): sepuluh skenario ujung ke ujung, daftar centang, dan 
 | Project header | Nama, satu kalimat, tautan *deployment*, tautan video, label simulasi |
 | Key features | Lima fitur utama dari rancangan bagian 1, tiap fitur satu kalimat |
 | Tech stack | Tabel dari `01-keputusan-teknis.md` bagian 4, dengan versi |
-| System prerequisites | Node.js 24, akun Supabase, kunci API Gemini |
-| Environment variables | Dua belas variabel dari `.env.example`, tiap variabel satu baris guna, tanpa nilai rahasia |
+| System prerequisites | Node.js 24, akun Supabase, 9router dan kunci API-nya |
+| Environment variables | Tiga belas variabel dari `.env.example`, tiap variabel satu baris guna, tanpa nilai rahasia |
 | Getting started | Perintah dari klon sampai `npm run dev`, termasuk migrasi dan pembuatan akun tetap |
 | Usage example | Alur tiga menit yang sama dengan video, sebagai langkah bernomor |
 | Demo credentials | Alamat, dua kode akses dari Task 3, cara "Coba demo" tanpa kode, cara reset, dan cara membuka panel PasarSim |
@@ -604,7 +604,7 @@ Tugas ini tidak menghasilkan kode. Rincian format, nama berkas, dan pemeriksaan 
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, dan `npm run build` bersih pada commit bertanda `v1.0.0`.
 - [ ] Sepuluh skenario eval dan lima belas kalimat mandat sudah dijalankan terhadap produksi dan hasilnya tercatat apa adanya.
 - [ ] Dua akun tetap bisa dipakai bersamaan, dan reset oleh salah satunya tidak menimbulkan galat pada yang lain.
-- [ ] Beranda dan `/putar-ulang` tampil saat basis data dan Gemini dimatikan.
+- [ ] Beranda dan `/putar-ulang` tampil saat basis data dan model dimatikan.
 - [ ] Semua butir di `docs/lomba/daftar-periksa-pengumpulan.md` bagian pengumpulan tercentang dan bukti pengumpulan tersimpan.
 
 ## Sesudah pengumpulan

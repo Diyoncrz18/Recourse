@@ -61,6 +61,7 @@ Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persi
 | [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
 | [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 6 (Task 1 dipotong) |
 | [CI/CD ketat](superpowers/plans/2026-12-20-recourse-cicd-ketat.md) | mulai 20 Des | Tiga pemeriksaan wajib (`periksa-kode`, `periksa-alur`, `uji-asap`) dan ruleset di `development` dan `main` | 4 |
+| [9router](superpowers/plans/2026-12-24-recourse-9router.md) | mulai 24 Des | Model dipanggil lewat 9router dengan tiga masukan: URL, kunci API, dan nama model. Menggantikan fase 1 Task 10 dan sebagian Task 14 | 6 |
 
 Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33. Posisi pengerjaan terakhir, beserta keputusan, jebakan, dan sisa pekerjaan tiap issue yang ditutup, dicatat di [progres-pengerjaan.md](progres-pengerjaan.md).
 
@@ -115,9 +116,9 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 | 1 | Konfirmasi asumsi kode inti di bagian 1 berkas ini. **Diputuskan 13 Des (#3):** dikonfirmasi ketua tim, lalu dilonggarkan oleh jawaban tertulis panitia di nomor 2 | Sebelum mulai | Pembagian kerja bisa salah arah |
 | 2 | Kirim pertanyaan ke panitia soal AI dan kode inti. **Tercatat 13 Des (#3):** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk inti, asal dideklarasikan (`lomba/catatan-pemakaian-ai.md` bagian 3) | Secepatnya | Tim bekerja dengan aturan paling ketat lebih lama dari yang perlu |
 | 3 | Susunan tim. **Diputuskan 13 Des (#2):** empat orang, yaitu Dion (ketua), Jordan, Adit, dan Adriel. Semua bisa TypeScript. Tidak ada pemilik jalur tetap: setiap anggota mengambil issue siap bernomor terkecil dan meng-assign dirinya sendiri (`2026-12-13-rencana-issue-github.md` bagian 3 butir 1). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu, jadi garis potong diputuskan dari posisi M1 pada 17 Desember (`2026-12-13-rencana-issue-github.md` bagian 8) | 10 Des | Bila jam kerja sempit, mulai dari garis potong sejak awal |
-| 4 | Isi saldo Gemini sekitar US$5 sampai US$10, atau bertahan di kuota gratis | Sebelum fase 1 Task 10 | Demo publik bergantung pada kuota gratis |
+| 4 | Isi saldo di penyedia model yang dihubungkan ke 9router, atau bertahan di kuota gratis. Jumlahnya dihitung dari hasil uji model | Sesudah rencana 9router Task 5, sebelum #21 dirilis | Demo publik bergantung pada kuota gratis |
 | 5 | Pendaftaran lomba. **Selesai (#4):** status diterima per 13 Des 2026, dicek ketua di Dashboard Peserta. Bukti di folder tim, subfolder Pendaftaran. Tim terdaftar `git push --force`, ketua Dion Kobi, empat anggota tercantum. Nama persisnya ada di `lomba/daftar-periksa-pengumpulan.md` | Early bird berakhir 9 Des, reguler sampai 4 Jan | Tidak bisa mengumpulkan |
-| 6 | Model utama dan cadangan, dari hasil uji model | Fase 1 Task 10 | Cara pindah model di tengah run belum pasti |
+| 6 | Model utama dan cadangan, dari hasil uji model | Rencana 9router Task 5 | Cara pindah model di tengah run belum pasti |
 | 7 | Aturan klaim dicocokkan dengan Seller Centre lewat seller yang diwawancara. **Diputuskan 15 Des (#5):** wawancara tidak terlaksana. Angka diambil dari halaman resmi publik Shopee dan TikTok Shop (PR #58), dan keterbatasannya ditulis di proposal (`lomba/sintesis-wawancara.md`) | 15 Des | Tabel aturan tetap bersumber artikel 2023 dan 2024, dan harus ditulis begitu di proposal |
 | 8 | Jenis kasus ketiga tetap selisih berat, diganti, atau dipotong. **Diputuskan 16 Des (#22):** dipotong tanpa pengganti. Recourse menangani paket hilang dan retur (rancangan bagian 6.1) | 16 Des, dikunci | Mengganggu minggu 2 sampai 4 |
 | 9 | Selisih berat dikerjakan atau dipotong. **Terjawab 16 Des (#22):** dipotong, #44 dan #48 ditutup | 29 Des | Fase 4 kehabisan waktu untuk pengerasan |
@@ -128,8 +129,8 @@ Diurutkan menurut tenggat. Enam yang pertama berasal dari `01-keputusan-teknis.m
 Dokumen teknis dan rencana ditulis dari dokumentasi, bukan dari kode yang berjalan. Hal-hal ini bertanda "belum diuji" dan akan terjawab di fase 1:
 
 - Nomor versi pustaka dan nama model diambil dari dokumentasi pada 9 Desember 2026. Cek ulang saat memasang.
-- Perilaku *thought signature* saat pindah dari model utama ke model cadangan di tengah riwayat.
-- Bentuk persis beberapa opsi SDK Gemini (skema parameter alat, batas waktu).
+- Apakah model cadangan bisa melanjutkan riwayat buatan model utama lewat 9router.
+- Perilaku 9router yang dibaca dari kode sumbernya (`recourse/01-keputusan-teknis.md` K-06), terhadap server yang benar-benar berjalan.
 - Pola `vi.mock` dengan alias jalur dan PGlite untuk uji.
 - Semua angka uji di rencana dihitung dengan tangan dari data benih. Bila uji emas fase 1 memberi angka lain, cari dulu mana yang salah: data benih atau hitungannya.
 

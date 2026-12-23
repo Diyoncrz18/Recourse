@@ -15,7 +15,6 @@
     "benih:aturan": "tsx --env-file=.env.local skrip/benih-aturan.ts"
   },
   "dependencies": {
-    "@google/genai": "3.9.0",
     "@vercel/functions": "4.0.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
