@@ -519,7 +519,7 @@ Bila dijalankan langsung, skrip memakai `KASUS_BACA`, ditambah `KASUS_PASARSIM` 
   - `gh api -X POST repos/Diyoncrz18/Recourse/rulesets --input .github/rulesets/development.json`
   - `gh api -X POST repos/Diyoncrz18/Recourse/rulesets --input .github/rulesets/main.json`
   - `gh repo edit Diyoncrz18/Recourse --delete-branch-on-merge`
-  - `gh variable set URL_PRODUKSI --body "https://recourse-lemon.vercel.app"`
+  - `gh variable set URL_PRODUKSI --body "https://recourse-lemon.vercel.app"` (sudah dijalankan 24 Desember 2026, tiga perintah di atasnya belum)
 
 - [ ] **Step 8: Verifikasi.**
   - Run: `gh api repos/Diyoncrz18/Recourse/rules/branches/development --jq '[.[].type]'`
