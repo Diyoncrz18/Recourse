@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:cakupan": "vitest run --coverage",
     "db:buat": "drizzle-kit generate",
     "db:migrasi": "drizzle-kit migrate",
     "benih:aturan": "tsx --env-file=.env.local skrip/benih-aturan.ts"
@@ -16,9 +17,13 @@
   "dependencies": {
     "@google/genai": "3.9.0",
     "@vercel/functions": "4.0.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
     "drizzle-orm": "0.45.4",
+    "lucide-react": "1.95.0",
     "next": "16.5.1",
     "pg": "8.23.1",
+    "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
@@ -30,6 +35,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.1",

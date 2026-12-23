@@ -488,6 +488,8 @@ Tombol "Maju 1 hari" menjalankan langkah ini berurutan di dalam satu transaksi, 
 4. Pesanan `dikirim` dengan `macet = false` yang estimasi tibanya sudah lewat menjadi `terkirim`, lengkap dengan baris pelacakan dan pencairannya.
 5. Tiga pesanan baru dibuat dengan aturan pesanan acak, bernomor lanjutan, berstatus `dikirim`. Tujuannya supaya selalu ada pesanan untuk tombol "Hilangkan paket".
 
+Panel selalu memajukan 24 jam. Dalam uji, `majukanJam` juga menerima jumlah jam bulat positif. Setiap kelipatan 24 jam sejak T0 yang terlewati menambah tiga pesanan. Ketiganya dibuat empat jam sebelum batas hari itu dan dijemput tepat di batasnya. Benih acak ditambah nomor hari supaya satu lompatan beberapa hari menghasilkan pesanan yang sama dengan beberapa lompatan sehari. A1142 sudah terlambat pada T0 sehingga kedatangannya dicatat pada pemajuan pertama. Tenggat retur masih berlaku tepat pada batasnya. Pengembalian otomatis dicatat dengan waktu tenggat ketika jam sudah melewati batas itu.
+
 ## 8. Transisi status
 
 ### 8.1 Kasus
@@ -542,6 +544,8 @@ Dihitung dengan satu kueri atas tabel `kasus` milik toko, dibatasi `dibuka_pada 
 | Hangus | Jumlah `nilai_klaim` kasus berstatus `hangus` |
 | Retur ditanggapi | Banyaknya kasus `retur` berstatus `ditanggapi` |
 | Retur lolos otomatis | Banyaknya kasus `retur` berstatus `lolos_otomatis` |
+
+Kalimat pembuka dasbor, "Rp... masih bisa dikejar", adalah jumlah `nilai_klaim` semua kasus yang statusnya belum akhir, termasuk yang sudah diajukan. Angka ini dihitung `nilaiMasihDikejar` (`src/inti/kalkulator.ts`) dari daftar kasus, jadi tidak ditambahkan ke jawaban `GET /api/papan`.
 
 Semua angka itu berasal dari simulasi dan tidak boleh dipakai di proposal sebagai bukti dampak nyata (rancangan bagian 11).
 

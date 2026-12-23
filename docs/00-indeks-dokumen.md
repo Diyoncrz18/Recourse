@@ -60,6 +60,7 @@ Tiap rencana berisi tugas berurutan dengan berkas, antarmuka, uji bernilai persi
 | [fase 2: paket hilang](superpowers/plans/2026-12-09-recourse-fase-2-paket-hilang.md) | 16 sampai 22 Des | Satu kasus paket hilang dari temuan sampai dana masuk, dengan kartu persetujuan | 11 |
 | [fase 3: mandat dan retur](superpowers/plans/2026-12-09-recourse-fase-3-mandat-dan-retur.md) | 23 sampai 29 Des | Mandat dalam kalimat biasa, klaim atas mandat, retur yang berhenti di batas keras | 9 |
 | [fase 4: pengerasan dan rilis](superpowers/plans/2026-12-09-recourse-fase-4-pengerasan-dan-rilis.md) | 30 Des sampai 6 Jan | Pagar biaya, akun demo, putar ulang, pembekuan 3 Januari, pengumpulan | 6 (Task 1 dipotong) |
+| [CI/CD ketat](superpowers/plans/2026-12-20-recourse-cicd-ketat.md) | mulai 20 Des | Tiga pemeriksaan wajib (`periksa-kode`, `periksa-alur`, `uji-asap`) dan ruleset di `development` dan `main` | 4 |
 
 Keempat rencana dipecah menjadi 52 issue GitHub berurutan di [2026-12-13-rencana-issue-github.md](2026-12-13-rencana-issue-github.md). MVP selesai di issue #33. Posisi pengerjaan terakhir, beserta keputusan, jebakan, dan sisa pekerjaan tiap issue yang ditutup, dicatat di [progres-pengerjaan.md](progres-pengerjaan.md).
 

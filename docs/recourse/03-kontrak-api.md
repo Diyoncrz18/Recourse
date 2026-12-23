@@ -9,7 +9,7 @@ Dokumen ini punya empat bagian utama: **A** API Recourse, **B** API seller Pasar
 
 ## 0. Aturan umum
 
-- Badan permintaan dan jawaban berupa JSON UTF-8, kecuali unggahan bukti (multipart) dan berkas gambar.
+- Badan permintaan dan jawaban berupa JSON UTF-8, kecuali unggahan bukti (multipart), berkas gambar, dan kabar bertahap `POST /api/periksa` (satu JSON per baris).
 - Waktu ditulis ISO 8601 dengan zona, contoh `2026-12-01T09:00:00+07:00`. Uang berupa bilangan bulat rupiah.
 - Jawaban sukses mengembalikan data langsung. Daftar dibungkus `{ "data": [...] }`.
 - Jawaban galat selalu berbentuk `{ "galat": { "kode": "KODE_KAPITAL", "pesan": "kalimat untuk pengguna" } }`.
@@ -22,6 +22,8 @@ Dokumen ini punya empat bagian utama: **A** API Recourse, **B** API seller Pasar
 ### A.1 Sesi
 
 Sesi adalah cookie `recourse_sesi` berisi `token_sesi` toko (`HttpOnly`, `SameSite=Lax`, `Secure` di produksi, `Path=/`). Tanpa cookie yang sah, endpoint bersesi menjawab 401 `BELUM_MASUK`. Data milik toko lain dijawab 404 `TIDAK_DITEMUKAN`, bukan 403.
+
+Sesi pengunjung berlaku sampai tepat 24 jam sejak toko dibuat menurut jam dinding. Setelah itu server menganggap sesi tidak sah walaupun cookie dan baris toko masih ada. Sesi akun tetap tidak memiliki tenggat ini.
 
 Semua perubahan memakai `POST`. Karena cookie `SameSite=Lax` tidak ikut terkirim pada `POST` lintas situs, tidak ada token CSRF tambahan.
 
@@ -57,14 +59,14 @@ Semua perubahan memakai `POST`. Karena cookie `SameSite=Lax` tidak ikut terkirim
 - Bila pemanggil sudah punya sesi yang sah, jawab 200 dengan toko itu dan tidak membuat toko baru.
 - Bila tidak, jalankan alur di bagian E, pasang cookie, jawab 201.
 - Jawaban: `{ "toko": { "nama": string, "jenis": JenisToko }, "arahkan": "/dasbor" }`.
-- Galat: 429 `BATAS_TOKO_HARIAN`, 502 `PASAR_TIDAK_MENJAWAB`.
+- Badan yang tidak kosong dijawab 422 `BADAN_TIDAK_SAH`. Galat lainnya adalah 429 `BATAS_TOKO_HARIAN` dan 502 `PASAR_TIDAK_MENJAWAB`.
 
 **`POST /api/masuk`** badan `{ "kode": string }`.
 - Mencari toko berjenis `tetap` dengan `kode_akses_hash` sama dengan SHA-256 dari kode. Bila ada, pasang cookie toko itu.
 - Jawaban 200 sama dengan `POST /api/demo`. Galat: 401 `KODE_SALAH`.
 - Kode akses memang diumumkan di README, jadi tidak ada pembatas percobaan.
 
-**`POST /api/keluar`** menghapus cookie. Jawaban `{ "ok": true }`.
+**`POST /api/keluar`** memerlukan sesi sah dan menghapus cookie tanpa menghapus toko. Jawaban `{ "ok": true }`. Badan yang tidak kosong dijawab 422 `BADAN_TIDAK_SAH`.
 
 **`POST /api/demo/reset`** memanggil reset toko di PasarSim (B.4), menghapus kasus, mandat, dan bukti toko, memasang ulang bukti bawaan, lalu menjalankan sinkronisasi. Baris `toko` dan cookie tetap. Jawaban `{ "ok": true }`.
 
@@ -95,6 +97,17 @@ type Papan = {
 Definisi enam angka ada di `02-model-data.md` bagian 9. `perlu_keputusan` berisi persetujuan berstatus `menunggu`, diurutkan menurut tenggat terdekat. `dikerjakan_sendiri` berisi baris `catatan_aksi` dengan `diputuskan_oleh = 'mandat'`. `bisa_dibatalkan` benar bila aksinya `ajukan_klaim` dan kasusnya masih `diajukan`.
 
 **`POST /api/periksa`** menjalankan `sinkronkanToko`. Jawaban `{ "waktu_sim": string, "kasus_baru": number, "kasus_berubah": number }`. Galat: 502 `PASAR_TIDAK_MENJAWAB`.
+
+Dengan kepala `Accept: application/x-ndjson`, jawabannya dikirim bertahap (disetujui Dion 23 Desember 2026, dipakai dasbor). Tiap baris adalah satu objek JSON yang dikirim sesudah satu langkah selesai, dengan urutan tetap. Tipenya ada di `src/bersama/kabar-periksa.ts`:
+
+```ts
+{ langkah: 'ambil_data'; pesanan: number; pencairan: number }      // jumlah yang dibaca dari PasarSim
+{ langkah: 'cari_paket'; ditemukan: number; baru: number }         // baru: belum pernah tercatat sebagai kasus
+{ langkah: 'cek_tenggat'; lewat: number }                          // kasus terbuka yang tenggatnya baru lewat
+{ langkah: 'simpan'; waktu_sim: string; kasus_baru: number; kasus_berubah: number }
+```
+
+Tanpa sesi, jawabannya tetap 401 biasa. Galat sesudah aliran dimulai menjadi baris terakhir berbentuk `{ "galat": { "kode", "pesan" } }` dengan status HTTP 200, jadi pemanggil menganggap berhasil hanya bila baris `simpan` diterima. Bila pemanggil menutup sambungan, sinkronisasinya tidak ikut dibatalkan.
 
 **`GET /api/kasus/{id}`**
 
@@ -303,18 +316,19 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 **`POST /klaim`**
 
 ```ts
-{ kunci_idempotensi: string;                 // Recourse mengisi "<id kasus>:klaim"
+{ kunci_idempotensi: string;                 // 1 sampai 256 karakter, Recourse mengisi "<id kasus>:klaim"
   jenis: 'paket_hilang';
-  nomor_pesanan: string[];                   // minimal 1, semuanya milik toko
-  nilai_diminta: number;                     // bilangan bulat lebih dari 0
+  nomor_pesanan: string[];                   // minimal 1, unik, semuanya milik toko
+  nilai_diminta: number;                     // minimal Rp1 per nomor, maksimal 2.147.483.647
   teks: string;                              // 50 sampai 1.500 karakter
   bukti: { jenis: string; nama: string }[] }
 ```
 
-- Klaim diterima dengan status `menunggu`. Simulator tidak menilai apa pun saat klaim masuk. Penilaian terjadi saat jam dimajukan atau lewat panel (bagian C).
+- Klaim diterima dengan status `menunggu`. Simulator tidak menilai apa pun saat klaim masuk. Penilaian terjadi saat jam dimajukan atau lewat panel (bagian C). Jawaban 201 memuat UUID klaim, nomor pesanan dan nilai dari pengajuan, tanpa keputusan atau banding.
 - `kunci_idempotensi` yang sama mengembalikan klaim yang sudah ada dengan status 200.
 - Simulator hanya mencatat jenis dan nama bukti. Berkasnya tidak dikirim.
-- Galat: 404 `PESANAN_TIDAK_DITEMUKAN`, 409 `KLAIM_SUDAH_ADA` (pesanan itu punya klaim lain yang `menunggu` atau `disetujui`).
+- Galat 404 `PESANAN_TIDAK_DITEMUKAN` berlaku bila satu saja nomor tidak ditemukan di toko itu. Galat 409 `KLAIM_SUDAH_ADA` berlaku bila salah satu pesanan punya klaim lain yang `menunggu`, `disetujui`, atau bandingnya sedang menunggu.
+- Nomor klaim yang tidak sah, tidak ada, atau milik toko lain dijawab 404 `KLAIM_TIDAK_DITEMUKAN`. Pembatalan dan penerimaan tidak menerima badan. Teks banding harus berisi tulisan. Karakter nol dan Unicode yang tidak sah dalam badan klaim dan banding ditolak dengan 422 sebelum masuk PostgreSQL.
 
 **Idempotensi tindakan.** Empat `POST` tindakan (`tanggapan`, `pembatalan`, `penerimaan`, `banding`) menjawab 200 dengan keadaan sekarang bila sumber dayanya sudah berada di keadaan yang diminta. Bila berada di keadaan lain yang bertentangan, jawabannya 409:
 
@@ -323,9 +337,9 @@ Kolom `macet` di `sim_pesanan` adalah urusan dalam simulator dan tidak pernah di
 | `tanggapan` | Retur menjadi `diterima` atau `ditolak`. Bila diterima, baris `pengembalian_dana` senilai minus harga barang ditambahkan | `RETUR_SUDAH_DITANGGAPI`, `TENGGAT_LEWAT` |
 | `pembatalan` | Klaim menjadi `dibatalkan` | `KLAIM_SUDAH_DIPUTUSKAN` |
 | `penerimaan` | Klaim `ditawar_sebagian` menjadi `disetujui`, baris `ganti_rugi` senilai tawaran ditambahkan | `TIDAK_ADA_TAWARAN` |
-| `banding` | `status_banding` menjadi `menunggu`, daftar bukti klaim diganti dengan daftar di badan | `BANDING_TIDAK_BERLAKU` |
+| `banding` | Satu kali per klaim ditolak. `status_banding` menjadi `menunggu`, daftar bukti klaim diganti dengan daftar di badan. Permintaan ulang selama menunggu tidak mengganti bukti lagi | `BANDING_TIDAK_BERLAKU`, `KLAIM_SUDAH_ADA` bila ada klaim lain yang aktif |
 
-Tindakan dari seller tidak mengirim webhook.
+Tindakan dari seller tidak mengirim webhook. Pencairan lewat panel atau penerimaan tawaran pada pesanan yang sudah dibayar ditolak dengan 409 `KLAIM_SUDAH_ADA`. Mengulang penerimaan yang sudah berhasil tetap mengembalikan keadaan saat ini.
 
 ### B.4 API admin
 
@@ -337,7 +351,7 @@ Dipakai Recourse untuk memasangkan toko. Header `X-PasarSim-Admin: <PASARSIM_ADM
 | `POST /toko/{id}/reset` | tidak ada | `{ "sim_toko_id": string }` |
 | `DELETE /toko/{id}` | tidak ada | 204 |
 
-`POST /toko` membuat baris `sim_toko`, memasang jam di T0, dan mengisi data benih (`02-model-data.md` bagian 6). `kunci_api` hanya dikirim satu kali di jawaban ini. `reset` menghapus semua data toko itu dan mengisinya ulang tanpa mengganti kunci dan tautan panel.
+`POST /toko` membuat baris `sim_toko`, memasang jam di T0, dan mengisi data benih (`02-model-data.md` bagian 6). `kunci_api` hanya dikirim satu kali di jawaban ini. `reset` menghapus semua data toko itu dan mengisinya ulang tanpa mengganti kunci dan tautan panel. Tautan panel memakai asal `APP_URL` dan jalur `/pasarsim/masuk` dengan satu parameter `token` berisi 64 karakter heksadesimal kecil.
 
 ## C. Panel PasarSim
 
@@ -346,6 +360,8 @@ Panel dipakai presenter dan juri untuk memicu kejadian. Ia milik PasarSim, punya
 ### C.1 Masuk
 
 `GET /pasarsim/masuk?token=<token_panel>` memasang cookie `pasarsim_panel` (`HttpOnly`, `SameSite=Lax`) lalu mengalihkan ke `/pasarsim`. Tautan itu adalah `url_panel` yang disimpan Recourse di `toko.sim_url_panel` dan ditampilkan di dasbor sebagai "Buka panel PasarSim". Token ini hanya membuka panel sebuah toko simulasi, dan pengalihan membuatnya tidak tertinggal di bilah alamat.
+
+Token yang tidak dikenal tetap dialihkan ke `/pasarsim` tanpa memasang cookie, dan halamannya meminta pengunjung membuka panel dari dasbor. Di produksi cookie ini memakai `Secure`.
 
 Tanpa cookie yang sah, API panel menjawab 401 `PANEL_BELUM_MASUK`.
 
@@ -394,6 +410,8 @@ Klaim `paket_hilang`:
 
 Saat disetujui, `nilai_disetujui` adalah yang lebih kecil antara `nilai_diminta` dan nilai menurut aturan, dan baris `ganti_rugi` senilai itu ditambahkan ke pencairan dengan `id_klaim` terisi. Bukti wajib, tenggat, dan rumus dibaca dari tabel `aturan_klaim` lewat fungsi di `src/bersama/aturan.ts`, yaitu fungsi yang sama dengan yang dipakai Recourse.
 
+Recourse mengirim satu nomor per kasus. Bila klien PasarSim mengirim beberapa nomor, semua paket harus lolos pemeriksaan. Batas otomatis adalah jumlah batas tiap paket. Tiap pesanan mendapat satu baris pencairan agar detektor dapat mengenali setiap pembayaran. Bagi sisa nilai dengan banyaknya paket tersisa, bulatkan ke bawah, dan batasi menurut plafon paket. Mulai dari plafon terkecil. Paket terakhir mendapat sisanya, termasuk jika panel sengaja memaksakan nilai di atas aturan. Tawaran sebagian juga harus cukup untuk membayar minimal Rp1 per nomor.
+
 Banding `menunggu` dinilai ulang dengan aturan yang sama, memakai daftar bukti dari banding dan `diajukan_pada` klaim aslinya. Lolos berarti `dikabulkan`: klaim menjadi `disetujui` dan baris `ganti_rugi` ditambahkan. Tidak lolos berarti `ditolak`.
 
 ## D. Webhook
@@ -440,7 +458,7 @@ Dijalankan oleh `POST /api/demo`, dan oleh skrip pembuat akun tetap.
 6. Recourse menjalankan `sinkronkanToko`, yang membuka kasus awal dan membuat run-nya.
 7. Recourse memasang cookie `recourse_sesi`.
 
-Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya tidak ada toko yatim.
+Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya tidak ada toko yatim. Jika konfirmasi transaksi langkah 4 terlambat, Recourse membaca ulang pasangan toko. Pasangan hanya dipulihkan bila token sesi sama. Toko simulasi tidak dihapus bila sudah terpasang atau hasil transaksi belum dapat dipastikan.
 
 ## F. Kode galat
 
@@ -471,6 +489,7 @@ Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya 
 | `TANDA_TANGAN_SALAH` | 401 | Recourse | Tanda tangan webhook tidak cocok |
 | `KUNCI_SALAH`, `KUNCI_ADMIN_SALAH` | 401 | PasarSim | Kunci API atau kunci admin salah |
 | `PESANAN_TIDAK_DITEMUKAN` | 404 | PasarSim, Recourse | Nomor pesanan bukan milik toko |
+| `KLAIM_TIDAK_DITEMUKAN` | 404 | PasarSim | Klaim tidak ada di toko ini |
 | `KLAIM_SUDAH_ADA` | 409 | PasarSim | Pesanan sudah punya klaim yang hidup |
 | `RETUR_SUDAH_DITANGGAPI`, `TIDAK_ADA_TAWARAN`, `BANDING_TIDAK_BERLAKU` | 409 | PasarSim | Tindakan bertentangan dengan keadaan sekarang |
 | `PANEL_BELUM_MASUK` | 401 | PasarSim | Cookie panel tidak sah |

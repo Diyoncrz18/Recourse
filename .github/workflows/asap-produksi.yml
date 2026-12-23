@@ -1,0 +1,50 @@
+# Rencana CI/CD ketat Task 3 langkah 5: memantau produksi dengan KASUS_BACA saja, yang hanya membaca.
+# Tidak wajib di ruleset.
+name: Asap produksi
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # 01.00 UTC = 08.00 WIB, supaya produksi tetap terpantau selama penjurian sampai 19 Januari 2027.
+  schedule:
+    - cron: '0 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asap-produksi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asap-produksi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      URL_PRODUKSI: ${{ vars.URL_PRODUKSI }}
+    steps:
+      - name: Periksa URL_PRODUKSI
+        run: |
+          if [ -z "$URL_PRODUKSI" ]; then
+            echo "::error::Variabel repo URL_PRODUKSI belum diisi (rencana CI/CD Task 4 langkah 7)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # jalan pintas: belum memastikan deploy yang diperiksa adalah commit ini, ganti bila /api/kesehatan memuat versi
+      - name: Tunggu deploy Vercel
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 10); do
+            curl -sf "${URL_PRODUKSI%/}/api/kesehatan" > /dev/null && exit 0
+            sleep 30
+          done
+          echo "::error::Produksi tidak menjawab 200 di /api/kesehatan dalam 5 menit."
+          exit 1
+      # Tanpa PASARSIM_ADMIN_KEY, jadi hanya KASUS_BACA yang jalan.
+      - run: npx tsx skrip/ci/asap.ts "$URL_PRODUKSI"

@@ -852,7 +852,7 @@ git commit -m "feat(sim): data benih terkunci dan skenario kebocoran tertanam"
 ```ts
 // src/bersama/tipe-pasar.ts : skema Zod dan tipe untuk 03-kontrak-api.md bagian B.2 dan D
 export const SkemaPesanan, SkemaBarisPelacakan, SkemaBarisPencairan, SkemaRetur, SkemaKlaim,
-             SkemaBadanKlaim, SkemaKejadianWebhook;
+             SkemaBadanKlaim, SkemaBadanToko, SkemaKejadianWebhook;   // SkemaBadanToko: badan POST /toko (B.4), ditambah #11
 export type Pesanan, BarisPelacakan, BarisPencairan, Retur, Klaim, BadanKlaim, KejadianWebhook;
 
 // src/sim/repo-sim.ts
@@ -867,13 +867,16 @@ export function daftarPelacakan(db: Db, simTokoId: string, nomor: string): Promi
 export function daftarPencairan(db: Db, simTokoId: string, nomorPesanan?: string): Promise<BarisPencairan[]>;
 
 // src/sim/otentikasi.ts
+export const hashKunci: (kunci: string) => string;                                                  // SHA-256 heks, dipakai juga oleh buatToko
 export function tokoDariKunci(db: Db, req: Request): Promise<{ id: string; url_webhook: string }>;  // GalatApi 401 KUNCI_SALAH
 export function wajibAdmin(req: Request): void;                                                     // GalatApi 401 KUNCI_ADMIN_SALAH
 ```
 
 Route Handler hanya membungkus: otentikasi, validasi, panggil fungsi repo, `jawabJson`, dan `jawabGalat` di `catch`. Di Next.js 16 `params` adalah Promise: `ctx: { params: Promise<{ nomor: string }> }`.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/api-baca.test.ts`**
+Diperbarui saat #11 dikerjakan: uji di bawah tetap ada di berkas ujinya, ditambah dua belas uji untuk endpoint yang belum tersentuh (urutan pesanan, 404 lintas toko, pelacakan, isolasi jam, pelacakan, dan pencairan antartoko, `nomor_pesanan` kosong, badan toko 422, reset, dan hapus). Pembantu `admin` di uji menerima metode HTTP sebagai parameter keempat.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/app/sim/api-baca.test.ts`**
 
 ```ts
 import { expect, test, vi } from 'vitest';
@@ -938,23 +941,23 @@ test('pencairan bisa disaring per pesanan', async () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/app/sim/api-baca.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/bersama/tipe-pasar.ts`** dari `03-kontrak-api.md` bagian B.2 dan D. Tipe diturunkan dari skema dengan `z.infer`.
+- [x] **Step 3: Tulis `src/bersama/tipe-pasar.ts`** dari `03-kontrak-api.md` bagian B.2 dan D. Tipe diturunkan dari skema dengan `z.infer`.
 
-- [ ] **Step 4: Tulis `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`.** `buatToko` membuat `kunci_api` dan `token_panel` dengan `randomBytes`, menyimpan SHA-256 kunci, lalu menyisipkan data benih dalam satu transaksi. `resetToko` menghapus data toko dan mengisinya ulang tanpa mengganti kunci.
+- [x] **Step 4: Tulis `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`.** `buatToko` membuat `kunci_api` dan `token_panel` dengan `randomBytes`, menyimpan SHA-256 kunci, lalu menyisipkan data benih dalam satu transaksi. `resetToko` menghapus data toko dan mengisinya ulang tanpa mengganti kunci.
 
-- [ ] **Step 5: Tulis delapan Route Handler** sesuai tabel di `03-kontrak-api.md` bagian B.3 dan B.4.
+- [x] **Step 5: Tulis delapan Route Handler** sesuai tabel di `03-kontrak-api.md` bagian B.3 dan B.4.
 
-- [ ] **Step 6: Jalankan, pastikan lulus**
+- [x] **Step 6: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/app/sim tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -1002,7 +1005,9 @@ export function majukanJam(db: Db, simTokoId: string, jam?: number): Promise<Kej
 
 `putuskanKlaim` hanya menangani `paket_hilang`. Klaim selisih berat dipotong (#22).
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
+Catatan pelaksanaan #12. `src/sim/klaim.ts` menyatukan penguncian toko, hasil panel, dan penulisan putusan beserta pencairannya. Fungsi publik tetap di `repo-sim.ts`. `putuskanKlaim` cukup membaca nomor dan jenis pencairan. `src/sim/badan.ts` memeriksa UTF-8 dan panjang badan sebelum memproses klaim dan banding. Uji memakai `tests/bantuan/klaim-sim.ts`. Aturan beberapa nomor, banding, dan galat 404 klaim dijelaskan di `03` bagian B, C, dan F. Perilaku jam selain 24 jam ada di `02` bagian 7.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/sim/keputusan-klaim.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1043,7 +1048,7 @@ test('pesanan yang masih dikirim dan tidak macet ditolak', () => {
 });
 ```
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/sim/jam.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/sim/jam.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1089,7 +1094,7 @@ test('retur A1137 diterima otomatis pada maju kedua, bukan yang pertama', async 
 });
 ```
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/sim/api-klaim.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/sim/api-klaim.test.ts`**
 
 Pakai pola `vi.mock('@/db/klien', ...)` dan pembantu `buatToko` dari Task 6. Uji dan pernyataannya:
 
@@ -1125,21 +1130,21 @@ test('klaim untuk pesanan toko lain dijawab 404', async () => {
 });
 ```
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/sim tests/app/sim/api-klaim.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis `src/sim/keputusan-klaim.ts`** mengikuti tabel `paket_hilang` di `03-kontrak-api.md` bagian C.3, baris demi baris.
+- [x] **Step 5: Tulis `src/sim/keputusan-klaim.ts`** mengikuti tabel `paket_hilang` di `03-kontrak-api.md` bagian C.3, baris demi baris.
 
-- [ ] **Step 6: Tulis tambahan `repo-sim.ts`, `src/sim/jam.ts`, dan lima Route Handler.** `majukanJam` menjalankan lima langkah di `02-model-data.md` bagian 7 dalam satu transaksi dan mengembalikan daftar kejadian dengan `jam.maju` di akhir. Mengirim kejadian itu bukan tugas fungsi ini (lihat Task 12). Banding yang menunggu dinilai ulang dengan `putuskanKlaim` memakai daftar bukti terbaru.
+- [x] **Step 6: Tulis tambahan `repo-sim.ts`, `src/sim/jam.ts`, dan lima Route Handler.** `majukanJam` menjalankan lima langkah di `02-model-data.md` bagian 7 dalam satu transaksi dan mengembalikan daftar kejadian dengan `jam.maju` di akhir. Mengirim kejadian itu bukan tugas fungsi ini (lihat Task 12). Banding yang menunggu dinilai ulang dengan `putuskanKlaim` memakai daftar bukti terbaru.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/sim tests/app/sim`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1174,7 +1179,9 @@ export function dataApi(d: DataBenih): { pesanan: Pesanan[]; pencairan: BarisPen
 
 `dataApi` mengubah data benih ke bentuk API (waktu menjadi teks ISO, tanpa kolom `macet`), supaya uji detektor memakai bentuk yang sama dengan yang nanti datang lewat HTTP.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/inti/detektor.test.ts`**
+Catatan pelaksanaan #13. `TemuanKasus` mengambil kolom dari tipe `BarisKasus`. Fungsi tetap memakai empat argumen sesuai kontrak `04` bagian 12. `dataApi` memakai skema respons bersama dan memberi ID berurutan untuk baris pencairan dan retur di uji. Urutan pesanan dan pencairan mengikuti `daftarPesanan` dan `daftarPencairan`, termasuk saat waktunya sama. Jika ambang macet kosong, paket berstatus `dikirim` tidak dianggap macet.
+
+- [x] **Step 1: Tulis uji yang gagal di `tests/inti/detektor.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1223,19 +1230,19 @@ test('jasa kirim tanpa baris aturan tidak membuka kasus', () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/inti/detektor.test.ts`
 Expected: FAIL karena `deteksiPaketHilang` belum ada.
 
-- [ ] **Step 3: Tulis `tests/bantuan/benih.ts` dan `src/inti/detektor.ts`.** Syarat membuka kasus ada di `04-spesifikasi-agen.md` bagian 12, baris "Paket hilang".
+- [x] **Step 3: Tulis `tests/bantuan/benih.ts` dan `src/inti/detektor.ts`.** Syarat membuka kasus ada di `04-spesifikasi-agen.md` bagian 12, baris "Paket hilang".
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/inti tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -1248,6 +1255,8 @@ git commit -m "feat(inti): detektor paket hilang dengan uji enam kebocoran terta
 
 **Files:**
 - Create: `src/layanan/pasar-klien.ts`, `src/layanan/sesi.ts`, `src/app/api/demo/route.ts`, `src/app/api/keluar/route.ts`
+- Create: `src/layanan/lingkungan.ts` untuk konfigurasi yang dibaca klien dan sesi
+- Modify: `src/bersama/tipe-pasar.ts` dan empat rute tindakan klaim. Pindahkan `src/sim/badan.ts` dari Task 7 ke `src/bersama/badan.ts`
 - Create: `tests/bantuan/ambil-lokal.ts`, `tests/bantuan/kuki.ts`
 - Test: `tests/layanan/pasar-klien.test.ts`, `tests/app/api/demo.test.ts`
 
@@ -1292,9 +1301,11 @@ Empat metode retur ditambahkan ke `KlienPasar` di fase 3. Semua metode memvalida
 
 Uji memakai `vi.stubGlobal('fetch', ambilLokal)` dan `vi.mock('next/headers', () => ({ cookies: async () => kukiTiruan }))`.
 
-- [ ] **Step 1: Tulis `tests/bantuan/ambil-lokal.ts` dan `tests/bantuan/kuki.ts`.** `ambilLokal` mencocokkan jalur permintaan dengan daftar pola, mengimpor modul Route Handler yang sesuai, dan memanggil fungsi metodenya dengan `params` berupa Promise. Jalur yang tidak dikenal dijawab 404.
+Catatan pelaksanaan #14. Sesuai `05` bagian 3.2, pembacaan variabel lingkungan berada di `lingkungan.ts`. Task 11 akan menambah `buatLingkungan` di sana. Skema jawaban jam, daftar dan admin ada di `tipe-pasar.ts` sesuai `03` bagian 0. Validasi badan kosong dipakai di kedua sisi. Masa sesi pengunjung sudah diperiksa di sini agar cookie lama tidak membuka toko setelah 24 jam. Pagar pembuatan baru dan penghapusan toko kedaluwarsa tetap di #45 dan #46. Tautan panel dari `src/sim/repo-sim.ts` membuang garis miring berlebih di ujung `APP_URL` sebelum merangkai jalur masuk. Klien memeriksa asal tautan panel, token, status HTTP, nomor pesanan, ID dan hasil tindakan klaim. Klaim baru (201) dicocokkan dengan pengajuan. Kunci yang diulang (200) mengembalikan klaim lama.
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/layanan/pasar-klien.test.ts`**
+- [x] **Step 1: Tulis `tests/bantuan/ambil-lokal.ts` dan `tests/bantuan/kuki.ts`.** `ambilLokal` mencocokkan jalur permintaan dengan daftar pola, mengimpor modul Route Handler yang sesuai, dan memanggil fungsi metodenya dengan `params` berupa Promise. Jalur yang tidak dikenal dijawab 404.
+
+- [x] **Step 2: Tulis uji yang gagal di `tests/layanan/pasar-klien.test.ts`**
 
 ```ts
 test('klien membaca pesanan lewat HTTP dan memvalidasinya', async () => {
@@ -1321,7 +1332,7 @@ test('PasarSim yang mati melempar GalatPasar 502', async () => {
 });
 ```
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/api/demo.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/api/demo.test.ts`**
 
 ```ts
 test('POST /api/demo membuat toko pengunjung dan memasang cookie', async () => {
@@ -1348,21 +1359,21 @@ test('bila PasarSim gagal, tidak ada baris toko yang tertinggal', async () => {
 });
 ```
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/layanan tests/app/api/demo.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis `src/layanan/pasar-klien.ts`.** Satu fungsi dalam `minta(jalur, opsi, skema)` dipakai semua metode: pasang header, batas waktu dengan `AbortSignal.timeout(10_000)`, petakan galat, validasi dengan skema.
+- [x] **Step 5: Tulis `src/layanan/pasar-klien.ts`.** Satu fungsi dalam `minta(jalur, opsi, skema)` dipakai semua metode: pasang header, batas waktu dengan `AbortSignal.timeout(10_000)`, petakan galat, validasi dengan skema.
 
-- [ ] **Step 6: Tulis `src/layanan/sesi.ts` dan dua Route Handler.** `buatTokoDemo` menjalankan langkah 2 sampai 4 dari `03-kontrak-api.md` bagian E. Langkah 5 dan 6 ditambahkan di fase 2 Task 2 dan di Task 11.
+- [x] **Step 6: Tulis `src/layanan/sesi.ts` dan dua Route Handler.** `buatTokoDemo` menjalankan langkah 2 sampai 4 dari `03-kontrak-api.md` bagian E. Langkah 5 dan 6 ditambahkan di fase 2 Task 2 dan di Task 11.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/layanan tests/app/api`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1498,7 +1509,8 @@ git commit -m "feat(agen): klien model Gemini dan catatan hasil uji model"
 ### Task 11: Sinkronisasi, "Periksa sekarang", dan dasbor minimal [inti]
 
 **Files:**
-- Create: `src/layanan/lingkungan.ts`, `src/layanan/repo-kasus.ts`, `src/layanan/repo-run.ts`, `src/layanan/sinkron.ts`, `src/layanan/papan.ts`, `src/agen/prompt.ts`, `src/bersama/format.ts`
+- Modify: `src/layanan/lingkungan.ts` dari Task 9
+- Create: `src/layanan/repo-kasus.ts`, `src/layanan/repo-run.ts`, `src/layanan/sinkron.ts`, `src/layanan/papan.ts`, `src/agen/prompt.ts`, `src/bersama/format.ts`
 - Create: `src/app/api/periksa/route.ts`, `src/app/api/papan/route.ts`
 - Create: `src/app/(recourse)/layout.tsx`, `src/app/(recourse)/page.tsx`, `src/app/(recourse)/dasbor/page.tsx`, `src/komponen/recourse/tombol-aksi.tsx`
 - Create: `tests/bantuan/toko-demo.ts`, `tests/bantuan/model-tiruan.ts`
@@ -1553,11 +1565,11 @@ export function modelTiruan(naskah?: Naskah): ModelTiruan;
 
 Lingkup sinkronisasi di fase ini: langkah 1 sampai 4 dan langkah 6 dari `04-spesifikasi-agen.md` bagian 12, hanya untuk paket hilang, tanpa bukti dan tanpa mandat. Langkah 5 dan 7 ditambahkan di fase 2.
 
-- [ ] **Step 1: Tulis `tests/bantuan/model-tiruan.ts` dan `tests/bantuan/toko-demo.ts`.** `lingkunganUji` menyusun `Lingkungan` dari `db` milik `@/db/klien` (yang sudah diganti `vi.mock`), klien pasar sungguhan lewat `ambilLokal`, dan model tiruan. `tokoDemoUji` memasang `ambilLokal` sebagai `fetch`, memanggil `buatTokoDemo` tanpa sinkronisasi, lalu mengembalikan toko beserta `lingkunganUji`-nya. Jadi setiap berkas uji yang memakainya memasang `vi.mock('@/db/klien', ...)`, dan PasarSim, Recourse, serta uji melihat basis data yang sama.
+- [x] **Step 1: Tulis `tests/bantuan/model-tiruan.ts` dan `tests/bantuan/toko-demo.ts`.** `lingkunganUji` menyusun `Lingkungan` dari `db` milik `@/db/klien` (yang sudah diganti `vi.mock`), klien pasar sungguhan lewat `ambilLokal`, dan model tiruan. `tokoDemoUji` memasang `ambilLokal` sebagai `fetch`, memanggil `buatTokoDemo` tanpa sinkronisasi, lalu mengembalikan toko beserta `lingkunganUji`-nya. Jadi setiap berkas uji yang memakainya memasang `vi.mock('@/db/klien', ...)`, dan PasarSim, Recourse, serta uji melihat basis data yang sama.
 
 Uji Route Handler yang memakai `buatLingkungan` juga memasang `vi.mock('@/layanan/lingkungan', async () => ({ buatLingkungan: (await import('../../bantuan/toko-demo')).lingkunganUji }))`, sehingga tidak ada uji yang membuat klien Gemini sungguhan.
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/layanan/sinkron.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/layanan/sinkron.test.ts`**
 
 ```ts
 test('sinkronisasi pertama membuka enam kasus dan membuat tiga run', async () => {
@@ -1615,7 +1627,7 @@ test('pengantar memuat nomor pesanan, nilai, dan tenggat dari kode', async () =>
 
 Pemakaian `majukanJam` dari `@/sim/jam` di dalam uji diperbolehkan. Aturan batas modul hanya berlaku untuk berkas di `src/`.
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/api/papan.test.ts` dan `tests/bersama/format.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/api/papan.test.ts` dan `tests/bersama/format.test.ts`**
 
 ```ts
 test('GET /api/papan tanpa sesi dijawab 401', async () => {
@@ -1650,32 +1662,43 @@ test('format', () => {
 
 Aturan `sisaWaktu`: 48 jam atau lebih ditulis dalam hari (dibulatkan ke bawah), kurang dari itu dalam jam.
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/layanan/sinkron.test.ts tests/app/api/papan.test.ts tests/bersama/format.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis berkas layanan, `prompt.ts`, dan `format.ts`** sesuai bagian Interfaces. Transisi status memakai `UPDATE ... WHERE status = ANY(<dari>)` dan mengembalikan apakah ada baris yang berubah. Definisi enam angka papan ada di `02-model-data.md` bagian 9.
+- [x] **Step 5: Tulis berkas layanan, `prompt.ts`, dan `format.ts`** sesuai bagian Interfaces. Transisi status memakai `UPDATE ... WHERE status = ANY(<dari>)` dan mengembalikan apakah ada baris yang berubah. Definisi enam angka papan ada di `02-model-data.md` bagian 9.
 
-- [ ] **Step 6: Tambahkan sinkronisasi ke `POST /api/demo`**, sesudah `buatTokoDemo` dan bukan di dalamnya, supaya uji tetap bisa membuat toko yang belum disinkronkan. Bila sinkronisasi gagal, baris toko dan toko simulasinya dihapus lagi. Lalu tulis dua Route Handler.
+- [x] **Step 6: Tambahkan sinkronisasi ke `POST /api/demo`**, sesudah `buatTokoDemo` dan bukan di dalamnya, supaya uji tetap bisa membuat toko yang belum disinkronkan. Bila sinkronisasi gagal, baris toko dan toko simulasinya dihapus lagi. Lalu tulis dua Route Handler.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npm test`
 Expected: PASS untuk seluruh berkas uji.
 
-- [ ] **Step 8: Tulis halaman.** `/` memuat penjelasan tiga kalimat, label bahwa pasarnya simulasi, dan tombol "Coba demo" yang memanggil `POST /api/demo` lalu berpindah ke `/dasbor`. `/dasbor` adalah Server Component yang memanggil `hitungPapan` dan menampilkan empat angka uang, jam simulasi, tabel kasus, tombol "Periksa sekarang", dan tautan "Buka panel PasarSim". Tanpa sesi, `/dasbor` mengalihkan ke `/`. Pasang komponen shadcn seperlunya: `npx shadcn@latest init`, lalu `npx shadcn@latest add button card badge table`.
+- [x] **Step 8: Tulis halaman.** `/` memuat penjelasan tiga kalimat, label bahwa pasarnya simulasi, dan tombol "Coba demo" yang memanggil `POST /api/demo` lalu berpindah ke `/dasbor`. `/dasbor` adalah Server Component yang memanggil `hitungPapan` dan menampilkan empat angka uang, jam simulasi, tabel kasus, tombol "Periksa sekarang", dan tautan "Buka panel PasarSim". Tanpa sesi, `/dasbor` mengalihkan ke `/`. Pasang komponen shadcn seperlunya: `npx shadcn@latest init`, lalu `npx shadcn@latest add button card badge table`.
+
+Catatan pelaksanaan #17 (23 Desember 2026). Yang berbeda dari rencana:
+
+- `buatLingkungan` membuat klien Gemini saat `l.model` pertama dipakai. Uji Route Handler jadi tidak perlu mengganti `@/layanan/lingkungan`, dan papan tetap terbuka saat `GEMINI_API_KEY` kosong. Uji yang menjalankan agen tetap memakai `lingkunganUji`.
+- `modelUtama()` mencatat `gemini-4-hydrogen` di kolom `run.model` selama `GEMINI_MODEL_UTAMA` kosong. Nilai akhirnya diputuskan di #15.
+- Tambahan fungsi: `hapusTokoDemo` (sesi), `galatUntukKlien` (pasar-klien), `statusRunTerakhir` (repo-run), `nilaiMasihDikejar` (kalkulator), serta `waktuWib` dan `tanggalPendek` (format).
+- Tampilan mengikuti konsep "Fokus" (`01` bagian 9) yang dipilih Dion pada 23 Desember 2026, bukan "Hangat".
+- Komponen `card` belum dipasang karena belum ada yang memakainya. Dasbor dipecah menjadi `papan-uang.tsx`, `perlu-keputusan.tsx`, `tabel-kasus.tsx`, `tenggat.tsx`, dan `status-kasus.tsx`, ditambah `dasbor/error.tsx` untuk keadaan galat (`05` bagian 9).
+- "Periksa sekarang" menampilkan langkah pemeriksaan (`periksa-toko.tsx`, `alur-periksa.tsx`, `kabar-periksa.ts`) atas permintaan Dion. `sinkronkanToko` mendapat parameter opsional `kabari`, dan kontrak `03` bagian A.4 bertambah satu bentuk jawaban.
+- Tiruan `fetch` di `tests/app/api/demo.test.ts` kini hanya meniru API admin, karena rute demo ikut membaca pesanan.
+- Pesan commit di Step 10 memakai ruang `layanan`, karena `recourse` bukan ruang yang terdaftar di `05` bagian 14.
 
 - [ ] **Step 9: Cek dengan tangan di produksi**
 
 Deploy, buka alamat produksi, tekan "Coba demo".
 Expected: dasbor menampilkan Ditemukan Rp947.000, Diajukan Rp0, Kembali Rp0, Hangus Rp313.000, dan enam baris kasus.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A
-git commit -m "feat(recourse): sinkronisasi toko, papan uang, dan dasbor minimal"
+git commit -m "feat(layanan): sinkronkan toko dan tampilkan dasbor minimal"
 ```
 
 ---
@@ -1703,7 +1726,7 @@ export function kirimSemua(url: string, daftar: KejadianWebhook[], rahasia: stri
 export function tiruAfter(): { selesai(): Promise<void> };     // membuat after() dari next/server langsung berjalan
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/bersama/tanda-tangan.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/bersama/tanda-tangan.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1724,7 +1747,7 @@ test('tanda tangan yang panjangnya salah ditolak tanpa melempar', () => {
 });
 ```
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/app/api/webhook.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/app/api/webhook.test.ts`**
 
 ```ts
 const kirim = (badan: string, tandaTangan?: string) => POST(new Request('http://uji.local/api/webhook/pasarsim', {
@@ -1776,25 +1799,36 @@ test('kirimWebhook menandatangani badan yang dikirimnya', async () => {
 
 Siapkan di awal berkas: `process.env.WEBHOOK_SECRET = 'rahasia-uji'`, toko demo yang **belum** disinkronkan (buat baris toko tanpa memanggil `sinkronkanToko`), dan `const after = tiruAfter()`.
 
-- [ ] **Step 3: Jalankan, pastikan gagal**
+- [x] **Step 3: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/tanda-tangan.test.ts tests/app/api/webhook.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 4: Tulis `src/bersama/tanda-tangan.ts`** dengan `createHmac` dan `timingSafeEqual` dari `node:crypto`. Panjang dibandingkan lebih dulu, karena `timingSafeEqual` melempar bila panjang berbeda.
+- [x] **Step 4: Tulis `src/bersama/tanda-tangan.ts`** dengan `createHmac` dan `timingSafeEqual` dari `node:crypto`. Panjang dibandingkan lebih dulu, karena `timingSafeEqual` melempar bila panjang berbeda.
 
-- [ ] **Step 5: Tulis `src/sim/webhook-kirim.ts` dan Route Handler penerima** mengikuti lima langkah di `03-kontrak-api.md` bagian D. Route memasang `export const maxDuration = 300`. Di fase ini isi `after()` hanya `sinkronkanToko`. Pemompaan run ditambahkan di Task 15.
+- [x] **Step 5: Tulis `src/sim/webhook-kirim.ts` dan Route Handler penerima** mengikuti lima langkah di `03-kontrak-api.md` bagian D. Route memasang `export const maxDuration = 300`. Di fase ini isi `after()` hanya `sinkronkanToko`. Pemompaan run ditambahkan di Task 15.
 
-- [ ] **Step 6: Jalankan, pastikan lulus**
+- [x] **Step 6: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama tests/app/api`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+Catatan pelaksanaan #18 (23 Desember 2026). Yang berbeda dari rencana:
+
+- `tests/bantuan/after.ts` mengekspor objek `afterTiruan` (`jadwalkan`, `selesai`), bukan fungsi `tiruAfter()`. `vi.mock` di dalam fungsi bantuan tidak diangkat ke berkas uji, jadi berkas uji memasangnya sendiri: `vi.mock('next/server', () => ({ after: (kerja) => afterTiruan.jadwalkan(kerja) }))`. Polanya sama dengan `kukiTiruan`.
+- `tandaTangani` menolak rahasia kosong dengan melempar galat, karena `createHmac` menerima kunci kosong. `verifikasiTandaTangan` memakainya juga, jadi penerima menjawab 500 `GALAT_SERVER` dan `kirimWebhook` mengembalikan `false`.
+- Penerima membaca teks mentah dari `req.clone()`, lalu memakai `bacaBadan` yang sudah ada untuk validasi.
+- Galat di dalam `after()` dicatat hanya dengan jenis kejadian, id kejadian, dan kode `GalatPasar`. Isi galat lain tidak dicatat, karena pesan Drizzle memuat parameter kueri.
+- Tambahan fungsi: `rahasiaWebhook` (lingkungan) dan `tokoDariSim` (sesi), yang juga dipakai `periksaPemasangan`.
+- Uji "tidak ada sinkronisasi" menunggu `afterTiruan.selesai()` dulu, supaya sinkronisasi yang keliru tetap ketahuan. Tambahan uji: rahasia kosong, dua jalur galat di `after()`, batas 10 detik, kegagalan kirim, dan urutan `kirimSemua`.
+- `KASUS_PASARSIM` di `skrip/ci/asap.ts` mendapat satu kasus webhook, jadi skripnya juga butuh `WEBHOOK_SECRET`.
+- Pesan commit di Step 7 memakai ruang `api`, karena `webhook` bukan ruang yang terdaftar di `05` bagian 14.
+
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
-git commit -m "feat(webhook): tanda tangan HMAC, pengirim PasarSim, dan penerima Recourse"
+git commit -m "feat(api): terima dan kirim webhook PasarSim bertanda tangan"
 ```
 
 ---
@@ -1822,7 +1856,7 @@ export function tokoDariPanel(db: Db): Promise<{ id: string; url_webhook: string
 
 Kejadian `ajukan_retur` ditambahkan di fase 3.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
 
 ```ts
 test('tanpa cookie panel dijawab 401', async () => {
@@ -1870,26 +1904,38 @@ test('webhook yang gagal terkirim tidak menggagalkan tombol', async () => {
 
 `tangkapWebhook` adalah `vi.fn(async () => new Response('{}'))` yang dipasang sebagai `fetch`.
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/app/sim/panel.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/sim/kejadian.ts`, `tokoDariPanel`, tiga Route Handler panel, dan handler masuk** sesuai `03-kontrak-api.md` bagian C.1 dan C.2. Tiap Route Handler panel mengubah data dulu, lalu mengirim webhook, dan tetap menjawab sukses walau pengiriman gagal.
+- [x] **Step 3: Tulis `src/sim/kejadian.ts`, `tokoDariPanel`, tiga Route Handler panel, dan handler masuk** sesuai `03-kontrak-api.md` bagian C.1 dan C.2. Tiap Route Handler panel mengubah data dulu, lalu mengirim webhook, dan tetap menjawab sukses walau pengiriman gagal.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/app/sim tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Tulis halaman panel.** `layout.tsx` memasang pita tetap "SIMULASI, bukan marketplace sungguhan" dan skema warna ungu keabu-abuan. `page.tsx` adalah Server Component yang menampilkan jam simulasi dengan tombol "Maju 1 hari", daftar pesanan berstatus `dikirim` dengan tombol "Hilangkan paket", dan daftar klaim yang menunggu dengan tiga tombol putusan. `tombol-panel.tsx` adalah Client Component yang memanggil API panel lalu `router.refresh()`.
+- [x] **Step 5: Tulis halaman panel.** `layout.tsx` memasang pita tetap "SIMULASI, bukan marketplace sungguhan" dan skema warna ungu keabu-abuan. `page.tsx` adalah Server Component yang menampilkan jam simulasi dengan tombol "Maju 1 hari", daftar pesanan berstatus `dikirim` dengan tombol "Hilangkan paket", dan daftar klaim yang menunggu dengan tiga tombol putusan. `tombol-panel.tsx` adalah Client Component yang memanggil API panel lalu `router.refresh()`.
+
+Tampilannya mengikuti konsep "Peta jalur" (`01-keputusan-teknis.md` bagian 9.4). Stasiun sebuah paket ditentukan dari kode pelacakan terakhirnya: `transit` di "Di jalan", `tiba_di_gudang` di "Bekasi", `terkirim` di "Sampai", `hilang` di "Hilang", dan `dijemput` atau belum ada baris di "Gudang". Paket yang sudah sampai hanya ditampilkan jumlahnya. Alasan tolak dipilih dari tiga tombol: "Foto buram", "Bukti kurang", dan "Sudah sampai". Nilai bayar sebagian digeser dengan kelipatan Rp5.000, di atas nol dan di bawah nilai yang diminta. Untuk banding yang menunggu, "Bayar sebagian" disembunyikan karena API menjawabnya 422. Kartu "Retur" di stasiun Sampai tidak dipasang di task ini, karena kejadian `ajukan_retur` baru ada di fase 3.
+
+Catatan pelaksanaan #19 (23 Desember 2026). Yang berbeda dari rencana:
+
+- Berkas tambahan: `src/komponen/pasarsim/peta-jalur.tsx` (jalur, pilihan, dan kabar), `gambar-produk.tsx` (SVG tiap produk di `KATALOG`), dan `error.tsx` (keadaan galat menurut `05` bagian 9). Pemanggilan API dan `router.refresh()` ada di `peta-jalur.tsx`, sedangkan `tombol-panel.tsx` berisi tombol "Hilangkan paket" dan putusan klaim.
+- `tokoDariToken` di `otentikasi.ts` dipakai bersama oleh tautan masuk dan `tokoDariPanel`. Galat basis datanya diganti pesan tanpa token, karena pesan Drizzle memuat parameter kueri. Token yang tidak dikenal dialihkan tanpa cookie, dan kalimatnya sudah ada di `03` bagian C.1.
+- Isi halaman dibaca `isiPanel` di `repo-sim.ts`. Pelacakan terakhir tiap paket diambil dengan satu `DISTINCT ON`. Klaim yang dibatalkan tidak ditampilkan.
+- `kirim` di `src/komponen/recourse/kirim.ts` sekarang menerima `{ accept, badan }`, supaya panel tidak menulis pengirim kedua.
+- Paket `dikirim` yang estimasi tibanya sudah lewat diberi label "Terlambat". Pilihan awal adalah paket yang belum terlambat, supaya "Hilangkan paket" langsung memunculkan kasus baru. Sisa hari dihitung menurut tanggal WIB, jadi A1146 pada T0 tertulis "Hari ini", bukan "Besok" seperti di artboard.
+- Paket yang sudah punya klaim hanya tampil di "Klaim" atau "Diputuskan". Pada T0 data benih berisi 7 paket di Bekasi dan 4 di Hilang, lebih banyak daripada artboard, jadi halamannya lebih tinggi dan kisi kartunya menyesuaikan lebar layar. Karena itu jalur Hilang sering di luar layar: baris judul beserta kabarnya menempel di atas (kecuali layar setinggi di bawah 600 px), dan sesudah "Hilangkan paket" halaman bergulir ke paket yang baru hilang.
+- Uji memakai toko dari `tests/bantuan`, jadi alamat webhooknya `http://uji.local/hook`. Tambahan uji: token salah, klaim milik toko lain, `ajukan_retur` dijawab 422, rahasia webhook kosong, `isiPanel`, dan pemetaan stasiun.
 
 - [ ] **Step 6: Cek dengan tangan di produksi**
 
 Deploy. Dari dasbor buka "Buka panel PasarSim", tekan "Hilangkan paket" pada `A1149`, kembali ke dasbor, muat ulang.
 Expected: ada kasus ketujuh untuk `A1149` bernilai Rp96.000, dan angka Ditemukan menjadi Rp1.043.000. Kasus itu muncul tanpa menekan "Periksa sekarang", yang membuktikan webhook bekerja di produksi. Bila tidak muncul, baca log fungsi di Vercel: penyebab paling mungkin adalah `APP_URL` yang salah.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A

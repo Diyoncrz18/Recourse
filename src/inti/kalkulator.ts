@@ -1,5 +1,7 @@
 import { JAM_MS, gantiRugiPaketHilang, plafonPaketHilang } from '@/bersama/aturan';
 import type { AturanKlaim, MasukanGantiRugi } from '@/bersama/aturan';
+import { STATUS_KASUS_AKHIR } from '@/bersama/nilai';
+import type { StatusKasus } from '@/bersama/nilai';
 import type { RincianNilai } from '@/db/tipe';
 
 // 02-model-data.md bagian 4: hasil rumus beserta semua angka yang dipakainya, supaya kartu bisa menjelaskan asal nilainya.
@@ -22,4 +24,10 @@ export function sisaJam(tenggat: Date, sekarang: Date): number {
 // 05-aturan-penulisan-kode.md bagian 6: tepat di tenggat masih boleh. Kasus tanpa tenggat tidak pernah lewat.
 export function sudahLewat(tenggat: Date | null, sekarang: Date): boolean {
   return tenggat !== null && sekarang.getTime() > tenggat.getTime();
+}
+
+// 02-model-data.md bagian 9. Klaim yang sudah diajukan tetap dihitung sampai kasusnya selesai.
+export function nilaiMasihDikejar(kasus: { status: StatusKasus; nilai_klaim: number | null }[]): number {
+  const akhir: readonly StatusKasus[] = STATUS_KASUS_AKHIR;
+  return kasus.reduce((n, k) => (akhir.includes(k.status) ? n : n + (k.nilai_klaim ?? 0)), 0);
 }

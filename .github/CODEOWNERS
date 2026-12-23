@@ -1,0 +1,4 @@
+# Gerbang CI: perubahan di sini bisa melemahkan pemeriksaan PR yang membawanya,
+# jadi wajib disetujui salah satu pemilik (rencana CI/CD Task 4 langkah 2).
+/.github/ @Diyoncrz18 @Jordannst
+/skrip/ci/ @Diyoncrz18 @Jordannst

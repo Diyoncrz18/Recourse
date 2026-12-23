@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { cariAturan, gantiRugiPaketHilang } from '@/bersama/aturan';
 import { ATURAN_BENIH } from '@/bersama/aturan-benih';
-import { hitungNilaiPaketHilang, sisaJam, sudahLewat } from '@/inti/kalkulator';
+import { hitungNilaiPaketHilang, nilaiMasihDikejar, sisaJam, sudahLewat } from '@/inti/kalkulator';
 
 const aturan = (jasaKirim: string) => cariAturan(ATURAN_BENIH, jasaKirim, 'paket_hilang')!;
 const jnt = aturan('jnt');
@@ -86,4 +86,13 @@ test('sisa jam dibulatkan ke bawah, dan negatif begitu tenggat lewat', () => {
   expect(sisaJam(t, new Date('2026-12-01T09:00:01+07:00'))).toBe(47);
   expect(sisaJam(t, t)).toBe(0);
   expect(sisaJam(t, new Date(t.getTime() + 1))).toBe(-1);
+});
+
+// 02-model-data.md bagian 9: tiga kasus terbuka toko demo, Rp120.000 + Rp64.000 + Rp450.000.
+test('yang masih dikejar adalah nilai klaim kasus yang belum selesai, termasuk yang sudah diajukan', () => {
+  expect(nilaiMasihDikejar([
+    { status: 'terbuka', nilai_klaim: 120000 }, { status: 'diajukan', nilai_klaim: 64000 }, { status: 'terbuka', nilai_klaim: 450000 },
+    { status: 'hangus', nilai_klaim: 78000 }, { status: 'dana_masuk', nilai_klaim: 95000 }, { status: 'terbuka', nilai_klaim: null },
+  ])).toBe(634000);
+  expect(nilaiMasihDikejar([])).toBe(0);
 });
