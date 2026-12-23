@@ -1,5 +1,7 @@
 // Uji asap: memanggil endpoint aplikasi yang sedang jalan. npx tsx skrip/ci/asap.ts <alamat dasar>
 // Rencana CI/CD ketat Task 3. Dipakai job uji-asap (build di atas PostgreSQL) dan asap-produksi (hanya KASUS_BACA).
+import { randomUUID } from 'node:crypto';
+import { tandaTangani } from '@/bersama/tanda-tangan';
 
 export type KasusAsap = { nama: string; jalankan: (dasar: string) => Promise<void> };
 
@@ -35,7 +37,8 @@ async function json(jawaban: Response, status: number): Promise<Record<string, u
   return JSON.parse(badan);
 }
 
-// Butuh PASARSIM_ADMIN_KEY. Membuat toko simulasi lalu menghapusnya. Angkanya dari 02-model-data.md bagian 6.
+// Butuh PASARSIM_ADMIN_KEY dan WEBHOOK_SECRET yang sama dengan server.
+// Membuat toko simulasi lalu menghapusnya. Angkanya dari 02-model-data.md bagian 6.
 export const KASUS_PASARSIM: KasusAsap[] = [
   {
     nama: 'PasarSim: buat, baca, hapus toko simulasi',
@@ -68,6 +71,22 @@ export const KASUS_PASARSIM: KasusAsap[] = [
       if (hapus.status !== 204) throw new Error(`hapus toko: status ${hapus.status}, seharusnya 204`);
       // Kunci toko yang sudah dihapus harus ikut mati.
       await baca('/sim/api/v1/jam', 401);
+    },
+  },
+  {
+    nama: 'Webhook: tanpa tanda tangan ditolak, kejadian sah untuk toko yang tidak dikenal diterima',
+    jalankan: async (dasar) => {
+      const badan = JSON.stringify({
+        id: randomUUID(), jenis: 'jam.maju', sim_toko_id: randomUUID(), waktu_sim: '2026-12-01T09:00:00+07:00', data: {},
+      });
+      const kirim = (header: Record<string, string>) => ambil(dasar, '/api/webhook/pasarsim', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...header }, body: badan,
+      });
+      const { galat } = await json(await kirim({}), 401) as { galat?: { kode?: string } };
+      if (galat?.kode !== 'TANDA_TANGAN_SALAH') throw new Error(`kode ${galat?.kode}, seharusnya TANDA_TANGAN_SALAH`);
+      const tandaTangan = tandaTangani(badan, process.env.WEBHOOK_SECRET ?? '');
+      const { diterima } = await json(await kirim({ 'X-PasarSim-Tanda-Tangan': tandaTangan }), 200);
+      if (diterima !== true) throw new Error(`diterima ${diterima}, seharusnya true`);
     },
   },
 ];

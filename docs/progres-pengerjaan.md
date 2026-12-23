@@ -6,18 +6,18 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17 dan #75 masuk ke `development`. Keduanya masih terbuka.
+Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17, #75, dan #18 masuk ke `development`. #17 dan #75 masih terbuka.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #14 lewat PR #81 menambahkan klien HTTP dan sesi demo. Sebelumnya #13 lewat PR #80, #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
-- **Issue yang siap dikerjakan:** #54 (keputusan). Di jalur kode MVP, #18 menunggu #17, #19 menunggu #18, dan #21 menunggu #15 serta #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
+- **Issue terakhir ditutup:** #18 lewat PR #84 menambahkan pengirim dan penerima webhook. Sebelumnya #14 lewat PR #81, #13 lewat PR #80, #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue yang siap dikerjakan:** #54 (keputusan) dan #19 (panel PasarSim). Di jalur kode MVP, #21 menunggu #15 serta #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
 - **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js dan `/api/kesehatan`. Pada 23 Desember endpoint itu menjawab 503 `{"ok":false,"db":false}`, jadi basis datanya tidak terjangkau. Sebabnya belum dipastikan. Cek dulu apakah proyek Supabase dijeda (`01` K-10). API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
 - **Sedang diselesaikan:** #17 sudah masuk ke `development` lewat PR #83 dan tetap terbuka sampai cek produksi (Task 11 Step 9) lulus. #75 (ruleset) sudah masuk lewat PR #82, sisanya langkah 7 dan 8 rencana CI/CD Task 4, yaitu memasangnya di GitHub dengan persetujuan Dion. #15 dilanjutkan Dion di cabang `issue-15-klien-model` dan menunggu kunci Gemini serta foto contoh. `src/agen/model.ts` dari #15 ikut masuk bersama #17 karena `Lingkungan` membutuhkan tipenya
 - **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset di `.github/rulesets/` dipasang (#75 langkah 7). Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #77 dicentang sesi AI atas pernyataan Dion, sedangkan di PR #71, #76, dan #78 masih kosong. PR #82 (#75) dan PR #83 (#17, `inti`) juga digabung atas permintaan ketua tim sesudah ditinjau sesi AI, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #77 dicentang sesi AI atas pernyataan Dion, sedangkan di PR #71, #76, dan #78 masih kosong. PR #82 (#75), PR #83 (#17, `inti`), dan PR #84 (#18) juga digabung atas permintaan ketua tim sesudah ditinjau sesi AI, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #84 dicentang sesi AI atas pernyataan Dion
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -25,12 +25,12 @@ Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17 dan #75 masuk ke `deve
   - Dari #9 lewat PR #67: rumus ganti rugi paket hilang di `src/bersama/aturan.ts` (dipakai Recourse dan PasarSim), serta rincian nilai, sisa jam, dan cek tenggat di `src/inti/kalkulator.ts`
   - Dari #10 lewat PR #68: data benih PasarSim di `src/sim/` (`benih.ts`, `skenario.ts`, `pesanan.ts`). Sejak #11 data ini ditulis ke tabel `sim_` setiap kali toko simulasi dibuat atau di-reset
   - Dari #11 lewat PR #71: API seller PasarSim (`GET /sim/api/v1/jam`, `pesanan`, `pesanan/{nomor}`, `pesanan/{nomor}/pelacakan`, `pencairan`) dan API admin (`POST /toko`, `POST /toko/{id}/reset`, `DELETE /toko/{id}`), skema Zod kontrak `03` bagian B dan D di `src/bersama/tipe-pasar.ts`, serta `src/sim/repo-sim.ts` dan `src/sim/otentikasi.ts`
-  - Dari #12 lewat PR #79 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengiriman webhook dan tombol panel menyusul di #18 dan #19.
+  - Dari #12 lewat PR #79 tersedia lima rute `/sim/api/v1/klaim`, keputusan otomatis dan manual, serta `majukanJam`. Hasil pemajuan berupa daftar kejadian. Pengirim webhooknya ada sejak #18, dan tombol panel yang memakainya menyusul di #19.
   - Dari #13 lewat PR #80 tersedia `deteksiPaketHilang` dan `TemuanKasus` di `src/inti/detektor.ts`. `tests/bantuan/benih.ts` menyiapkan data sesuai bentuk respons API seller.
   - Dari #14 lewat PR #81 tersedia 10 metode seller dan 3 fungsi admin di `src/layanan/pasar-klien.ts`, `tokoDariSesi`, `wajibToko`, `buatTokoDemo` serta `POST /api/demo` dan `POST /api/keluar`. Konfigurasi Recourse mulai dibaca di `src/layanan/lingkungan.ts`.
   - Dari #20 lewat PR #69: `src/inti/riwayat.ts`, yang membangun riwayat percakapan Gemini dari tabel `langkah` dan mencari pemanggilan alat yang belum dijawab. Belum dipakai, karena pemakai pertamanya loop agen di #21
   - Dari #72 lewat PR #78: workflow `CI` dengan job `periksa-kode`, skrip `npm run test:cakupan` dengan ambang cakupan, dan larangan `console.log` di `src/` lewat lint
-  - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR
+  - Dari #74 lewat PR #76: `skrip/ci/asap.ts`, workflow `Uji asap` (job `uji-asap`), dan workflow `Asap produksi`. `KASUS_PASARSIM` membuat, membaca, dan menghapus toko simulasi di setiap PR, dan sejak #18 juga memeriksa penerima webhook
   - Dari #73 lewat PR #77: job `periksa-alur` (workflow "Alur PR") yang menilai setiap PR ke `development` dan `main` dengan aturan `05` bagian 8 dan 11 sampai 16 (`skrip/ci/alur.ts`, `skrip/ci/periksa-alur.ts`), templat PR `.github/pull_request_template.md`, dan label `tanpa-uji`. Belum wajib sampai ruleset #75 dipasang
   - Dokumen rancangan, `01` sampai `05`, empat rencana fase, rencana CI/CD ketat (`docs/superpowers/plans/2026-12-20-recourse-cicd-ketat.md`), rencana 52 issue, `AGENTS.md`, dan `CLAUDE.md`
   - Cabang `development` sebagai tujuan semua PR issue, dengan alurnya di `05` bagian 14
@@ -40,8 +40,10 @@ Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17 dan #75 masuk ke `deve
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
   - Dari #17: beranda dengan "Coba demo", dasbor (papan uang, tabel kasus, "Periksa sekarang"), `sinkronkanToko`, `hitungPapan`, repo kasus dan run, `GET /api/papan`, dan `POST /api/periksa`. Tampilannya memakai konsep "Fokus" (`01` bagian 9), dengan token di `src/app/globals.css`
-- **Belum ada:** webhook (#18), panel PasarSim (#19), serta loop agen (#21). Tombol "Buka panel PasarSim" di dasbor menuju 404 sampai #19, dan label "Agen bekerja" berasal dari status run yang belum dikerjakan apa pun sampai #21
-- **Penghalang terbuka:** saldo Gemini (#16), dan basis data produksi yang tidak terjangkau. Yang kedua menahan rilis dan cek produksi #17, sehingga #18 ikut menunggu
+  - Dari #18 lewat PR #84: `POST /api/webhook/pasarsim` memeriksa tanda tangan HMAC lalu menjalankan `sinkronkanToko` di dalam `after()`, serta `kirimWebhook` dan `kirimSemua` di `src/sim/webhook-kirim.ts`. Pengirimnya belum dipanggil siapa pun sampai #19
+- **Belum ada:** panel PasarSim (#19) dan loop agen (#21). Tombol "Buka panel PasarSim" di dasbor menuju 404 sampai #19, dan label "Agen bekerja" berasal dari status run yang belum dikerjakan apa pun sampai #21
+- **Penghalang terbuka:** saldo Gemini (#16), dan basis data produksi yang tidak terjangkau. Yang kedua menahan rilis serta cek produksi #17 dan #19
+- **Sebelum #19 dirilis:** isi `WEBHOOK_SECRET` di Vercel. Selama kosong, webhook tidak terkirim, dan penerimanya menjawab 500 tanpa menyinkronkan apa pun
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. M1 belum selesai pada 17 Desember, sehingga rencana mengarahkan tim untuk memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -75,6 +77,15 @@ Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17 dan #75 masuk ke `deve
 ## 3. Catatan per issue
 
 Terbaru di atas.
+
+### #18 Webhook: tanda tangan, pengirim, dan penerima (23 Desember 2026)
+
+- **PR:** #84, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode, uji, dan dokumentasi
+- **Sekarang berfungsi:** kejadian bertanda tangan sah dijawab 200 lalu menyinkronkan toko pemiliknya. Yang palsu atau diubah dijawab 401 tanpa kerja lain. Dicek di `next start` dengan PostgreSQL 18 lokal: enam kasus yang dihapus muncul lagi sesudah satu webhook. Belum terlihat di layar sampai #19.
+- **Keputusan saat mengerjakan:** #18 dikerjakan atas keputusan Dion walau #17 masih terbuka, karena kode #17 sudah ada di `development` dan sisanya hanya cek produksi. Rahasia kosong ditolak di `tandaTangani`, karena HMAC menerima kunci kosong. Galat di `after()` dicatat tanpa isi pesannya, kecuali kode dari PasarSim.
+- **Beda dari rencana:** ditulis di catatan pelaksanaan Task 12, terutama `afterTiruan` yang menggantikan `tiruAfter()`.
+- **Jebakan:** `vi.mock` di dalam fungsi bantuan tidak diangkat ke berkas uji. Uji "tidak ada sinkronisasi" harus menunggu `afterTiruan.selesai()` dulu, kalau tidak ia lulus walau sinkronisasinya berjalan.
+- **Sisa:** `WEBHOOK_SECRET` harus terisi di Vercel sebelum #19 dirilis. #19 memanggil pengirimnya dari tombol panel dan membuktikannya di produksi. #21 menambah pemajuan run di dalam `after()`.
 
 ### #17 Sinkronisasi, "Periksa sekarang", dan dasbor minimal (23 Desember 2026)
 

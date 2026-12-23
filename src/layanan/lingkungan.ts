@@ -19,6 +19,8 @@ export function alamatPasar() {
 }
 
 export const kunciAdminPasar = () => process.env.PASARSIM_ADMIN_KEY;
+// Yang kosong ditolak di src/bersama/tanda-tangan.ts.
+export const rahasiaWebhook = () => process.env.WEBHOOK_SECRET ?? '';
 export const produksi = () => process.env.NODE_ENV === 'production';
 
 // Cadangan sampai hasil uji model (#15) mengisi variabelnya. Papan tetap bisa dibuka tanpa Gemini.

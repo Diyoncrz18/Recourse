@@ -1726,7 +1726,7 @@ export function kirimSemua(url: string, daftar: KejadianWebhook[], rahasia: stri
 export function tiruAfter(): { selesai(): Promise<void> };     // membuat after() dari next/server langsung berjalan
 ```
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/bersama/tanda-tangan.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/bersama/tanda-tangan.test.ts`**
 
 ```ts
 import { expect, test } from 'vitest';
@@ -1747,7 +1747,7 @@ test('tanda tangan yang panjangnya salah ditolak tanpa melempar', () => {
 });
 ```
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/app/api/webhook.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/app/api/webhook.test.ts`**
 
 ```ts
 const kirim = (badan: string, tandaTangan?: string) => POST(new Request('http://uji.local/api/webhook/pasarsim', {
@@ -1799,25 +1799,36 @@ test('kirimWebhook menandatangani badan yang dikirimnya', async () => {
 
 Siapkan di awal berkas: `process.env.WEBHOOK_SECRET = 'rahasia-uji'`, toko demo yang **belum** disinkronkan (buat baris toko tanpa memanggil `sinkronkanToko`), dan `const after = tiruAfter()`.
 
-- [ ] **Step 3: Jalankan, pastikan gagal**
+- [x] **Step 3: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/bersama/tanda-tangan.test.ts tests/app/api/webhook.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 4: Tulis `src/bersama/tanda-tangan.ts`** dengan `createHmac` dan `timingSafeEqual` dari `node:crypto`. Panjang dibandingkan lebih dulu, karena `timingSafeEqual` melempar bila panjang berbeda.
+- [x] **Step 4: Tulis `src/bersama/tanda-tangan.ts`** dengan `createHmac` dan `timingSafeEqual` dari `node:crypto`. Panjang dibandingkan lebih dulu, karena `timingSafeEqual` melempar bila panjang berbeda.
 
-- [ ] **Step 5: Tulis `src/sim/webhook-kirim.ts` dan Route Handler penerima** mengikuti lima langkah di `03-kontrak-api.md` bagian D. Route memasang `export const maxDuration = 300`. Di fase ini isi `after()` hanya `sinkronkanToko`. Pemompaan run ditambahkan di Task 15.
+- [x] **Step 5: Tulis `src/sim/webhook-kirim.ts` dan Route Handler penerima** mengikuti lima langkah di `03-kontrak-api.md` bagian D. Route memasang `export const maxDuration = 300`. Di fase ini isi `after()` hanya `sinkronkanToko`. Pemompaan run ditambahkan di Task 15.
 
-- [ ] **Step 6: Jalankan, pastikan lulus**
+- [x] **Step 6: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/bersama tests/app/api`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+Catatan pelaksanaan #18 (23 Desember 2026). Yang berbeda dari rencana:
+
+- `tests/bantuan/after.ts` mengekspor objek `afterTiruan` (`jadwalkan`, `selesai`), bukan fungsi `tiruAfter()`. `vi.mock` di dalam fungsi bantuan tidak diangkat ke berkas uji, jadi berkas uji memasangnya sendiri: `vi.mock('next/server', () => ({ after: (kerja) => afterTiruan.jadwalkan(kerja) }))`. Polanya sama dengan `kukiTiruan`.
+- `tandaTangani` menolak rahasia kosong dengan melempar galat, karena `createHmac` menerima kunci kosong. `verifikasiTandaTangan` memakainya juga, jadi penerima menjawab 500 `GALAT_SERVER` dan `kirimWebhook` mengembalikan `false`.
+- Penerima membaca teks mentah dari `req.clone()`, lalu memakai `bacaBadan` yang sudah ada untuk validasi.
+- Galat di dalam `after()` dicatat hanya dengan jenis kejadian, id kejadian, dan kode `GalatPasar`. Isi galat lain tidak dicatat, karena pesan Drizzle memuat parameter kueri.
+- Tambahan fungsi: `rahasiaWebhook` (lingkungan) dan `tokoDariSim` (sesi), yang juga dipakai `periksaPemasangan`.
+- Uji "tidak ada sinkronisasi" menunggu `afterTiruan.selesai()` dulu, supaya sinkronisasi yang keliru tetap ketahuan. Tambahan uji: rahasia kosong, dua jalur galat di `after()`, batas 10 detik, kegagalan kirim, dan urutan `kirimSemua`.
+- `KASUS_PASARSIM` di `skrip/ci/asap.ts` mendapat satu kasus webhook, jadi skripnya juga butuh `WEBHOOK_SECRET`.
+- Pesan commit di Step 7 memakai ruang `api`, karena `webhook` bukan ruang yang terdaftar di `05` bagian 14.
+
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
-git commit -m "feat(webhook): tanda tangan HMAC, pengirim PasarSim, dan penerima Recourse"
+git commit -m "feat(api): terima dan kirim webhook PasarSim bertanda tangan"
 ```
 
 ---
