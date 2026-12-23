@@ -577,7 +577,8 @@ Keputusan pemakaian SDK `@google/genai`:
 
 ```ts
 // src/layanan/sinkron.ts
-function sinkronkanToko(l: Lingkungan, tokoId: string):
+// kabari dipanggil sesudah tiap langkah selesai. Dipakai tombol "Periksa sekarang" (03-kontrak-api.md bagian A.4).
+function sinkronkanToko(l: Lingkungan, tokoId: string, kabari?: (k: LangkahSelesai) => void):
   Promise<{ waktu_sim: string; kasus_baru: number; kasus_berubah: number }>;
 ```
 

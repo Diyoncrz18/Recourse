@@ -1565,11 +1565,11 @@ export function modelTiruan(naskah?: Naskah): ModelTiruan;
 
 Lingkup sinkronisasi di fase ini: langkah 1 sampai 4 dan langkah 6 dari `04-spesifikasi-agen.md` bagian 12, hanya untuk paket hilang, tanpa bukti dan tanpa mandat. Langkah 5 dan 7 ditambahkan di fase 2.
 
-- [ ] **Step 1: Tulis `tests/bantuan/model-tiruan.ts` dan `tests/bantuan/toko-demo.ts`.** `lingkunganUji` menyusun `Lingkungan` dari `db` milik `@/db/klien` (yang sudah diganti `vi.mock`), klien pasar sungguhan lewat `ambilLokal`, dan model tiruan. `tokoDemoUji` memasang `ambilLokal` sebagai `fetch`, memanggil `buatTokoDemo` tanpa sinkronisasi, lalu mengembalikan toko beserta `lingkunganUji`-nya. Jadi setiap berkas uji yang memakainya memasang `vi.mock('@/db/klien', ...)`, dan PasarSim, Recourse, serta uji melihat basis data yang sama.
+- [x] **Step 1: Tulis `tests/bantuan/model-tiruan.ts` dan `tests/bantuan/toko-demo.ts`.** `lingkunganUji` menyusun `Lingkungan` dari `db` milik `@/db/klien` (yang sudah diganti `vi.mock`), klien pasar sungguhan lewat `ambilLokal`, dan model tiruan. `tokoDemoUji` memasang `ambilLokal` sebagai `fetch`, memanggil `buatTokoDemo` tanpa sinkronisasi, lalu mengembalikan toko beserta `lingkunganUji`-nya. Jadi setiap berkas uji yang memakainya memasang `vi.mock('@/db/klien', ...)`, dan PasarSim, Recourse, serta uji melihat basis data yang sama.
 
 Uji Route Handler yang memakai `buatLingkungan` juga memasang `vi.mock('@/layanan/lingkungan', async () => ({ buatLingkungan: (await import('../../bantuan/toko-demo')).lingkunganUji }))`, sehingga tidak ada uji yang membuat klien Gemini sungguhan.
 
-- [ ] **Step 2: Tulis uji yang gagal di `tests/layanan/sinkron.test.ts`**
+- [x] **Step 2: Tulis uji yang gagal di `tests/layanan/sinkron.test.ts`**
 
 ```ts
 test('sinkronisasi pertama membuka enam kasus dan membuat tiga run', async () => {
@@ -1627,7 +1627,7 @@ test('pengantar memuat nomor pesanan, nilai, dan tenggat dari kode', async () =>
 
 Pemakaian `majukanJam` dari `@/sim/jam` di dalam uji diperbolehkan. Aturan batas modul hanya berlaku untuk berkas di `src/`.
 
-- [ ] **Step 3: Tulis uji yang gagal di `tests/app/api/papan.test.ts` dan `tests/bersama/format.test.ts`**
+- [x] **Step 3: Tulis uji yang gagal di `tests/app/api/papan.test.ts` dan `tests/bersama/format.test.ts`**
 
 ```ts
 test('GET /api/papan tanpa sesi dijawab 401', async () => {
@@ -1662,21 +1662,32 @@ test('format', () => {
 
 Aturan `sisaWaktu`: 48 jam atau lebih ditulis dalam hari (dibulatkan ke bawah), kurang dari itu dalam jam.
 
-- [ ] **Step 4: Jalankan, pastikan gagal**
+- [x] **Step 4: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/layanan/sinkron.test.ts tests/app/api/papan.test.ts tests/bersama/format.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 5: Tulis berkas layanan, `prompt.ts`, dan `format.ts`** sesuai bagian Interfaces. Transisi status memakai `UPDATE ... WHERE status = ANY(<dari>)` dan mengembalikan apakah ada baris yang berubah. Definisi enam angka papan ada di `02-model-data.md` bagian 9.
+- [x] **Step 5: Tulis berkas layanan, `prompt.ts`, dan `format.ts`** sesuai bagian Interfaces. Transisi status memakai `UPDATE ... WHERE status = ANY(<dari>)` dan mengembalikan apakah ada baris yang berubah. Definisi enam angka papan ada di `02-model-data.md` bagian 9.
 
-- [ ] **Step 6: Tambahkan sinkronisasi ke `POST /api/demo`**, sesudah `buatTokoDemo` dan bukan di dalamnya, supaya uji tetap bisa membuat toko yang belum disinkronkan. Bila sinkronisasi gagal, baris toko dan toko simulasinya dihapus lagi. Lalu tulis dua Route Handler.
+- [x] **Step 6: Tambahkan sinkronisasi ke `POST /api/demo`**, sesudah `buatTokoDemo` dan bukan di dalamnya, supaya uji tetap bisa membuat toko yang belum disinkronkan. Bila sinkronisasi gagal, baris toko dan toko simulasinya dihapus lagi. Lalu tulis dua Route Handler.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npm test`
 Expected: PASS untuk seluruh berkas uji.
 
-- [ ] **Step 8: Tulis halaman.** `/` memuat penjelasan tiga kalimat, label bahwa pasarnya simulasi, dan tombol "Coba demo" yang memanggil `POST /api/demo` lalu berpindah ke `/dasbor`. `/dasbor` adalah Server Component yang memanggil `hitungPapan` dan menampilkan empat angka uang, jam simulasi, tabel kasus, tombol "Periksa sekarang", dan tautan "Buka panel PasarSim". Tanpa sesi, `/dasbor` mengalihkan ke `/`. Pasang komponen shadcn seperlunya: `npx shadcn@latest init`, lalu `npx shadcn@latest add button card badge table`.
+- [x] **Step 8: Tulis halaman.** `/` memuat penjelasan tiga kalimat, label bahwa pasarnya simulasi, dan tombol "Coba demo" yang memanggil `POST /api/demo` lalu berpindah ke `/dasbor`. `/dasbor` adalah Server Component yang memanggil `hitungPapan` dan menampilkan empat angka uang, jam simulasi, tabel kasus, tombol "Periksa sekarang", dan tautan "Buka panel PasarSim". Tanpa sesi, `/dasbor` mengalihkan ke `/`. Pasang komponen shadcn seperlunya: `npx shadcn@latest init`, lalu `npx shadcn@latest add button card badge table`.
+
+Catatan pelaksanaan #17 (23 Desember 2026). Yang berbeda dari rencana:
+
+- `buatLingkungan` membuat klien Gemini saat `l.model` pertama dipakai. Uji Route Handler jadi tidak perlu mengganti `@/layanan/lingkungan`, dan papan tetap terbuka saat `GEMINI_API_KEY` kosong. Uji yang menjalankan agen tetap memakai `lingkunganUji`.
+- `modelUtama()` mencatat `gemini-4-hydrogen` di kolom `run.model` selama `GEMINI_MODEL_UTAMA` kosong. Nilai akhirnya diputuskan di #15.
+- Tambahan fungsi: `hapusTokoDemo` (sesi), `galatUntukKlien` (pasar-klien), `statusRunTerakhir` (repo-run), `nilaiMasihDikejar` (kalkulator), serta `waktuWib` dan `tanggalPendek` (format).
+- Tampilan mengikuti konsep "Fokus" (`01` bagian 9) yang dipilih Dion pada 23 Desember 2026, bukan "Hangat".
+- Komponen `card` belum dipasang karena belum ada yang memakainya. Dasbor dipecah menjadi `papan-uang.tsx`, `perlu-keputusan.tsx`, `tabel-kasus.tsx`, `tenggat.tsx`, dan `status-kasus.tsx`, ditambah `dasbor/error.tsx` untuk keadaan galat (`05` bagian 9).
+- "Periksa sekarang" menampilkan langkah pemeriksaan (`periksa-toko.tsx`, `alur-periksa.tsx`, `kabar-periksa.ts`) atas permintaan Dion. `sinkronkanToko` mendapat parameter opsional `kabari`, dan kontrak `03` bagian A.4 bertambah satu bentuk jawaban.
+- Tiruan `fetch` di `tests/app/api/demo.test.ts` kini hanya meniru API admin, karena rute demo ikut membaca pesanan.
+- Pesan commit di Step 10 memakai ruang `layanan`, karena `recourse` bukan ruang yang terdaftar di `05` bagian 14.
 
 - [ ] **Step 9: Cek dengan tangan di produksi**
 
@@ -1687,7 +1698,7 @@ Expected: dasbor menampilkan Ditemukan Rp947.000, Diajukan Rp0, Kembali Rp0, Han
 
 ```bash
 git add -A
-git commit -m "feat(recourse): sinkronisasi toko, papan uang, dan dasbor minimal"
+git commit -m "feat(layanan): sinkronkan toko dan tampilkan dasbor minimal"
 ```
 
 ---
@@ -1895,6 +1906,8 @@ Run: `npx vitest run tests/app/sim tests/batas-modul.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Tulis halaman panel.** `layout.tsx` memasang pita tetap "SIMULASI, bukan marketplace sungguhan" dan skema warna ungu keabu-abuan. `page.tsx` adalah Server Component yang menampilkan jam simulasi dengan tombol "Maju 1 hari", daftar pesanan berstatus `dikirim` dengan tombol "Hilangkan paket", dan daftar klaim yang menunggu dengan tiga tombol putusan. `tombol-panel.tsx` adalah Client Component yang memanggil API panel lalu `router.refresh()`.
+
+Tampilannya mengikuti konsep "Peta jalur" (`01-keputusan-teknis.md` bagian 9.4). Stasiun sebuah paket ditentukan dari kode pelacakan terakhirnya: `transit` di "Di jalan", `tiba_di_gudang` di "Bekasi", `terkirim` di "Sampai", `hilang` di "Hilang", dan `dijemput` atau belum ada baris di "Gudang". Paket yang sudah sampai hanya ditampilkan jumlahnya. Alasan tolak dipilih dari tiga tombol: "Foto buram", "Bukti kurang", dan "Sudah sampai". Nilai bayar sebagian digeser dengan kelipatan Rp5.000, di atas nol dan di bawah nilai yang diminta. Untuk banding yang menunggu, "Bayar sebagian" disembunyikan karena API menjawabnya 422. Kartu "Retur" di stasiun Sampai tidak dipasang di task ini, karena kejadian `ajukan_retur` baru ada di fase 3.
 
 - [ ] **Step 6: Cek dengan tangan di produksi**
 

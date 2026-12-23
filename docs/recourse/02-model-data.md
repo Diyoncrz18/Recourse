@@ -545,6 +545,8 @@ Dihitung dengan satu kueri atas tabel `kasus` milik toko, dibatasi `dibuka_pada 
 | Retur ditanggapi | Banyaknya kasus `retur` berstatus `ditanggapi` |
 | Retur lolos otomatis | Banyaknya kasus `retur` berstatus `lolos_otomatis` |
 
+Kalimat pembuka dasbor, "Rp... masih bisa dikejar", adalah jumlah `nilai_klaim` semua kasus yang statusnya belum akhir, termasuk yang sudah diajukan. Angka ini dihitung `nilaiMasihDikejar` (`src/inti/kalkulator.ts`) dari daftar kasus, jadi tidak ditambahkan ke jawaban `GET /api/papan`.
+
 Semua angka itu berasal dari simulasi dan tidak boleh dipakai di proposal sebagai bukti dampak nyata (rancangan bagian 11).
 
 ## 10. Diagram hubungan tabel Recourse

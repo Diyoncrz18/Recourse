@@ -996,7 +996,7 @@ Expected: FAIL karena `putuskan` menjawab `KEPUTUSAN_TIDAK_BERLAKU` untuk `setuj
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 6: Tulis `kartu-persetujuan.tsx` dan `kartu-bukti.tsx`.** Tata letak mengikuti sketsa rancangan bagian 6.3: dua kolom "Sekarang" dan "Jika disetujui", baris rumus, daftar bukti bercentang, teks klaim, "Kenapa agen yakin", lalu tombol "Setujui", "Ubah lalu setujui" (hanya bila `bisa_diubah` tidak kosong), dan "Tolak" (wajib mengisi alasan). Kartu bukti punya tombol "Unggah foto", "Pakai foto contoh", "Sudah saya lengkapi", dan "Bukti tidak tersedia". Semua tombol memanggil API lalu `router.refresh()`, dan menampilkan `pesan` galat bila ditolak. Pasang kedua kartu sementara di dasbor sampai halaman kasus ada di Task 11.
+- [ ] **Step 6: Tulis `kartu-persetujuan.tsx` dan `kartu-bukti.tsx`.** Gaya dan tata letak mengikuti konsep "Fokus" (`01-keputusan-teknis.md` bagian 9.4), isinya mengikuti sketsa rancangan bagian 6.3: dua kolom "Sekarang" dan "Jika disetujui", baris rumus, daftar bukti bercentang, teks klaim, "Kenapa agen yakin", lalu tombol "Setujui", "Ubah lalu setujui" (hanya bila `bisa_diubah` tidak kosong), dan "Tolak" (wajib mengisi alasan). Kartu bukti punya tombol "Unggah foto", "Pakai foto contoh", "Sudah saya lengkapi", dan "Bukti tidak tersedia". Semua tombol memanggil API lalu `router.refresh()`, dan menampilkan `pesan` galat bila ditolak. Pasang kedua kartu sementara di dasbor sampai halaman kasus ada di Task 11.
 
 - [ ] **Step 7: Cek dengan tangan di produksi dengan model sungguhan**
 
@@ -1397,7 +1397,7 @@ Expected: FAIL karena modul belum ada.
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 6: Tulis halaman `/kasus/[id]` dan rapikan dasbor.** Halaman kasus memuat: ringkasan dan hitung mundur (merah bila di bawah 24 jam), rencana agen bercentang, kartu yang menunggu, jejak yang tiap butirnya bisa dibuka, tombol "Putar ulang" yang menampilkan butir satu per satu tanpa memanggil server, tombol "Jalankan ulang agen" bila run terakhir berhenti dan kasus belum selesai, serta "Salin teks klaim" dan "Unduh bukti" bila kasus sudah diajukan. Dasbor mengikuti sketsa rancangan bagian 6.3: papan uang, "Perlu keputusan Anda", "Dikerjakan agen sendiri", antrian kasus. Kartu tidak lagi ditampilkan di dasbor. Label status untuk pemilik: `menunggu_manusia` menjadi "menunggu Anda", `berjalan` menjadi "agen bekerja", `menunggu_pihak_luar` menjadi "menunggu ekspedisi".
+- [ ] **Step 6: Tulis halaman `/kasus/[id]` dan rapikan dasbor.** Halaman kasus memuat: ringkasan dan hitung mundur (merah bila di bawah 24 jam), rencana agen bercentang, kartu yang menunggu, jejak yang tiap butirnya bisa dibuka, tombol "Putar ulang" yang menampilkan butir satu per satu tanpa memanggil server, tombol "Jalankan ulang agen" bila run terakhir berhenti dan kasus belum selesai, serta "Salin teks klaim" dan "Unduh bukti" bila kasus sudah diajukan. Dasbor mengikuti sketsa rancangan bagian 6.3 dengan gaya `01-keputusan-teknis.md` bagian 9: papan uang, "Perlu keputusan Anda" (`perlu-keputusan.tsx` sudah ada sejak #17 dan muncul begitu `perlu_keputusan` diisi), "Dikerjakan agen sendiri", antrian kasus. Kartu tidak lagi ditampilkan di dasbor. Label status untuk pemilik: `menunggu_manusia` menjadi "menunggu Anda", `berjalan` menjadi "agen bekerja", `menunggu_pihak_luar` menjadi "menunggu ekspedisi".
 
 - [ ] **Step 7: Cek dengan tangan di produksi: adegan pertama demo**
 
