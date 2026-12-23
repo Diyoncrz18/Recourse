@@ -1694,7 +1694,7 @@ Catatan pelaksanaan #17 (23 Desember 2026). Yang berbeda dari rencana:
 Deploy, buka alamat produksi, tekan "Coba demo".
 Expected: dasbor menampilkan Ditemukan Rp947.000, Diajukan Rp0, Kembali Rp0, Hangus Rp313.000, dan enam baris kasus.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A

@@ -6,7 +6,7 @@ Status issue sendiri (terbuka, tertutup, siapa yang memegang) dibaca langsung da
 
 ## 1. Posisi sekarang
 
-Diperbarui terakhir: 23 Desember 2026. Posisi di cabang #17, sebelum PR-nya masuk ke `development`.
+Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17 dan #75 masuk ke `development`. Keduanya masih terbuka.
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
@@ -14,10 +14,10 @@ Diperbarui terakhir: 23 Desember 2026. Posisi di cabang #17, sebelum PR-nya masu
 - **Issue yang siap dikerjakan:** #54 (keputusan). Di jalur kode MVP, #18 menunggu #17, #19 menunggu #18, dan #21 menunggu #15 serta #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
-- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js, dan `/api/kesehatan` yang menjawab `{"ok":true,"db":true}`. API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
-- **Sedang diselesaikan:** #17 dipegang Dion di cabang `issue-17-dasbor` lewat PR #83, yang menunggu tinjauan lalu cek produksi (Step 9). #15 dilanjutkan Dion di cabang `issue-15-klien-model` dan menunggu kunci Gemini serta foto contoh. `src/agen/model.ts` dari #15 ikut di cabang #17 karena `Lingkungan` membutuhkan tipenya. Dari rencana CI/CD ketat tinggal #75 (ruleset), yang sudah bisa dikerjakan karena #72, #73, dan #74 sudah ditutup. Langkah 7-nya menunggu persetujuan Dion serta pemilik kedua `CODEOWNERS`
-- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset #75 dipasang. Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
-- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #77 dicentang sesi AI atas pernyataan Dion, sedangkan di PR #71, #76, dan #78 masih kosong
+- **Produksi:** https://recourse-lemon.vercel.app, di-deploy Vercel dari `main` dengan region fungsi Singapura (`sin1`). Isinya sesuai PR rilis #70 (18 Desember): halaman bawaan Next.js dan `/api/kesehatan`. Pada 23 Desember endpoint itu menjawab 503 `{"ok":false,"db":false}`, jadi basis datanya tidak terjangkau. Sebabnya belum dipastikan. Cek dulu apakah proyek Supabase dijeda (`01` K-10). API PasarSim dari #11 belum dirilis. Proyek Supabase ada di Singapura, berisi 16 tabel dari migrasi pertama (15 Desember) dan 16 baris `aturan_klaim` (16 Desember)
+- **Sedang diselesaikan:** #17 sudah masuk ke `development` lewat PR #83 dan tetap terbuka sampai cek produksi (Task 11 Step 9) lulus. #75 (ruleset) sudah masuk lewat PR #82, sisanya langkah 7 dan 8 rencana CI/CD Task 4, yaitu memasangnya di GitHub dengan persetujuan Dion. #15 dilanjutkan Dion di cabang `issue-15-klien-model` dan menunggu kunci Gemini serta foto contoh. `src/agen/model.ts` dari #15 ikut masuk bersama #17 karena `Lingkungan` membutuhkan tipenya
+- **CI:** job `periksa-kode` (`.github/workflows/ci.yml`), `uji-asap` (`.github/workflows/asap.yml`), dan `periksa-alur` (`.github/workflows/alur-pr.yml`) jalan di setiap PR dan push ke `development` dan `main`, tetapi belum wajib sampai ruleset di `.github/rulesets/` dipasang (#75 langkah 7). Ambang cakupan ada di `vitest.config.ts` dan hanya boleh naik
+- **Tinjauan kode:** PR #65 digabung sebelum dibaca anggota lain, jadi tinjauan Adriel atas kode `inti` #8 masih ditunggu. PR #67, PR #68, dan PR #69 digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain. Kode `inti` #9 masih perlu dibaca Jordan, kode #10 perlu dibaca satu anggota lain: [ISI: nama peninjau], dan kode `inti` #20 perlu dibaca satu anggota selain Adriel: [ISI: nama peninjau]. PR #71 (#11), PR #76 (#74), PR #78 (#72), dan PR #77 (#73) digabung atas permintaan ketua tim sesudah ditinjau sesi AI, sebelum dibaca anggota lain, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]. Kotak "Penulis bisa menjelaskan" di PR #77 dicentang sesi AI atas pernyataan Dion, sedangkan di PR #71, #76, dan #78 masih kosong. PR #82 (#75) dan PR #83 (#17, `inti`) juga digabung atas permintaan ketua tim sesudah ditinjau sesi AI, dan masih perlu dibaca satu anggota lain: [ISI: nama peninjau]
 - **Yang sudah ada di repo:**
   - Kerangka Next.js 16 dengan dependensi berversi terkunci, `vitest.config.ts`, `.env.example`, dan README sementara (commit `0ff2aa3`). Dari #6 lewat PR #59: `LICENSE`, `src/bersama/galat.ts` beserta ujinya, dan endpoint `/api/kesehatan`.
   - Dari #7 lewat PR #61 dan PR #64: skema 16 tabel, migrasi pertama, `klien.ts`, `nilai.ts`, bantuan uji PGlite, dan pemeriksaan basis data di `/api/kesehatan`
@@ -41,7 +41,7 @@ Diperbarui terakhir: 23 Desember 2026. Posisi di cabang #17, sebelum PR-nya masu
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
   - Dari #17: beranda dengan "Coba demo", dasbor (papan uang, tabel kasus, "Periksa sekarang"), `sinkronkanToko`, `hitungPapan`, repo kasus dan run, `GET /api/papan`, dan `POST /api/periksa`. Tampilannya memakai konsep "Fokus" (`01` bagian 9), dengan token di `src/app/globals.css`
 - **Belum ada:** webhook (#18), panel PasarSim (#19), serta loop agen (#21). Tombol "Buka panel PasarSim" di dasbor menuju 404 sampai #19, dan label "Agen bekerja" berasal dari status run yang belum dikerjakan apa pun sampai #21
-- **Penghalang terbuka:** saldo Gemini (#16)
+- **Penghalang terbuka:** saldo Gemini (#16), dan basis data produksi yang tidak terjangkau. Yang kedua menahan rilis dan cek produksi #17, sehingga #18 ikut menunggu
 - **Risiko jadwal:** M1 ditargetkan 15 Desember. M1 belum selesai pada 17 Desember, sehingga rencana mengarahkan tim untuk memakai garis potong (`2026-12-13-rencana-issue-github.md` bagian 8)
 
 ## 2. Cara menulis
@@ -86,6 +86,16 @@ Terbaru di atas.
 - **Beda dari rencana:** ditulis di catatan pelaksanaan Task 11, terutama klien Gemini yang baru dibuat saat dipakai.
 - **Jebakan:** `next dev` menulis blok berbahasa Inggris ke `AGENTS.md`, sekarang dimatikan di `next.config.ts`. CLI shadcn tidak memasang `class-variance-authority` yang diimpor komponennya. `npm run dev` di folder ber-`.env.local` produksi akan menulis ke Supabase. `Promise.all` atas dua sinkronisasi berjalan bergantian di PGlite, jadi balapan dipaksa lewat `balapan()` di `tests/layanan/sinkron.test.ts`. Bila halaman di `npm run dev` tampil dengan Arial, unduhan Google Fonts tersimpan kosong (0 byte) di `.next/dev`. Matikan server, hapus `.next/dev`, lalu nyalakan lagi. Build produksi tidak terpengaruh.
 - **Sisa:** cek produksi sesudah rilis. Kartu persetujuan menyusul di fase 2, hitungan retur dan mandat di fase 3, pagar jumlah toko dan run di #45.
+
+### #75 Ruleset development dan main serta aturan gerbang CI (22 Desember 2026, belum dipasang)
+
+- **PR:** #82, dikerjakan oleh Dion, dengan bantuan AI: ya, berkas dan dokumennya ditulis AI
+- **Sekarang berfungsi:** berkas `.github/rulesets/development.json`, `.github/rulesets/main.json`, dan `.github/CODEOWNERS` siap dipasang. Aturan tertulisnya ada di `05` bagian 14. Selama belum dipasang, merge belum tertahan.
+- **Keputusan saat mengerjakan:** `URL_PRODUKSI` diisi alamat produksi yang sudah tercatat di bagian 1. Pemilik kedua `CODEOWNERS`: Jordan.
+- **Pengecualian Definisi selesai (23 Desember, disetujui Dion):** butir "Selesai bila" dan langkah rencana yang baru bisa dicek sesudah merge tidak menahan PR. Butir itu ditulis di "Yang belum dicek", dan issue tetap terbuka sampai lulus. Sebelumnya PR yang issue-nya menuntut cek produksi tidak bisa membuat `periksa-alur` hijau dengan jujur.
+- **Beda dari rencana:** `main.json` memakai `strict_required_status_checks_policy: false`. Merge commit rilis di `main` tidak pernah masuk ke `development`, jadi dengan `true` setiap PR rilis tertinggal dan tidak bisa di-merge. Rencananya sudah diperbarui.
+- **Jebakan:** di PR rilis, pengirim commit terakhir adalah orang yang terakhir me-merge ke `development`. Penyetujunya harus orang lain, dan bukan pembuat PR rilis. Setelah ruleset dipasang, catatan susulan juga harus lewat PR `dok-<ringkas>`.
+- **Sisa:** langkah 7 (pasang ruleset, hapus cabang otomatis, `URL_PRODUKSI`) dan langkah 8 (verifikasi dengan PR uji), keduanya di #75.
 
 ### #14 Klien PasarSim dan sesi toko demo (22 Desember 2026)
 
