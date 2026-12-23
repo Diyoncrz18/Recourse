@@ -1824,7 +1824,7 @@ Catatan pelaksanaan #18 (23 Desember 2026). Yang berbeda dari rencana:
 - `KASUS_PASARSIM` di `skrip/ci/asap.ts` mendapat satu kasus webhook, jadi skripnya juga butuh `WEBHOOK_SECRET`.
 - Pesan commit di Step 7 memakai ruang `api`, karena `webhook` bukan ruang yang terdaftar di `05` bagian 14.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A

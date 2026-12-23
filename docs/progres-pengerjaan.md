@@ -10,7 +10,7 @@ Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17, #75, dan #18 masuk ke
 
 - **Milestone aktif:** M1 MVP 1. Dari M0 tinggal #54 (keputusan) yang terbuka
 - **Jenis kasus dikunci (16 Desember, #22):** hanya paket hilang dan retur. Selisih berat dipotong, jadi jangan ditulis kodenya. #22, #44, dan #48 sudah ditutup
-- **Issue terakhir ditutup:** #18 lewat PR [ISI: nomor PR] menambahkan pengirim dan penerima webhook. Sebelumnya #14 lewat PR #81, #13 lewat PR #80, #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
+- **Issue terakhir ditutup:** #18 lewat PR #84 menambahkan pengirim dan penerima webhook. Sebelumnya #14 lewat PR #81, #13 lewat PR #80, #12 lewat PR #79, #73 lewat PR #77, #72 lewat PR #78 dan #74 lewat PR #76. Perubahan ini belum dirilis ke `main`. Riwayat per issue ada di bagian 3.
 - **Issue yang siap dikerjakan:** #54 (keputusan) dan #19 (panel PasarSim). Di jalur kode MVP, #21 menunggu #15 serta #17. Periksa ulang assignee dan prasyarat di GitHub sebelum mulai.
 - **Aturan AI:** panitia menjawab tertulis bahwa AI boleh ikut menulis kode, termasuk issue `inti`, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 2 dan 3)
 - **Basis data:** Supabase, bukan Neon (ketua tim, 15 Desember). Alasan, cara mengisi alamat koneksi, dan cara mencegah proyek dijeda ada di `docs/recourse/01-keputusan-teknis.md` K-10 dan bagian 6. Nama variabel dan kode tidak berubah
@@ -40,7 +40,7 @@ Diperbarui terakhir: 23 Desember 2026. Posisi setelah #17, #75, dan #18 masuk ke
   - `docs/lomba/sintesis-wawancara.md`: wawancara seller tidak terlaksana, dan kalimat keterbatasannya untuk proposal
   - 64 temuan tinjauan dokumen di `docs/tinjauan/2026-12-13-tinjauan-dokumen.md`, menunggu keputusan tim di #54
   - Dari #17: beranda dengan "Coba demo", dasbor (papan uang, tabel kasus, "Periksa sekarang"), `sinkronkanToko`, `hitungPapan`, repo kasus dan run, `GET /api/papan`, dan `POST /api/periksa`. Tampilannya memakai konsep "Fokus" (`01` bagian 9), dengan token di `src/app/globals.css`
-  - Dari #18 lewat PR [ISI: nomor PR]: `POST /api/webhook/pasarsim` memeriksa tanda tangan HMAC lalu menjalankan `sinkronkanToko` di dalam `after()`, serta `kirimWebhook` dan `kirimSemua` di `src/sim/webhook-kirim.ts`. Pengirimnya belum dipanggil siapa pun sampai #19
+  - Dari #18 lewat PR #84: `POST /api/webhook/pasarsim` memeriksa tanda tangan HMAC lalu menjalankan `sinkronkanToko` di dalam `after()`, serta `kirimWebhook` dan `kirimSemua` di `src/sim/webhook-kirim.ts`. Pengirimnya belum dipanggil siapa pun sampai #19
 - **Belum ada:** panel PasarSim (#19) dan loop agen (#21). Tombol "Buka panel PasarSim" di dasbor menuju 404 sampai #19, dan label "Agen bekerja" berasal dari status run yang belum dikerjakan apa pun sampai #21
 - **Penghalang terbuka:** saldo Gemini (#16), dan basis data produksi yang tidak terjangkau. Yang kedua menahan rilis serta cek produksi #17 dan #19
 - **Sebelum #19 dirilis:** isi `WEBHOOK_SECRET` di Vercel. Selama kosong, webhook tidak terkirim, dan penerimanya menjawab 500 tanpa menyinkronkan apa pun
@@ -80,7 +80,7 @@ Terbaru di atas.
 
 ### #18 Webhook: tanda tangan, pengirim, dan penerima (23 Desember 2026)
 
-- **PR:** [ISI: nomor PR], dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode, uji, dan dokumentasi
+- **PR:** #84, dikerjakan oleh Dion, dengan bantuan AI: ya, seluruh kode, uji, dan dokumentasi
 - **Sekarang berfungsi:** kejadian bertanda tangan sah dijawab 200 lalu menyinkronkan toko pemiliknya. Yang palsu atau diubah dijawab 401 tanpa kerja lain. Dicek di `next start` dengan PostgreSQL 18 lokal: enam kasus yang dihapus muncul lagi sesudah satu webhook. Belum terlihat di layar sampai #19.
 - **Keputusan saat mengerjakan:** #18 dikerjakan atas keputusan Dion walau #17 masih terbuka, karena kode #17 sudah ada di `development` dan sisanya hanya cek produksi. Rahasia kosong ditolak di `tandaTangani`, karena HMAC menerima kunci kosong. Galat di `after()` dicatat tanpa isi pesannya, kecuali kode dari PasarSim.
 - **Beda dari rencana:** ditulis di catatan pelaksanaan Task 12, terutama `afterTiruan` yang menggantikan `tiruAfter()`.
