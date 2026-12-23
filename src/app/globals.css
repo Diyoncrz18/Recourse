@@ -26,6 +26,13 @@
   --berhasil-teks: #065f46;
   --pasarsim: #eeecf3;
   --pasarsim-teks: #4f4964;
+  --pasarsim-tinta: #2a2540;
+  --pasarsim-pita: #3e3952;
+  --pasarsim-jalur: #5b4e94;
+  --pasarsim-putus: #7c71a3;
+  --pasarsim-produk: #9a8cd2;
+  --pasarsim-produk-terang: #ddd6f0;
+  --pasarsim-produk-garis: #352a5e;
 }
 
 @theme inline {
@@ -47,6 +54,12 @@
   --color-berhasil-teks: var(--berhasil-teks);
   --color-pasarsim: var(--pasarsim);
   --color-pasarsim-teks: var(--pasarsim-teks);
+  --color-pasarsim-pita: var(--pasarsim-pita);
+  --color-pasarsim-jalur: var(--pasarsim-jalur);
+  --color-pasarsim-putus: var(--pasarsim-putus);
+  --color-pasarsim-produk: var(--pasarsim-produk);
+  --color-pasarsim-produk-terang: var(--pasarsim-produk-terang);
+  --color-pasarsim-produk-garis: var(--pasarsim-produk-garis);
   --font-sans: var(--font-geist);
   /* Hanya punya ketebalan 400, jadi jangan dipasangkan dengan font-bold. */
   --font-judul: var(--font-instrument-serif);
@@ -64,6 +77,15 @@
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 3px;
+  }
+  /* Panel PasarSim memakai komponen yang sama dengan warnanya sendiri (01 bagian 9.4). */
+  .tema-pasarsim {
+    --foreground: var(--pasarsim-tinta);
+    --muted-foreground: var(--pasarsim-teks);
+    --primary: var(--pasarsim-tinta);
+    --accent: var(--pasarsim);
+    --accent-foreground: var(--pasarsim-tinta);
+    --radius: 0.875rem;
   }
 }
 

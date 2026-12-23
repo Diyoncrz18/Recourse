@@ -1856,7 +1856,7 @@ export function tokoDariPanel(db: Db): Promise<{ id: string; url_webhook: string
 
 Kejadian `ajukan_retur` ditambahkan di fase 3.
 
-- [ ] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
+- [x] **Step 1: Tulis uji yang gagal di `tests/app/sim/panel.test.ts`**
 
 ```ts
 test('tanpa cookie panel dijawab 401', async () => {
@@ -1904,28 +1904,38 @@ test('webhook yang gagal terkirim tidak menggagalkan tombol', async () => {
 
 `tangkapWebhook` adalah `vi.fn(async () => new Response('{}'))` yang dipasang sebagai `fetch`.
 
-- [ ] **Step 2: Jalankan, pastikan gagal**
+- [x] **Step 2: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/app/sim/panel.test.ts`
 Expected: FAIL karena modul belum ada.
 
-- [ ] **Step 3: Tulis `src/sim/kejadian.ts`, `tokoDariPanel`, tiga Route Handler panel, dan handler masuk** sesuai `03-kontrak-api.md` bagian C.1 dan C.2. Tiap Route Handler panel mengubah data dulu, lalu mengirim webhook, dan tetap menjawab sukses walau pengiriman gagal.
+- [x] **Step 3: Tulis `src/sim/kejadian.ts`, `tokoDariPanel`, tiga Route Handler panel, dan handler masuk** sesuai `03-kontrak-api.md` bagian C.1 dan C.2. Tiap Route Handler panel mengubah data dulu, lalu mengirim webhook, dan tetap menjawab sukses walau pengiriman gagal.
 
-- [ ] **Step 4: Jalankan, pastikan lulus**
+- [x] **Step 4: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/app/sim tests/batas-modul.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Tulis halaman panel.** `layout.tsx` memasang pita tetap "SIMULASI, bukan marketplace sungguhan" dan skema warna ungu keabu-abuan. `page.tsx` adalah Server Component yang menampilkan jam simulasi dengan tombol "Maju 1 hari", daftar pesanan berstatus `dikirim` dengan tombol "Hilangkan paket", dan daftar klaim yang menunggu dengan tiga tombol putusan. `tombol-panel.tsx` adalah Client Component yang memanggil API panel lalu `router.refresh()`.
+- [x] **Step 5: Tulis halaman panel.** `layout.tsx` memasang pita tetap "SIMULASI, bukan marketplace sungguhan" dan skema warna ungu keabu-abuan. `page.tsx` adalah Server Component yang menampilkan jam simulasi dengan tombol "Maju 1 hari", daftar pesanan berstatus `dikirim` dengan tombol "Hilangkan paket", dan daftar klaim yang menunggu dengan tiga tombol putusan. `tombol-panel.tsx` adalah Client Component yang memanggil API panel lalu `router.refresh()`.
 
 Tampilannya mengikuti konsep "Peta jalur" (`01-keputusan-teknis.md` bagian 9.4). Stasiun sebuah paket ditentukan dari kode pelacakan terakhirnya: `transit` di "Di jalan", `tiba_di_gudang` di "Bekasi", `terkirim` di "Sampai", `hilang` di "Hilang", dan `dijemput` atau belum ada baris di "Gudang". Paket yang sudah sampai hanya ditampilkan jumlahnya. Alasan tolak dipilih dari tiga tombol: "Foto buram", "Bukti kurang", dan "Sudah sampai". Nilai bayar sebagian digeser dengan kelipatan Rp5.000, di atas nol dan di bawah nilai yang diminta. Untuk banding yang menunggu, "Bayar sebagian" disembunyikan karena API menjawabnya 422. Kartu "Retur" di stasiun Sampai tidak dipasang di task ini, karena kejadian `ajukan_retur` baru ada di fase 3.
+
+Catatan pelaksanaan #19 (23 Desember 2026). Yang berbeda dari rencana:
+
+- Berkas tambahan: `src/komponen/pasarsim/peta-jalur.tsx` (jalur, pilihan, dan kabar), `gambar-produk.tsx` (SVG tiap produk di `KATALOG`), dan `error.tsx` (keadaan galat menurut `05` bagian 9). Pemanggilan API dan `router.refresh()` ada di `peta-jalur.tsx`, sedangkan `tombol-panel.tsx` berisi tombol "Hilangkan paket" dan putusan klaim.
+- `tokoDariToken` di `otentikasi.ts` dipakai bersama oleh tautan masuk dan `tokoDariPanel`. Galat basis datanya diganti pesan tanpa token, karena pesan Drizzle memuat parameter kueri. Token yang tidak dikenal dialihkan tanpa cookie, dan kalimatnya sudah ada di `03` bagian C.1.
+- Isi halaman dibaca `isiPanel` di `repo-sim.ts`. Pelacakan terakhir tiap paket diambil dengan satu `DISTINCT ON`. Klaim yang dibatalkan tidak ditampilkan.
+- `kirim` di `src/komponen/recourse/kirim.ts` sekarang menerima `{ accept, badan }`, supaya panel tidak menulis pengirim kedua.
+- Paket `dikirim` yang estimasi tibanya sudah lewat diberi label "Terlambat". Pilihan awal adalah paket yang belum terlambat, supaya "Hilangkan paket" langsung memunculkan kasus baru. Sisa hari dihitung menurut tanggal WIB, jadi A1146 pada T0 tertulis "Hari ini", bukan "Besok" seperti di artboard.
+- Paket yang sudah punya klaim hanya tampil di "Klaim" atau "Diputuskan". Pada T0 data benih berisi 7 paket di Bekasi dan 4 di Hilang, lebih banyak daripada artboard, jadi halamannya lebih tinggi dan kisi kartunya menyesuaikan lebar layar. Karena itu jalur Hilang sering di luar layar: baris judul beserta kabarnya menempel di atas (kecuali layar setinggi di bawah 600 px), dan sesudah "Hilangkan paket" halaman bergulir ke paket yang baru hilang.
+- Uji memakai toko dari `tests/bantuan`, jadi alamat webhooknya `http://uji.local/hook`. Tambahan uji: token salah, klaim milik toko lain, `ajukan_retur` dijawab 422, rahasia webhook kosong, `isiPanel`, dan pemetaan stasiun.
 
 - [ ] **Step 6: Cek dengan tangan di produksi**
 
 Deploy. Dari dasbor buka "Buka panel PasarSim", tekan "Hilangkan paket" pada `A1149`, kembali ke dasbor, muat ulang.
 Expected: ada kasus ketujuh untuk `A1149` bernilai Rp96.000, dan angka Ditemukan menjadi Rp1.043.000. Kasus itu muncul tanpa menekan "Periksa sekarang", yang membuktikan webhook bekerja di produksi. Bila tidak muncul, baca log fungsi di Vercel: penyebab paling mungkin adalah `APP_URL` yang salah.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A

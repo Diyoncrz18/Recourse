@@ -1,6 +1,6 @@
 // 02-model-data.md bagian 5 dan 6, 03-kontrak-api.md bagian B. Setiap kueri disaring dengan toko simulasinya.
 import { randomBytes } from 'node:crypto';
-import { and, arrayOverlaps, asc, desc, eq, inArray, or } from 'drizzle-orm';
+import { and, arrayOverlaps, asc, desc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import * as z from 'zod';
 import { GalatApi } from '@/bersama/galat';
 import { SkemaBarisPelacakan, SkemaBarisPencairan, SkemaKlaim, SkemaPesanan } from '@/bersama/tipe-pasar';
@@ -108,6 +108,33 @@ export async function daftarPencairan(db: Db, simTokoId: string, nomorPesanan?: 
     ))
     .orderBy(asc(simPencairan.dicatat_pada), asc(simPencairan.id));
   return baris.map((b) => SkemaBarisPencairan.parse(keIso(b)));
+}
+
+export type IsiPanel = Awaited<ReturnType<typeof isiPanel>>;
+
+// Paket yang sudah sampai hanya dihitung, karena panel tidak menampilkannya satu per satu.
+export async function isiPanel(db: Db, simTokoId: string) {
+  const [sekarang, paket, jumlahSampai, klaim] = await Promise.all([
+    jamToko(db, simTokoId),
+    // DISTINCT ON mengambil baris pelacakan terakhir tiap pesanan dalam satu kueri.
+    db.selectDistinctOn([simPesanan.nomor], {
+      nomor: simPesanan.nomor, nama_produk: simPesanan.nama_produk, jasa_kirim: simPesanan.jasa_kirim,
+      status: simPesanan.status, estimasi_tiba: simPesanan.estimasi_tiba, kode: simPelacakan.kode,
+    }).from(simPesanan).leftJoin(simPelacakan, eq(simPelacakan.sim_pesanan_id, simPesanan.id))
+      .where(and(eq(simPesanan.sim_toko_id, simTokoId), ne(simPesanan.status, 'terkirim')))
+      .orderBy(asc(simPesanan.nomor), desc(simPelacakan.waktu), desc(simPelacakan.id)),
+    db.$count(simPesanan, and(eq(simPesanan.sim_toko_id, simTokoId), eq(simPesanan.status, 'terkirim'))),
+    // Klaim bisa memuat beberapa nomor. Gambarnya memakai produk dari nomor pertama.
+    db.select({
+      id: simKlaim.id, nomor_pesanan: simKlaim.nomor_pesanan, nama_produk: simPesanan.nama_produk,
+      nilai_diminta: simKlaim.nilai_diminta, bukti: simKlaim.bukti, status: simKlaim.status,
+      nilai_disetujui: simKlaim.nilai_disetujui, status_banding: simKlaim.status_banding,
+    }).from(simKlaim).innerJoin(simPesanan, and(
+      eq(simPesanan.sim_toko_id, simKlaim.sim_toko_id), eq(simPesanan.nomor, sql`${simKlaim.nomor_pesanan}[1]`),
+    )).where(and(eq(simKlaim.sim_toko_id, simTokoId), ne(simKlaim.status, 'dibatalkan')))
+      .orderBy(asc(simKlaim.diajukan_pada), asc(simKlaim.id)),
+  ]);
+  return { sekarang, paket, jumlahSampai, klaim };
 }
 
 const keKlaim = (k: BarisKlaim) => SkemaKlaim.parse(keIso(k));

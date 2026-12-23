@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { namaJasaKirim, rupiah, sisaWaktu, tanggalPendek, waktuWib } from '@/bersama/format';
+import { hariTanggal, namaJasaKirim, rupiah, sisaWaktu, tanggalPendek, waktuWib } from '@/bersama/format';
 import { JASA_KIRIM } from '@/bersama/nilai';
 
 test('uang ditulis dalam rupiah dengan titik ribuan', () => {
@@ -29,4 +29,9 @@ test('waktu ditampilkan dalam WIB walau server memakai UTC', () => {
 
 test('tanggal pendek mengikuti hari di WIB', () => {
   expect(tanggalPendek(new Date('2026-11-13T18:30:00Z'))).toBe('14 Nov');
+});
+
+test('hari dan tanggal mengikuti WIB', () => {
+  expect(hariTanggal(new Date('2026-12-01T09:00:00+07:00'))).toBe('Selasa, 1 Des');
+  expect(hariTanggal(new Date('2026-12-01T18:30:00Z'))).toBe('Rabu, 2 Des');
 });
