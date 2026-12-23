@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
+/* Tombol dan label shadcn punya gaya dark:. Mode gelap belum dibuat, jadi hanya aktif lewat kelas .dark. */
+@custom-variant dark (&:is(.dark *));
+
+/* 01-keputusan-teknis.md bagian 9.2 dan 9.3. Kode heks hanya ditulis di berkas ini. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1b1c1e;
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --muted: #f2f3ef;
+  --muted-foreground: #5a5d63;
+  --border: #d8dad5;
+  --ring: #2457d6;
+  --destructive: #b3261e;
+  --radius: 0.75rem;
+
+  --keputusan: #ffd23f;
+  --berhasil: #e3f4ec;
+  --berhasil-teks: #065f46;
+  --pasarsim: #eeecf3;
+  --pasarsim-teks: #4f4964;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-keputusan: var(--keputusan);
+  --color-berhasil: var(--berhasil);
+  --color-berhasil-teks: var(--berhasil-teks);
+  --color-pasarsim: var(--pasarsim);
+  --color-pasarsim-teks: var(--pasarsim-teks);
+  --font-sans: var(--font-geist);
+  /* Hanya punya ketebalan 400, jadi jangan dipasangkan dengan font-bold. */
+  --font-judul: var(--font-instrument-serif);
+  --radius-lg: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Isi halaman 1120 px di tengah. Latar tiap bagian tetap selebar layar. */
+@utility wadah {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2.5rem;
+  }
 }
