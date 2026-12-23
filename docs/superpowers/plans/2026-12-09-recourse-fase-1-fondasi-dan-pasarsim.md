@@ -1935,7 +1935,7 @@ Catatan pelaksanaan #19 (23 Desember 2026). Yang berbeda dari rencana:
 Deploy. Dari dasbor buka "Buka panel PasarSim", tekan "Hilangkan paket" pada `A1149`, kembali ke dasbor, muat ulang.
 Expected: ada kasus ketujuh untuk `A1149` bernilai Rp96.000, dan angka Ditemukan menjadi Rp1.043.000. Kasus itu muncul tanpa menekan "Periksa sekarang", yang membuktikan webhook bekerja di produksi. Bila tidak muncul, baca log fungsi di Vercel: penyebab paling mungkin adalah `APP_URL` yang salah.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
