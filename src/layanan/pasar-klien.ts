@@ -1,5 +1,6 @@
 import type * as z from 'zod';
 import { bacaJson } from '@/bersama/badan';
+import { GalatApi } from '@/bersama/galat';
 import {
   SkemaBandingDiajukan, SkemaDaftarPelacakan, SkemaDaftarPencairan, SkemaDaftarPesanan, SkemaGalatPasar,
   SkemaJam, SkemaKlaim, SkemaKlaimDibatalkan, SkemaKlaimDisetujui, SkemaPesanan, SkemaResetToko,
@@ -19,6 +20,11 @@ export class GalatPasar extends Error {
     super(pesan);
     this.name = 'GalatPasar';
   }
+}
+
+// Galat PasarSim, apa pun sebabnya, dijawab satu kode ke peramban (03-kontrak-api.md bagian F).
+export function galatUntukKlien(e: unknown): unknown {
+  return e instanceof GalatPasar ? new GalatApi(502, 'PASAR_TIDAK_MENJAWAB', 'PasarSim tidak menjawab. Coba lagi.') : e;
 }
 
 export interface KlienPasar {

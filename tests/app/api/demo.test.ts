@@ -5,6 +5,7 @@ import { POST as demo } from '@/app/api/demo/route';
 import { POST as keluar } from '@/app/api/keluar/route';
 import { db } from '@/db/klien';
 import { simToko, toko } from '@/db/skema';
+import { daftarKasus } from '@/layanan/repo-kasus';
 import { NAMA_KUKI, buatTokoDemo, tokoDariSesi, wajibToko } from '@/layanan/sesi';
 import { ambilLokal } from '../../bantuan/ambil-lokal';
 import { kosongkan } from '../../bantuan/db';
@@ -20,7 +21,9 @@ const belumMasuk = { status: 401, kode: 'BELUM_MASUK' };
 
 function jawabDenganToko(sim: Awaited<ReturnType<typeof tokoSim>>) {
   const hapus = vi.fn();
-  vi.stubGlobal('fetch', async (_input: RequestInfo | URL, opsi?: RequestInit) => {
+  // Hanya jawaban API admin yang ditiru. Sinkronisasi sesudahnya tetap membaca PasarSim lokal.
+  vi.stubGlobal('fetch', async (masukan: string, opsi?: RequestInit) => {
+    if (!masukan.includes('/toko')) return ambilLokal(masukan, opsi);
     if (opsi?.method === 'DELETE') hapus();
     return Response.json(sim, { status: 201 });
   });
@@ -193,7 +196,8 @@ test('ketika konfirmasi commit terlambat, pasangan yang telah tersimpan tetap bi
     throw new Error('Query read timeout');
   });
   expect((await demo()).status).toBe(201);
-  expect(transaksi).toHaveBeenCalledOnce();
+  // Satu untuk pemasangan yang tidak diulang, satu untuk sinkronisasi.
+  expect(transaksi).toHaveBeenCalledTimes(2);
   expect((await wajibToko()).sim_toko_id).toBe(sim.sim_toko_id);
   expect(hapus).not.toHaveBeenCalled();
 });
@@ -240,4 +244,29 @@ test('demo dan keluar menolak badan tanpa mengubah toko atau sesi', async () => 
   const t = await wajibToko();
   expect((await keluar(permintaan())).status).toBe(422);
   expect((await wajibToko()).id).toBe(t.id);
+});
+
+test('toko demo baru langsung berisi enam kasus', async () => {
+  await demo();
+  expect(await daftarKasus(db, (await wajibToko()).id)).toHaveLength(6);
+});
+
+test('sinkronisasi yang gagal menghapus toko di kedua sisi dan tidak memasang sesi', async () => {
+  vi.stubGlobal('fetch', async (masukan: string, opsi?: RequestInit) =>
+    masukan.endsWith('/pesanan') ? Response.json({}, { status: 500 }) : ambilLokal(masukan, opsi));
+  const r = await demo();
+  expect([r.status, (await r.json()).galat.kode]).toEqual([502, 'PASAR_TIDAK_MENJAWAB']);
+  expect(kukiTiruan.terakhir).toBeUndefined();
+  expect(await jumlahToko()).toEqual([0, 0]);
+});
+
+test('toko simulasi yang gagal dihapus tidak menutupi galat sinkronisasi', async () => {
+  const catat = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.stubGlobal('fetch', async (masukan: string, opsi?: RequestInit) =>
+    masukan.endsWith('/pesanan') || opsi?.method === 'DELETE'
+      ? Response.json({}, { status: 500 }) : ambilLokal(masukan, opsi));
+  const r = await demo();
+  expect([r.status, (await r.json()).galat.kode]).toEqual([502, 'PASAR_TIDAK_MENJAWAB']);
+  expect(await jumlahToko()).toEqual([0, 1]);
+  expect(catat).toHaveBeenCalledOnce();
 });
