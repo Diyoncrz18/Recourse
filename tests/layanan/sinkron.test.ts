@@ -180,7 +180,7 @@ test('setelah tiga hari A1128 hangus, tetapi A1131 yang tepat di tenggat masih t
 test('pengantar memuat nomor pesanan, nilai, dan tenggat dari kode', async () => {
   const { toko, l } = await tokoDemoUji();
   await sinkronkanToko(l, toko.id);
-  const teks = (await l.db.select().from(langkah)).map((x) => (x.isi as { parts: { text: string }[] }).parts[0].text);
+  const teks = (await l.db.select().from(langkah)).map((x) => (x.isi as { content: string }).content);
   expect(teks.find((t) => t.includes('A1128'))).toContain('Rp120.000');
 });
 

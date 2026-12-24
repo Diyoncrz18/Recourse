@@ -16,9 +16,9 @@ export function modelTiruan(naskah: Naskah = []): ModelTiruan {
       const panggilan = butir.map((b, i) => ({ id: `tiruan-${ke}-${i}`, ...b }));
       return {
         isi: {
-          role: 'model',
-          parts: panggilan.map((b) => ({
-            functionCall: { id: b.id, name: b.nama, args: b.argumen as Record<string, unknown> },
+          role: 'assistant',
+          tool_calls: panggilan.map((b) => ({
+            id: b.id, type: 'function', function: { name: b.nama, arguments: JSON.stringify(b.argumen) },
           })),
         },
         panggilan,

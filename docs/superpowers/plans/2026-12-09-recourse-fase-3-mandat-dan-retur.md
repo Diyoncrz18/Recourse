@@ -26,7 +26,7 @@
 - Teks dari pembeli selalu berada di kunci `teks_pihak_luar` saat dikembalikan ke model.
 - `src/inti/` tetap murni. Aturan batas modul fase 1 tetap berlaku dan ujinya tetap hijau.
 - Baris `mandat` tidak pernah diubah isinya, hanya statusnya. Tabel `catatan_aksi` hanya ditambah.
-- Uji tidak memanggil Gemini. Berkas uji yang memakai basis data memasang `vi.mock('@/db/klien', ...)` dan `kosongkan(db)` di `beforeEach`.
+- Uji tidak memanggil model. Berkas uji yang memakai basis data memasang `vi.mock('@/db/klien', ...)` dan `kosongkan(db)` di `beforeEach`.
 - Teks antarmuka berbahasa Indonesia tanpa tanda pisah panjang. Commit *conventional* berbahasa Indonesia tanpa trailer alat AI.
 
 ## Review Focus
@@ -242,7 +242,7 @@ export type ModelTiruan = KlienModel & {
   naskah: Naskah;                         // boleh ditambah uji sesudah toko dibuat
   permintaan: Parameters<KlienModel['giliran']>[0][];
   jawabTerstruktur: unknown[];            // antrian jawaban mentah untuk terstruktur()
-  permintaanTerstruktur: { model: string; sistem: string; bagian: Part[] }[];
+  permintaanTerstruktur: { model: string; sistem: string; bagian: BagianPesan[] }[];
 };
 ```
 
@@ -443,7 +443,7 @@ test('keluaran yang sah menjadi draf tanpa kunci kosong', async () => {
   expect(await hasil).toEqual({ sah: true, mandat: { jenis_kasus: ['paket_hilang'], aksi_agen: 'ajukan_klaim',
     syarat: { nilai_maks: 149999 }, keputusan: 'jalankan_sendiri' } });
   expect(model.permintaanTerstruktur[0]).toMatchObject({ model: 'utama-uji', sistem: INSTRUKSI_PENERJEMAH,
-    bagian: [{ text: 'Klaim paket hilang di bawah 150 ribu langsung ajukan saja' }] });
+    bagian: [{ type: 'text', text: 'Klaim paket hilang di bawah 150 ribu langsung ajukan saja' }] });
 });
 test('kalimat pemilik dikirim sebagai data, bukan sebagai instruksi', async () => {
   const { model, hasil } = terjemah(jawab({ bisa_dipetakan: false, penjelasan: 'Kalimat ini tidak menyebut aksi yang jelas.' }),
@@ -517,7 +517,7 @@ export function batalkanKlaimKasus(l: Lingkungan, toko: BarisToko, kasusId: stri
 //   GalatApi(409, 'KLAIM_SUDAH_DIPUTUSKAN')
 ```
 
-`buatDrafMandat` memakai model utama (`GEMINI_MODEL_UTAMA`). Kasus lama untuk `ujiMandat` adalah kasus toko dengan `dibuka_pada >= jam simulasi - 30 hari`.
+`buatDrafMandat` memakai model utama (`LLM_MODEL`). Kasus lama untuk `ujiMandat` adalah kasus toko dengan `dibuka_pada >= jam simulasi - 30 hari`.
 
 Isi `ringkasan` di kotak "dikerjakan agen sendiri":
 
@@ -764,7 +764,7 @@ test('toko baru: delapan kasus, empat run, dan papan retur', async () => {
 });
 test('pengantar retur memuat tenggat tanggapan dan tidak memuat nilai klaim', async () => {
   const k = await kasusRetur('benih');
-  const teks = ((await k.langkah())[0].isi as { parts: { text: string }[] }).parts[0].text;
+  const teks = ((await k.langkah())[0].isi as { content: string }).content;
   expect(teks).toContain('KASUS retur');
   expect(teks).toContain('sisa 31 jam');
   expect(teks).not.toContain('Nilai klaim');
@@ -868,7 +868,8 @@ test('hasil pemeriksaan dikembalikan ke agen dan dicatat pada bukti', async () =
   expect(await k.hasilTerakhir()).toMatchObject({ status_hasil: 'ok', hasil: { jawaban: 'Label resi terlihat jelas.', meragukan: false, alasan_ragu: null } });
   expect((await fotoPaket(k, 'A1128')).catatan_periksa).toMatchObject({ pertanyaan: 'Apakah label resi terlihat?', meragukan: false, model: 'utama-uji' });
   expect(k.model.permintaanTerstruktur[0]).toMatchObject({ sistem: INSTRUKSI_PERIKSA_FOTO,
-    bagian: [{ inlineData: { mimeType: 'image/jpeg' } }, { text: 'Apakah label resi terlihat?' }] });
+    bagian: [{ type: 'image_url', image_url: { url: expect.stringMatching(/^data:image\/jpeg;base64,/) } },
+             { type: 'text', text: 'Apakah label resi terlihat?' }] });
 });
 test('foto meragukan menaikkan klaim ke pemilik walau mandat mengizinkan', async () => {
   const k = await kasusUji('A1149', [RENCANA], { mandat: [MANDAT_150] });
@@ -919,7 +920,7 @@ test('model yang mati atau menjawab di luar skema tidak menandai apa pun', async
 Run: `npx vitest run tests/agen/periksa-foto.test.ts`
 Expected: FAIL karena `periksa_foto` dijawab `ALAT_TIDAK_TERSEDIA`.
 
-- [ ] **Step 3: Tulis alat `periksa_foto`, `isiBukti`, dan `catatPeriksa`.** Gambar dikirim sebagai `inlineData` berisi base64. Judul jejaknya `Agen memeriksa foto`, atau `Agen memeriksa foto: meragukan` bila hasilnya begitu.
+- [ ] **Step 3: Tulis alat `periksa_foto`, `isiBukti`, dan `catatPeriksa`.** Gambar dikirim sebagai `image_url` berisi URL `data:<tipe_mime>;base64,...`, dengan `tipe_mime` dari baris buktinya. Judul jejaknya `Agen memeriksa foto`, atau `Agen memeriksa foto: meragukan` bila hasilnya begitu.
 
 - [ ] **Step 4: Tampilkan catatan pemeriksaan di kartu.** Tiap bukti yang punya `catatan` menampilkannya di bawah namanya, dengan tulisan "Dibaca oleh model, bisa keliru". Bukti meragukan diberi tanda peringatan, bukan centang.
 

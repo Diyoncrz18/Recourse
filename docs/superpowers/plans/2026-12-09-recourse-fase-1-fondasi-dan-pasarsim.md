@@ -8,7 +8,7 @@
 
 **Architecture:** Satu proyek Next.js berisi dua sisi yang hanya berbicara lewat HTTP: Recourse (detektor, agen, dasbor) dan PasarSim (pasar tiruan dan panelnya). Keduanya memakai satu PostgreSQL dengan tabel terpisah. Aturan bisnis ditulis sebagai fungsi murni di `src/inti/` dan diuji tanpa basis data.
 
-**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, `@google/genai` 3.8, Vitest 5 dengan PGlite, Vercel.
+**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, 9router untuk model (`2026-12-24-recourse-9router.md`), Vitest 5 dengan PGlite, Vercel.
 
 **Spec:** `docs/2026-12-09-ide-a-rancangan.md` (rancangan), dirinci oleh `docs/recourse/01-keputusan-teknis.md`, `02-model-data.md`, `03-kontrak-api.md`, dan `04-spesifikasi-agen.md`. Pelaksana membaca kelimanya. Bila rencana ini berbeda dengan dokumen itu, dokumen itu yang berlaku.
 
@@ -21,7 +21,7 @@
 - Sisi PasarSim (`src/sim/`, `src/app/sim/`, `src/app/(pasarsim)/`) tidak mengimpor sisi Recourse (`src/inti/`, `src/agen/`, `src/layanan/`, `src/app/api/`, `src/app/(recourse)/`), dan sebaliknya. Impor antar folder di `src/` selalu lewat alias `@/`.
 - Setiap badan permintaan, argumen alat, badan webhook, dan keluaran LLM divalidasi Zod sebelum dipakai.
 - Galat API berbentuk `{ "galat": { "kode", "pesan" } }`. Pesan galat tak terduga tidak dikirim ke klien.
-- Uji otomatis tidak pernah memanggil Gemini dan tidak butuh server basis data (PGlite).
+- Uji otomatis tidak pernah memanggil model dan tidak butuh server basis data (PGlite).
 - Kunci dan rahasia hanya di variabel lingkungan. Repo hanya berisi `.env.example` tanpa nilai.
 - Semua halaman PasarSim memuat tulisan "SIMULASI, bukan marketplace sungguhan". Teks antarmuka berbahasa Indonesia tanpa tanda pisah panjang.
 - Commit memakai format *conventional commit* berbahasa Indonesia, tanpa trailer alat AI. Pemakaian AI dicatat di `docs/lomba/catatan-pemakaian-ai.md`.
@@ -95,6 +95,8 @@ Buat `.npmrc` berisi satu baris `save-exact=true`, lalu:
 npm install drizzle-orm@0.45.4 pg @vercel/functions zod @google/genai
 npm install -D drizzle-kit@0.31.11 @types/pg vitest vite-tsconfig-paths @electric-sql/pglite tsx @types/node@24
 ```
+
+> Diganti 24 Desember 2026, lihat `2026-12-24-recourse-9router.md`. `@google/genai` sudah dihapus dari `package.json`.
 
 Buka `package.json`, hapus tanda `^` yang tersisa dari templat, dan tambahkan tiga skrip di bagian Interfaces.
 
@@ -1384,6 +1386,8 @@ git commit -m "feat(layanan): klien HTTP PasarSim dan sesi toko demo"
 
 ### Task 10: Uji model dan klien model [inti]
 
+> Diganti 24 Desember 2026, lihat `2026-12-24-recourse-9router.md`. Isi di bawah ini riwayat klien Gemini. Step 1 dan Step 3 yang belum tercentang dikerjakan lewat Task 5 di rencana itu, bukan dari sini.
+
 **Files:**
 - Create: `skrip/uji-model.ts`, `public/contoh/paket-1.jpg`, `docs/recourse/hasil-uji-model.md`
 - Create: `src/agen/model.ts`, `tests/agen/model.test.ts`
@@ -1407,9 +1411,11 @@ export function buatKlienModel(kunciApi: string): KlienModel;      // klienDariS
 export const GANTI_TANDA_TANGAN: boolean;                          // diisi dari hasil percobaan 4
 ```
 
+> Posisi 22 Desember 2026: Step 2 dan Step 4 sampai 7 dikerjakan lebih dulu, karena kunci Gemini dan foto paket belum ada. `GANTI_TANDA_TANGAN` belum diekspor dari `model.ts` sampai percobaan 4 dijalankan. Ujinya ditambah untuk token pikiran, galat tanpa status HTTP, dan JSON yang rusak. Percobaan 4 mencoba setiap pasangan kandidat, karena model utama baru diketahui dari hasilnya.
+
 - [ ] **Step 1: Siapkan foto contoh pertama.** Bungkus satu paket, tempel label resi buatan dengan nomor karangan, foto, kecilkan sampai di bawah 300 KB, simpan sebagai `public/contoh/paket-1.jpg`. Tidak boleh ada nama, alamat, atau nomor telepon sungguhan.
 
-- [ ] **Step 2: Tulis `skrip/uji-model.ts`**
+- [x] **Step 2: Tulis `skrip/uji-model.ts`**
 
 Skrip menjalankan empat percobaan untuk tiap kandidat (`gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`), masing-masing lima kali, dan mencetak tabel hasil:
 
@@ -1434,7 +1440,7 @@ Expected: tabel hasil tercetak. Salin ke `docs/recourse/hasil-uji-model.md` bese
 
 Isi `GEMINI_MODEL_UTAMA` dan `GEMINI_MODEL_CADANGAN` di Vercel, dan perbarui `01-keputusan-teknis.md` bagian 11 nomor 4.
 
-- [ ] **Step 4: Tulis uji yang gagal di `tests/agen/model.test.ts`**
+- [x] **Step 4: Tulis uji yang gagal di `tests/agen/model.test.ts`**
 
 ```ts
 import { expect, test, vi } from 'vitest';
@@ -1485,14 +1491,14 @@ test('terstruktur mem-parse teks JSON dengan skema, dan melempar bila tidak coco
 });
 ```
 
-- [ ] **Step 5: Jalankan, pastikan gagal**
+- [x] **Step 5: Jalankan, pastikan gagal**
 
 Run: `npx vitest run tests/agen/model.test.ts`
 Expected: FAIL karena `@/agen/model` belum ada.
 
-- [ ] **Step 6: Tulis `src/agen/model.ts`** mengikuti `04-spesifikasi-agen.md` bagian 11 dan temuan di Step 3.
+- [x] **Step 6: Tulis `src/agen/model.ts`** mengikuti `04-spesifikasi-agen.md` bagian 11 dan temuan di Step 3.
 
-- [ ] **Step 7: Jalankan, pastikan lulus**
+- [x] **Step 7: Jalankan, pastikan lulus**
 
 Run: `npx vitest run tests/agen/model.test.ts`
 Expected: PASS.
@@ -1682,6 +1688,7 @@ Catatan pelaksanaan #17 (23 Desember 2026). Yang berbeda dari rencana:
 
 - `buatLingkungan` membuat klien Gemini saat `l.model` pertama dipakai. Uji Route Handler jadi tidak perlu mengganti `@/layanan/lingkungan`, dan papan tetap terbuka saat `GEMINI_API_KEY` kosong. Uji yang menjalankan agen tetap memakai `lingkunganUji`.
 - `modelUtama()` mencatat `gemini-4-hydrogen` di kolom `run.model` selama `GEMINI_MODEL_UTAMA` kosong. Nilai akhirnya diputuskan di #15.
+- Diganti 24 Desember 2026, lihat `2026-12-24-recourse-9router.md`: variabelnya menjadi `LLM_URL`, `LLM_API_KEY`, dan `LLM_MODEL`, nilai selama kosong menjadi `belum-diisi`, dan langkah `pengantar` berisi `{ role: 'user', content }`, bukan `parts`.
 - Tambahan fungsi: `hapusTokoDemo` (sesi), `galatUntukKlien` (pasar-klien), `statusRunTerakhir` (repo-run), `nilaiMasihDikejar` (kalkulator), serta `waktuWib` dan `tanggalPendek` (format).
 - Tampilan mengikuti konsep "Fokus" (`01` bagian 9) yang dipilih Dion pada 23 Desember 2026, bukan "Hangat".
 - Komponen `card` belum dipasang karena belum ada yang memakainya. Dasbor dipecah menjadi `papan-uang.tsx`, `perlu-keputusan.tsx`, `tabel-kasus.tsx`, `tenggat.tsx`, dan `status-kasus.tsx`, ditambah `dasbor/error.tsx` untuk keadaan galat (`05` bagian 9).
@@ -1946,6 +1953,8 @@ git commit -m "feat(sim): panel kejadian PasarSim dengan webhook"
 
 ### Task 14: Riwayat dan pemanggilan tertunda [inti]
 
+> Diganti 24 Desember 2026, lihat `2026-12-24-recourse-9router.md`. `bangunRiwayat` sekarang mengembalikan `Pesan[]` berformat OpenAI tanpa opsi `gantiTandaTangan`, dan `PanggilanAlat.id` selalu berisi. Isi di bawah ini riwayat.
+
 **Files:**
 - Create: `src/inti/riwayat.ts`, `tests/inti/riwayat.test.ts`
 
@@ -2068,7 +2077,7 @@ git commit -m "feat(inti): riwayat percakapan dan pemanggilan tertunda"
 - Test: `tests/inti/alat-tersedia.test.ts`, `tests/agen/majukan-run.test.ts`
 
 **Interfaces:**
-- Consumes: `panggilanTertunda`, `bangunRiwayat`, `pertanyaanTerbuka` (Task 14), `KlienModel`, `GalatModel`, `GANTI_TANDA_TANGAN` (Task 10), `Lingkungan`, `tulisLangkah`, `akhiriRun` (Task 11), `tokoDemoUji`, `modelTiruan` (Task 11)
+- Consumes: `panggilanTertunda`, `bangunRiwayat`, `pertanyaanTerbuka` (Task 14), `KlienModel`, `GalatModel` (Task 10), `DeklarasiAlat` dari `@/bersama/pesan-model` (rencana 9router Task 1), `Lingkungan`, `tulisLangkah`, `akhiriRun` (Task 11), `tokoDemoUji`, `modelTiruan` (Task 11)
 - Produces:
 
 ```ts
@@ -2090,7 +2099,7 @@ export type HasilPelaksanaan =
 export type DefinisiAlat = { deskripsi: string; skema: z.ZodType;
                              jalankan(l: Lingkungan, k: KonteksRun, argumen: never, p: PanggilanAlat): Promise<HasilPelaksanaan> };
 export const KATALOG: Partial<Record<NamaAlat, DefinisiAlat>>;
-export function deklarasiAlat(nama: NamaAlat[]): FunctionDeclaration[];
+export function deklarasiAlat(nama: NamaAlat[]): DeklarasiAlat[];
 export const galatAlat: (kode: string, pesan: string) => HasilPelaksanaan;     // { jenis: 'dijawab', status_hasil: 'galat', hasil: { galat: { kode, pesan } } }
 
 // src/agen/pelaksana.ts
@@ -2175,9 +2184,9 @@ test('dua alat baca dalam satu giliran dijawab keduanya, dan teks pihak luar dip
   expect((hasil[1].hasil as { data: object[] }).data[0]).toHaveProperty('teks_pihak_luar');
 });
 
-test('giliran ketiga menerima riwayat yang berselang-seling', async () => {
+test('giliran ketiga menerima riwayat dengan satu pesan tool per pemanggilan', async () => {
   for (let i = 0; i < 3; i++) await majukanRun(l, runId, { anggaranMs: 0 });
-  expect(model.permintaan[2].riwayat.map((c) => c.role)).toEqual(['user', 'model', 'user', 'model', 'user']);
+  expect(model.permintaan[2].riwayat.map((c) => c.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'tool']);
 });
 
 test('argumen rusak dan alat tak dikenal dijawab galat tanpa menghentikan run', async () => {
@@ -2283,5 +2292,5 @@ Bukan bagian dari tugas kode, tetapi tenggatnya ada di minggu yang sama:
 - [ ] Kirim pertanyaan soal batas pemakaian AI ke panitia (draf di `docs/lomba/catatan-pemakaian-ai.md`).
 - [x] Wawancara 3 sampai 5 seller dan minta mereka menunjukkan halaman aturan klaim di Seller Centre (`docs/lomba/panduan-wawancara-seller.md`). Perbarui `dicek_pada` di tabel aturan paling lambat 15 Desember. Wawancara tidak terlaksana (#5): angka diambil dari halaman resmi publik, `dicek_pada` diisi 14 Desember, dan keterbatasannya di `docs/lomba/sintesis-wawancara.md`.
 - [x] Putuskan jenis kasus ketiga paling lambat 16 Desember. Diputuskan 16 Desember (#22): selisih berat dipotong tanpa pengganti.
-- [ ] Putuskan pengisian saldo Gemini setelah perkiraan biaya per kasus diketahui.
+- [ ] Putuskan pengisian saldo penyedia model setelah perkiraan biaya per kasus diketahui.
 - [ ] Selesaikan pendaftaran lomba sesuai `docs/lomba/daftar-periksa-pengumpulan.md`.

@@ -1,7 +1,7 @@
 # Recourse: Keputusan Teknis dan Struktur Proyek
 
 - Dokumen induk: `../2026-12-09-ide-a-rancangan.md` (selanjutnya disebut "rancangan")
-- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 7 diperbarui 13 Desember 2026, bagian 9 ditulis ulang 23 Desember 2026. Basis data diganti dari Neon ke Supabase pada 15 Desember 2026 (K-10).
+- Disusun: 9 Desember 2026, dengan bantuan AI (catat di `../lomba/catatan-pemakaian-ai.md`). Bagian 7 diperbarui 13 Desember 2026, bagian 9 ditulis ulang 23 Desember 2026. Basis data diganti dari Neon ke Supabase pada 15 Desember 2026 (K-10). Sambungan model diganti dari Gemini langsung ke 9router pada 24 Desember 2026 (K-06).
 - Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis dan belum ada perintah di dokumen ini yang dijalankan.
 - Tujuan: menutup sepuluh hal yang oleh rancangan bagian 15 diserahkan ke pembangun, supaya tiap anggota tim menulis kode di atas keputusan yang sama.
 
@@ -46,9 +46,9 @@ Keputusan tambahan yang muncul saat merinci:
 | Kode | Keputusan | Alasan satu kalimat |
 |---|---|---|
 | K-03 | Run dijeda bila dan hanya bila giliran model terakhir memuat pemanggilan alat yang belum dijawab | Satu aturan untuk semua jeda: izin, bukti, dan keputusan pasar |
-| K-04 | Mode pemanggilan fungsi `ANY`, kasus diakhiri oleh alat, bukan oleh teks | Loop tidak perlu menebak arti teks bebas dari model |
+| K-04 | Model wajib memanggil alat (`tool_choice: 'required'`, diperiksa lagi oleh klien), kasus diakhiri oleh alat, bukan oleh teks | Loop tidak perlu menebak arti teks bebas dari model |
 | K-05 | Webhook hanya isyarat. Keadaan selalu diambil ulang lewat API oleh satu fungsi `sinkronkanToko` | Kejadian ganda atau hilang tidak merusak data |
-| K-06 | Memakai `generateContent` dengan riwayat yang disimpan sendiri | Jejak dan putar ulang butuh riwayat mentah di basis data kita |
+| K-06 | Chat Completions lewat 9router, dengan riwayat yang disimpan sendiri | Jejak dan putar ulang butuh riwayat mentah di basis data kita |
 | K-08 | Cache Components Next.js dimatikan saat membuat proyek | Semua halaman bergantung pada cookie pengunjung |
 | K-09 | Hanya ada dua lingkungan: lokal dan produksi | PasarSim dipanggil lewat alamat publik, dan deployment pratinjau Vercel berpelindung |
 | K-10 | PostgreSQL di Supabase, bukan Neon | Ketua tim yang menyiapkan akunnya belum pernah memakai Neon, dan kode tidak perlu berubah |
@@ -73,7 +73,7 @@ Keputusan tambahan yang muncul saat merinci:
 
 ### K-02 Penyimpanan berkas bukti
 
-- **Masalah.** Foto paket dan foto dari pembeli harus bisa diunggah, ditampilkan, dan dikirim ke Gemini. Rancangan bagian 10 menjanjikan satu-satunya layanan luar adalah Gemini.
+- **Masalah.** Foto paket dan foto dari pembeli harus bisa diunggah, ditampilkan, dan dikirim ke model. Rancangan bagian 10 menjanjikan satu-satunya layanan luar adalah model, yang dipanggil lewat 9router.
 - **Pilihan.** (a) `bytea` di PostgreSQL. (b) Vercel Blob atau penyimpanan objek lain. (c) teks base64 di kolom `text`.
 - **Keputusan.** (a) untuk unggahan pengunjung, dibatasi 1 MB dan hanya JPEG, PNG, atau WebP. Foto bawaan toko demo tidak disalin per toko: barisnya menunjuk berkas statis di `public/contoh/`.
 - **Yang dikorbankan.** Video kemas tidak bisa diunggah. Jenis bukti `video_kemas` tetap ada di tabel aturan sebagai bukti pilihan, tetapi di demo hanya tampil sebagai kotak yang tidak tercentang.
@@ -82,18 +82,18 @@ Keputusan tambahan yang muncul saat merinci:
 
 ### K-03 Jeda run sama dengan pemanggilan alat yang belum dijawab
 
-- **Masalah.** Run bisa berhenti karena tiga hal: menunggu izin pemilik, menunggu bukti, dan menunggu keputusan pasar. Aturan Gemini [resmi]: semua `functionCall` dalam satu giliran model harus dijawab oleh `functionResponse` dalam satu giliran `user` berikutnya, dan `contents` tidak boleh berakhir dengan giliran `model`.
+- **Masalah.** Run bisa berhenti karena tiga hal: menunggu izin pemilik, menunggu bukti, dan menunggu keputusan pasar. Aturan format OpenAI [resmi, dibaca 24 Desember 2026]: setiap pemanggilan di `tool_calls` pesan asisten dijawab satu pesan `tool` dengan `tool_call_id` yang sama, sebelum percakapan dilanjutkan.
 - **Keputusan.** Alat yang menjeda tidak langsung dijawab. Jawabannya ditulis belakangan oleh pihak yang ditunggu: API keputusan (pemilik) atau sinkronisasi (pasar). Selama ada pemanggilan yang belum dijawab, model tidak dipanggil.
 - **Akibat baiknya.** Riwayat selalu berselang-seling dengan benar tanpa pesan sisipan. Tabel `langkah` hanya ditambah, tidak pernah diubah. Tiap jeda punya satu wujud di layar: kartu persetujuan, permintaan bukti, atau label "menunggu ekspedisi".
 - **Yang dikorbankan.** Dari sisi model, `ajukan_klaim` terlihat seperti alat yang lama sekali baru menjawab. Itu tidak masalah karena pemanggilan model bersifat tanpa keadaan.
 - Rinciannya ada di `04-spesifikasi-agen.md` bagian 3 dan 4.
 
-### K-04 Mode `ANY` dan alat penutup
+### K-04 Wajib memanggil alat dan alat penutup
 
-- **Masalah.** Dengan mode `AUTO`, model boleh menjawab dengan teks saja. Loop lalu harus menebak: itu tanda selesai, pertanyaan, atau menyerah?
-- **Keputusan.** `functionCallingConfig.mode = ANY` dengan `allowedFunctionNames` yang dihitung kode menurut jenis dan status kasus [resmi: kedua parameter ada]. Kasus hanya berakhir lewat alat yang prasyaratnya dicek kode: `selesaikan_kasus`, `tutup_kasus_tanpa_hasil`, atau `tanggapi_retur`.
+- **Masalah.** Dengan `tool_choice: 'auto'`, model boleh menjawab dengan teks saja. Loop lalu harus menebak: itu tanda selesai, pertanyaan, atau menyerah?
+- **Keputusan.** `tool_choice: 'required'`, dan `tools` hanya berisi alat yang diizinkan kode menurut jenis dan status kasus. 9router tidak meneruskan `tool_choice` ke semua penyedia, jadi klien memeriksa sendiri hasilnya: jawaban tanpa pemanggilan alat atau dengan alat di luar daftar menjadi `GalatModel` 502 yang bisa dicoba lagi. Kasus hanya berakhir lewat alat yang prasyaratnya dicek kode: `selesaikan_kasus`, `tutup_kasus_tanpa_hasil`, atau `tanggapi_retur`.
 - **Yang dikorbankan.** Model tidak bisa "berbicara" bebas. Teks untuk pemilik dibawa lewat argumen alat (`buat_rencana`, `susun_klaim`, `alasan` pada alat berpagar, `jawab_pemilik`). Ini sejalan dengan anti-tujuan "agen terlihat seperti chatbot".
-- **Tinjau ulang bila** uji model menunjukkan mode `ANY` membuat model sering memanggil alat yang tidak perlu. Gantinya `VALIDATED`.
+- **Tinjau ulang bila** uji model menunjukkan kewajiban ini membuat model sering memanggil alat yang tidak perlu, atau model terpilih terlalu sering menjawab dengan teks.
 
 ### K-05 Webhook tipis dan satu fungsi sinkronisasi
 
@@ -102,12 +102,24 @@ Keputusan tambahan yang muncul saat merinci:
 - **Syaratnya.** Semua langkah di dalamnya idempoten: kasus punya kunci unik `(toko_id, kunci_sumber)`, dan tiap transisi status memakai `UPDATE ... WHERE status = <status lama>`.
 - **Yang dikorbankan.** Tiap kejadian memicu beberapa panggilan HTTP dan kueri. Untuk 150 pesanan itu ringan.
 
-### K-06 `generateContent`, bukan Interactions API
+### K-06 Chat Completions lewat 9router
 
-- **Fakta** [resmi]: dokumentasi Gemini kini menganjurkan Interactions API untuk kode baru dan memberi label "legacy" pada `generateContent`, tetapi `generateContent` tetap didukung penuh.
-- **Keputusan.** Tetap `generateContent` lewat `@google/genai`, dengan `contents` yang kita bangun sendiri dari tabel `langkah`.
-- **Alasan.** Jejak, putar ulang tanpa LLM, dan jeda berhari-hari menuntut riwayat mentah ada di basis data kita. Contoh resmi untuk function calling, thought signature, dan keluaran terstruktur yang saya baca semuanya tersedia untuk `generateContent`.
-- **Tinjau ulang bila** uji model menemukan perilaku function calling yang tidak bisa diatasi, atau setelah lomba.
+- **Masalah.** Dion meminta pada 24 Desember 2026 supaya model bisa diganti lewat tiga masukan saja: URL API, kunci API, dan nama model. Sebelumnya kode memanggil Gemini langsung lewat SDK Google.
+- **Keputusan.** Semua panggilan model lewat [9router](https://github.com/decolua/9router), proxy yang dijalankan sendiri, dengan `fetch` ke `/v1/chat/completions` berformat OpenAI dan tanpa SDK. Riwayatnya tetap kita bangun sendiri dari tabel `langkah`.
+- **Alasan memakai format OpenAI.** Dibaca dari kode sumber 9router pada 24 Desember 2026, belum dicoba terhadap server yang berjalan [belum diuji]:
+
+| Temuan | Akibat bagi Recourse |
+|---|---|
+| Pintu format Gemini (`/v1beta/models/...`) hanya meneruskan teks. Alat, jawaban alat, foto, dan skema dibuang | SDK Google tidak bisa dipakai dengan mengganti alamatnya saja |
+| `stream` dianggap `true` bila tidak ditulis | Setiap permintaan menulis `stream: false` |
+| `tool_choice` dan `response_format` tidak diteruskan ke model Gemini. Untuk Claude, `response_format` diubah menjadi teks di prompt | Pemaksaan alat dan skema tidak bisa dipercaya. Klien memeriksa sendiri hasilnya |
+| RTK Token Saver menyala sejak awal dan memadatkan jawaban alat | Dimatikan per permintaan dengan header `X-9Router-Token-Saver: off` |
+| Tanda tangan pikiran Gemini dikelola 9router | Kode kita tidak menggantinya saat pindah model |
+
+- **Alasan riwayat disimpan sendiri.** Jejak, putar ulang tanpa LLM, dan jeda berhari-hari menuntut riwayat mentah ada di basis data kita.
+- **Yang dikorbankan.** Ada satu layanan lagi yang harus hidup. Vercel tidak bisa menjangkau `localhost`, jadi 9router untuk produksi butuh alamat https publik sampai penjurian selesai (rencana 9router Task 6).
+- **Jebakan saat memilih model.** Dokumentasi OpenAI menulis bahwa sebagian model barunya, misalnya GPT-6 Astra, tidak mendukung pemanggilan fungsi lewat Chat Completions [resmi, dibaca 24 Desember 2026].
+- **Tinjau ulang bila** uji model menemukan perilaku pemanggilan alat yang tidak bisa diatasi, atau setelah lomba.
 
 ### K-07 Identitas tanpa pustaka autentikasi
 
@@ -148,13 +160,13 @@ Keputusan tambahan yang muncul saat merinci:
 
 ## 4. Tech stack dan versi
 
-**Status: ditetapkan tim pada 13 Desember 2026**, sesudah membandingkan dengan Python, Go, dan Rust. Alasannya: waktu tunggu didominasi Gemini dan basis data, bukan bahasa, sedangkan satu bahasa dan satu deploy menghemat waktu empat minggu.
+**Status: ditetapkan tim pada 13 Desember 2026**, sesudah membandingkan dengan Python, Go, dan Rust. Alasannya: waktu tunggu didominasi model dan basis data, bukan bahasa, sedangkan satu bahasa dan satu deploy menghemat waktu empat minggu.
 
 Versi terbaru menurut dokumentasi dan registri npm per 9 Desember 2026 [resmi, belum dipasang]. Saat proyek dibuat, pasang versi terbaru lalu **kunci angka persisnya di `package.json` tanpa tanda `^`**, karena proposal mewajibkan daftar versi.
 
 | Lapisan | Pilihan | Versi per 9 Des 2026 | Catatan |
 |---|---|---|---|
-| Runtime | Node.js | 24 (minimal 22.12) | Vitest 5 butuh Node 22.12 ke atas, `@google/genai` 3.8 butuh Node 22 ke atas |
+| Runtime | Node.js | 24 (minimal 22.12) | Vitest 5 butuh Node 22.12 ke atas |
 | Bahasa | TypeScript, mode `strict` | ikut templat `create-next-app` | Zod 4 butuh TypeScript 5.5 ke atas |
 | Aplikasi | Next.js (App Router) | 16.5.1 | Ada rilis keamanan terjadwal 15 Desember 2026, naikkan patch saat itu |
 | UI | React | ikut templat | |
@@ -163,13 +175,13 @@ Versi terbaru menurut dokumentasi dan registri npm per 9 Desember 2026 [resmi, b
 | Basis data | PostgreSQL di Supabase | paket gratis | 500 MB per proyek, egress 5 GB, 2 proyek aktif, dijeda bila sepi seminggu. Lihat K-10 |
 | ORM | `drizzle-orm`, `drizzle-kit` | 0.45.4, 0.31.11 | Lihat K-01 |
 | Driver | `pg`, `@vercel/functions` | terbaru | |
-| LLM | Gemini lewat `@google/genai` | 3.8.0 | Lihat K-06 |
+| LLM | 9router, format OpenAI Chat Completions, dipanggil dengan `fetch` | [ISI: versi 9router dari hasil uji] | Tanpa pustaka tambahan. Lihat K-06 |
 | Validasi | Zod | 4.6.7 | Impor `import * as z from "zod"` |
 | Uji | Vitest, `vite-tsconfig-paths`, `@electric-sql/pglite` | 5.1.2, terbaru, 0.6.3 | Pasang juga `@types/node@24` |
 | Skrip | `tsx` | terbaru | Untuk skrip di folder `skrip/` |
 | Hosting | Vercel, paket Hobby | | Fluid compute aktif bawaan, batas fungsi 300 detik |
 
-**Model Gemini** [resmi]: ID diisi lewat variabel lingkungan. Kandidat utama `gemini-4-hydrogen` atau `gemini-3.8-flash`, cadangan `gemini-3.5-flash-lite`. Ketiganya mendukung function calling, masukan gambar, dan keluaran terstruktur. Pemilihan akhirnya lewat tugas uji model di fase 1. Catatan: sejak `gemini-3.6-flash` dan `gemini-3.5-flash-lite`, parameter `temperature`, `topP`, dan `topK` diabaikan, jadi jangan mengandalkannya untuk membuat jawaban seragam.
+**Model.** Nama model diisi lewat `LLM_MODEL` dan `LLM_MODEL_CADANGAN`, persis seperti yang tertulis di 9router. Syaratnya mendukung pemanggilan fungsi, masukan gambar, dan keluaran JSON. Model terpilih: [ISI: model dari hasil uji]. `temperature` dan `top_p` tidak dikirim, karena sebagian model mengabaikannya.
 
 **Perintah pembuatan proyek.** Susunan ini saya rangkai dari tabel flag resmi, tidak tercetak utuh di dokumentasi, dan belum dijalankan:
 
@@ -197,7 +209,7 @@ recourse/                           akar repo (dibuat oleh create-next-app)
       sim/api/v1/                   API seller PasarSim
       sim/panel/                    API panel PasarSim
     db/                             skema.ts, klien.ts, tipe.ts, aturan.ts
-    bersama/                        dipakai kedua sisi: aturan klaim, tanda tangan webhook, galat, format
+    bersama/                        dipakai kedua sisi: aturan klaim, tanda tangan webhook, galat, format, bentuk pesan model
     inti/                           logika Recourse yang murni, tanpa basis data dan tanpa jaringan
     agen/                           loop, pelaksana alat, alat, klien model, prompt
     layanan/                        sisi Recourse yang menyentuh basis data atau jaringan
@@ -233,9 +245,10 @@ Semua hanya ada di server. Repo hanya berisi `.env.example` tanpa nilai rahasia.
 |---|---|---|
 | `DATABASE_URL` | `postgresql://...pooler.supabase.com:6543/postgres?...` | Koneksi aplikasi, lewat *transaction pooler* |
 | `DATABASE_URL_UNPOOLED` | `postgresql://...pooler.supabase.com:5432/postgres?...` | Koneksi `drizzle-kit migrate`, lewat *session pooler* |
-| `GEMINI_API_KEY` | | Kunci Gemini API |
-| `GEMINI_MODEL_UTAMA` | `gemini-4-hydrogen` | Diputuskan di tugas uji model. Selama kosong, nilai contoh di kolom ini yang dipakai |
-| `GEMINI_MODEL_CADANGAN` | `gemini-3.5-flash-lite` | Dipakai bila model utama kena kuota atau galat |
+| `LLM_URL` | `http://localhost:20128/v1` | Alamat 9router, atau alamat lain berformat OpenAI. Boleh ditulis tanpa `/v1` atau lengkap sampai `/chat/completions`. Di Vercel harus alamat https publik |
+| `LLM_API_KEY` | | Kunci API yang dibuat di 9router khusus untuk Recourse |
+| `LLM_MODEL` | [ISI: model dari hasil uji] | Model utama. Selama kosong, kolom `run.model` berisi `belum-diisi` |
+| `LLM_MODEL_CADANGAN` | [ISI: model dari hasil uji] | Pilihan. Dipakai bila model utama kena kuota atau galat, sejak #23 |
 | `APP_URL` | `http://localhost:3000` | Alamat publik aplikasi, dipakai untuk `url_webhook` dan tautan |
 | `PASARSIM_URL` | `http://localhost:3000/sim/api/v1` | Alamat dasar API seller PasarSim. Kelak diganti alamat penghubung marketplace asli |
 | `PASARSIM_ADMIN_KEY` | acak 32 byte heks | Membuat, mereset, dan menghapus toko simulasi |
@@ -376,8 +389,8 @@ Daftar ini perlu dibaca tim sebelum menyetujui dokumen teknis.
 |---|---|---|---|
 | 1 | Bolehkah alat AI ikut menulis kode inti? **Terjawab 13 Des (#3):** boleh, asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3) | Menentukan siapa mengerjakan rencana. Sampai ada jawaban, tim menulis sendiri | Ketua tim, tanya panitia |
 | 2 | Berapa orang, bisa TypeScript atau tidak, berapa jam per minggu? **Terjawab 13 Des (#2):** empat orang, semua bisa TypeScript, tanpa pemilik jalur tetap (indeks bagian 5 nomor 3). Jam kerja fleksibel, tanpa jumlah jam tetap per minggu | Pembagian tugas tiap fase dan garis potong | Tim |
-| 3 | Bersediakah tim mengisi saldo Gemini sekitar US$5 sampai US$10? | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
-| 4 | Apakah model cadangan menerima thought signature dari model utama? | Cara pindah model di tengah run | Tugas uji model, fase 1 |
+| 3 | Bersediakah tim mengisi saldo di penyedia model yang dihubungkan ke 9router? Jumlahnya dihitung dari hasil uji model | Tanpa itu demo publik bergantung pada kuota gratis | Tim |
+| 4 | Apakah model cadangan bisa melanjutkan riwayat buatan model utama lewat 9router? | Cara pindah model di tengah run | Percobaan 4 di uji model (rencana 9router Task 5) |
 | 5 | Apakah aturan klaim di Seller Centre masih sama dengan artikel 2024? **Terjawab 14 Des (#5):** tidak. Angka diganti dengan halaman resmi publik Shopee dan TikTok Shop (`02-model-data.md` bagian 6.1). Seller Centre sendiri belum dicek. Tidak ada seller yang bisa diwawancarai, dan akun seller milik satu anggota tim belum dipakai untuk mengecek | Isi tabel `aturan_klaim` | Anggota yang mengambil issue #5, paling lambat 15 Desember |
 | 6 | Jenis kasus ketiga tetap selisih berat? **Terjawab 16 Des (#22):** tidak. Selisih berat dipotong tanpa pengganti, jadi Recourse hanya menangani paket hilang dan retur (rancangan bagian 6.1) | Fase 4 Task 1 tidak dikerjakan | Tim, dikunci 16 Desember |
 
@@ -392,12 +405,6 @@ Dibaca pada 9 Desember 2026. Halaman dokumentasi sering berubah, jadi buka ulang
 - Vercel, batas fungsi dan Fluid compute: https://vercel.com/docs/functions/limitations dan https://vercel.com/docs/fluid-compute
 - Drizzle, perbedaan v0 dan v1: https://orm.drizzle.team/docs/v0-v1-changes
 - Drizzle, PGlite: https://orm.drizzle.team/docs/connect-pglite
-- Gemini, daftar model: https://aistudio.google.com/docs/models
-- Gemini, function calling: https://aistudio.google.com/docs/function-calling
-- Gemini, thought signatures: https://aistudio.google.com/docs/thought-signatures
-- Gemini, keluaran terstruktur: https://aistudio.google.com/docs/structured-output
-- Gemini, galat API: https://aistudio.google.com/docs/api-errors
-- SDK `@google/genai`: https://github.com/googleapis/js-genai
 - Zod 4: https://zod.dev/
 - shadcn/ui untuk Next.js: https://ui.shadcn.com/docs/installation/next
 - Vitest: https://vitest.dev/guide/
@@ -412,6 +419,13 @@ Ditambahkan 15 Desember 2026 untuk K-10:
 - Supabase, mematikan Data API: https://supabase.com/docs/guides/api/securing-your-api
 - Supabase, region: https://supabase.com/docs/guides/platform/regions
 - Neon, paket dan batas (pembanding): https://neon.com/docs/introduction/plans
+
+Ditambahkan 24 Desember 2026 untuk K-06, menggantikan sumber Gemini:
+
+- 9router, kode sumber: https://github.com/decolua/9router
+- OpenAI, function calling: https://developers.openai.com/api/docs/guides/function-calling
+- OpenAI, Chat Completions: https://developers.openai.com/api/reference/resources/chat
+- OpenAI, model penalaran: https://developers.openai.com/api/docs/guides/reasoning
 
 Untuk bagian 9, diperbarui 23 Desember 2026:
 

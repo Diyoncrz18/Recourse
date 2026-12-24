@@ -3,7 +3,7 @@
 - Dokumen induk: `../2026-12-09-ide-a-rancangan.md` bagian 7
 - Dokumen saudara: `01-keputusan-teknis.md` (K-03, K-04, K-06), `02-model-data.md` (tabel `run`, `langkah`, `persetujuan`), `03-kontrak-api.md` (API keputusan)
 - Disusun: 9 Desember 2026, dengan bantuan AI
-- Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis, dan belum ada satu pun bagian yang diuji ke Gemini.
+- Status: **draf untuk ditinjau tim**. Belum ada kode yang ditulis, dan belum ada satu pun bagian yang diuji ke model sungguhan.
 
 Bagian ini adalah inti yang dinilai juri (kriteria agen berbobot 25%) dan yang akan ditanyakan saat final. Panitia mengizinkan AI ikut menulis kodenya asal dideklarasikan (rancangan bagian 14 nomor 8), dan tim tetap harus bisa menjelaskan tiap barisnya. Dokumen ini memberi keputusan dan tanda tangan fungsi, bukan isi fungsi.
 
@@ -15,7 +15,7 @@ Tanda **[belum diuji]** berarti hal itu baru terbukti setelah tugas uji model di
 |---|---|
 | Run | Satu kali pengerjaan sebuah kasus oleh agen. Satu baris di tabel `run` |
 | Giliran | Satu kali memanggil model. Giliran ke-n menghasilkan satu langkah berjenis `model` |
-| Pemanggilan | Satu `functionCall` di dalam sebuah giliran. Satu giliran bisa memuat beberapa |
+| Pemanggilan | Satu butir `tool_calls` di dalam sebuah giliran. Satu giliran bisa memuat beberapa |
 | Langkah | Satu baris di tabel `langkah`. Jenisnya `pengantar`, `model`, `hasil_alat`, atau `catatan` |
 | Alat biasa | Alat yang selalu langsung dijawab |
 | Alat berpagar | Lima alat yang mengubah keadaan di luar: `ajukan_klaim`, `terima_kompensasi_sebagian`, `tutup_kasus_tanpa_hasil`, `ajukan_banding`, `tanggapi_retur` |
@@ -26,24 +26,24 @@ Pembagian kerja yang tidak boleh bergeser: model memilih langkah dan menulis tek
 
 ## 2. Riwayat percakapan
 
-Riwayat yang dikirim ke model dibangun ulang dari tabel `langkah` setiap giliran. Tidak ada keadaan percakapan di sisi Gemini.
+Riwayat yang dikirim ke model dibangun ulang dari tabel `langkah` setiap giliran. Bentuknya pesan Chat Completions OpenAI (`src/bersama/pesan-model.ts`), dan tidak ada keadaan percakapan di sisi model.
 
 | Langkah | Menjadi |
 |---|---|
-| `pengantar` (giliran 0) | `Content` pertama berperan `user`, isinya teks pengantar kasus (bagian 9.2) |
-| `model` (giliran n) | `Content` berperan `model`, diambil utuh dari kolom `isi` tanpa diubah |
-| Semua `hasil_alat` giliran n | Satu `Content` berperan `user` berisi satu `functionResponse` per pemanggilan, urut `indeks_panggilan`, dengan `id` dan `name` yang sama persis dengan pemanggilannya |
+| `pengantar` (giliran 0) | Pesan `user` pertama, isinya teks pengantar kasus (bagian 9.2) |
+| `model` (giliran n) | Pesan `assistant`, diambil utuh dari kolom `isi` tanpa diubah |
+| Semua `hasil_alat` giliran n | Satu pesan `tool` per pemanggilan, urut `indeks_panggilan`. `tool_call_id`-nya diambil dari `tool_calls[indeks_panggilan].id` di pesan asisten giliran itu, dan isinya kolom `hasil` sebagai teks JSON |
 | `catatan` | Tidak dikirim ke model. Hanya untuk jejak |
 
-Aturan dari dokumentasi Gemini yang dipenuhi susunan ini: `Content` model dikirim balik utuh termasuk *thought signature*, semua jawaban alat sebuah giliran berada dalam satu giliran `user`, dan riwayat tidak pernah berakhir dengan giliran `model`.
+Aturan yang dipenuhi susunan ini: pesan asisten dikirim balik utuh termasuk kolom tambahan dari penyedianya (misalnya `reasoning_details`), setiap pemanggilan punya tepat satu jawaban, dan riwayat tidak pernah berakhir dengan pemanggilan yang belum dijawab. Prompt sistem tidak ikut disimpan, dan ditambahkan klien di depan riwayat.
 
 Fungsi murni di `src/inti/riwayat.ts`:
 
 ```ts
-type PanggilanAlat = { giliran: number; indeks: number; id: string | null; nama: string; argumen: unknown };
+type PanggilanAlat = { giliran: number; indeks: number; id: string; nama: string; argumen: unknown };
 
 function panggilanTertunda(langkah: LangkahRingkas[]): PanggilanAlat[];
-function bangunRiwayat(langkah: LangkahRingkas[], opsi?: { gantiTandaTangan?: boolean }): Content[];
+function bangunRiwayat(langkah: LangkahRingkas[]): Pesan[];
 function pertanyaanTerbuka(langkah: LangkahRingkas[]): string | null;
 function alatDitolakPemilik(langkah: LangkahRingkas[]): string[];
 ```
@@ -150,7 +150,7 @@ type Lingkungan = { db: Db; model: KlienModel; pasar: KlienPasar; sekarang: () =
       - Simpan jawabannya sebagai langkah `model`, naikkan `jumlah_giliran`, nolkan `galat_beruntun`.
    4. Proses tiap pemanggilan urut indeks:
       - Sudah ada jeda di giliran ini: jawab galat `SATU_JEDA_PER_GILIRAN`.
-      - Nama alat tidak termasuk yang diizinkan: jawab galat `ALAT_TIDAK_TERSEDIA`.
+      - Nama alat tidak termasuk yang diizinkan: jawab galat `ALAT_TIDAK_TERSEDIA`. Klien sudah menolaknya lebih dulu (bagian 11), jadi ini lapisan kedua.
       - Argumen gagal skema Zod alat itu: jawab galat `ARGUMEN_TIDAK_SAH` beserta masalahnya.
       - Selain itu serahkan ke `laksanakan` (bagian 6). Hasilnya salah satu dari tiga: dijawab, jeda, atau kasus selesai.
       - Kasus selesai: tulis jawabannya, tandai run `selesai` dengan `alasan_akhir`, jawab pemanggilan sisanya dengan galat `KASUS_SUDAH_SELESAI`.
@@ -161,7 +161,7 @@ type Lingkungan = { db: Db; model: KlienModel; pasar: KlienPasar; sekarang: () =
 
 | Keadaan | Tindakan |
 |---|---|
-| Status 408, 429, atau 5xx, atau jawaban tanpa pemanggilan alat | `galat_beruntun` naik satu. Bila run masih memakai model utama, `run.model` diganti ke model cadangan dan sebuah catatan ditulis. Lalu coba lagi di putaran berikutnya |
+| Status 408, 429, atau 5xx, termasuk jawaban yang tidak bisa dipakai (dicatat klien sebagai 502, bagian 11) | `galat_beruntun` naik satu. Bila run masih memakai model utama, `run.model` diganti ke model cadangan dan sebuah catatan ditulis. Lalu coba lagi di putaran berikutnya. Bila `LLM_MODEL_CADANGAN` kosong, run tetap memakai model utama |
 | `galat_beruntun` mencapai 3 | Run `gagal` dengan `GALAT_MODEL` |
 | Status 400, 401, 402, 403, 404 | Run langsung `gagal` dengan `GALAT_MODEL`. Mengulang tidak akan menolong |
 
@@ -219,7 +219,7 @@ Catatan argumen:
 
 Kode galat hasil alat: `ARGUMEN_TIDAK_SAH`, `ALAT_TIDAK_TERSEDIA`, `SATU_JEDA_PER_GILIRAN`, `KASUS_SUDAH_SELESAI`, `BUKAN_PESANAN_KASUS`, `RENCANA_SUDAH_ADA`, `DRAF_BELUM_ADA`, `TEKS_TIDAK_SAH`, `BUKTI_TIDAK_BISA_DIMINTA`, `PASAR_TIDAK_MENJAWAB`, `MODEL_TIDAK_MENJAWAB` (hanya `periksa_foto`, sejak fase 3), `ANGGARAN_HABIS` (hanya `periksa_foto`, sejak fase 4), ditambah tiga kode tolak dari gerbang (bagian 7).
 
-**Alat yang tersedia per tahap.** Daftar nama yang diizinkan dihitung kode setiap giliran dan dikirim sebagai `allowedFunctionNames`:
+**Alat yang tersedia per tahap.** Daftar nama yang diizinkan dihitung kode setiap giliran. Klien hanya mengirim deklarasi alat yang ada di daftar itu:
 
 ```ts
 // src/inti/alat-tersedia.ts
@@ -240,7 +240,7 @@ function alatTersedia(jenis: JenisKasus, status: StatusKasus,
 
 "Dasar" adalah `perbarui_rencana`, `ambil_detail_pesanan`, `ambil_pencairan`, `lacak_resi`, `ambil_aturan_klaim`, dan `hitung_tenggat`. Baris diperiksa dari atas, dan baris pertama yang cocok dipakai.
 
-Karena mode pemanggilan fungsi adalah `ANY`, model selalu memanggil minimal satu alat dari daftar itu. Giliran pertama pasti `buat_rencana`, sehingga pemecahan tugas selalu tercatat.
+Karena klien meminta `tool_choice: 'required'` dan menolak jawaban tanpa pemanggilan alat, setiap giliran yang tersimpan memuat minimal satu alat dari daftar itu. Giliran pertama pasti `buat_rencana`, sehingga pemecahan tugas selalu tercatat.
 
 **Pelaksana**
 
@@ -547,31 +547,38 @@ Untuk tiap jenis bukti wajib dan pilihan di aturan, `ada` benar bila minimal sat
 ```ts
 // src/agen/model.ts
 interface KlienModel {
-  giliran(p: { model: string; sistem: string; riwayat: Content[];
-               alat: FunctionDeclaration[]; alatDiizinkan: string[] }): Promise<{
-    isi: Content;
-    panggilan: { id: string | null; nama: string; argumen: unknown }[];
+  giliran(p: { model: string; sistem: string; riwayat: Pesan[];
+               alat: DeklarasiAlat[]; alatDiizinkan: string[] }): Promise<{
+    isi: PesanAsisten;
+    panggilan: { id: string; nama: string; argumen: unknown }[];
     meta: MetaLangkah;
   }>;
-  terstruktur<T>(p: { model: string; sistem: string; bagian: Part[]; skema: z.ZodType<T> }): Promise<T>;
+  terstruktur<T>(p: { model: string; sistem: string; bagian: BagianPesan[]; skema: z.ZodType<T> }): Promise<T>;
 }
 class GalatModel extends Error { status: number; bisaDicobaLagi: boolean }
-function buatKlienModel(kunciApi: string): KlienModel;
+type KonfigurasiModel = { url: string; kunci: string };
+function alamatObrolan(url: string): string;
+function buatKlienModel(k: KonfigurasiModel, ambil?: typeof fetch): KlienModel;   // bawaan: fetch global
 ```
 
-Keputusan pemakaian SDK `@google/genai`:
+Tipe `Pesan`, `PesanAsisten`, `BagianPesan`, dan `DeklarasiAlat` ada di `src/bersama/pesan-model.ts`.
 
-- `giliran` memanggil `ai.models.generateContent` dengan `config.systemInstruction`, `config.tools = [{ functionDeclarations }]`, dan `config.toolConfig.functionCallingConfig = { mode: 'ANY', allowedFunctionNames }`.
-- `isi` adalah `response.candidates[0].content`, disimpan utuh. Jangan menyusun ulang `parts`, karena *thought signature* ada di dalamnya.
-- `terstruktur` memakai `responseMimeType: 'application/json'` dan `responseJsonSchema: z.toJSONSchema(skema)`, lalu hasilnya di-parse dengan skema Zod yang sama.
-- Deklarasi alat dibuat dari skema Zod katalog lewat `z.toJSONSchema` dan diisikan ke `parametersJsonSchema` **[belum diuji]**. Bila SDK menolaknya, skema `parameters` ditulis tangan.
-- `temperature`, `topP`, dan `topK` tidak diisi karena diabaikan model yang dipakai.
-- Batas waktu 45 detik per panggilan **[belum diuji: nama opsi batas waktu di SDK]**.
-- SDK melempar `ApiError` dengan `status`. `bisaDicobaLagi` benar untuk 408, 429, dan 5xx.
+Keputusan pemakaian 9router (alasannya di `01-keputusan-teknis.md` K-06):
 
-**Pindah model di tengah run [belum diuji].** Model cadangan mungkin menolak *thought signature* buatan model utama dengan status 400. Tugas uji model di fase 1 memeriksanya. Bila ditolak, `majukanRun` memanggil `bangunRiwayat` dengan `gantiTandaTangan: true` setiap kali `run.model` berbeda dari `meta.model` sebuah langkah. Pilihan itu mengganti tanda tangan pada bagian `functionCall` dengan nilai resmi `"skip_thought_signature_validator"`.
+- **Alamat.** `alamatObrolan` menerima `LLM_URL` dengan atau tanpa `/v1`, garis miring di ujung, atau `/chat/completions`. Bila jalurnya kosong, `/v1` ditambahkan. Alamat yang tidak diawali `http://` atau `https://` ditolak saat klien dibuat.
+- **Setiap permintaan** menulis `stream: false` dan header `X-9Router-Token-Saver: off`. Batas waktunya 45 detik, tanpa pengulangan di dalam klien. Pengalihan alamat tidak diikuti (`redirect: 'manual'`) dan tampil sebagai statusnya, supaya kunci tidak terkirim ke tempat lain. `redirect: 'error'` tidak dipakai, karena di Node 24.12 batas waktunya bisa tidak menghentikan jawaban yang macet di tengah badan.
+- **`giliran`** mengirim prompt sistem sebagai pesan pertama, `tool_choice: 'required'`, dan hanya deklarasi alat yang ada di `alatDiizinkan`. Jawaban tanpa pemanggilan alat, dengan alat di luar daftar, atau dengan `arguments` yang terpotong menjadi `GalatModel` 502.
+- **`isi`** adalah `choices[0].message`, disimpan utuh bersama kolom yang tidak kita kenal. Yang dilengkapi klien hanya dua: `id` pemanggilan yang kosong, karena jawaban alat dipasangkan lewat id itu, dan `arguments` yang kosong menjadi `{}`, karena 9router meneruskannya ke Claude sebagai teks kosong.
+- **`terstruktur`** mengirim skema dari `z.toJSONSchema` dua kali: di `response_format` dan di ujung prompt sistem, sesudah kalimat `PERINTAH_JSON` di `src/agen/prompt.ts`. Pagar ` ```json ` di jawaban dibuang, lalu hasilnya diperiksa dengan skema Zod yang sama. Foto dikirim sebagai `image_url` berisi URL `data:`.
+- **Deklarasi alat** dibuat dari skema Zod katalog lewat `z.toJSONSchema` dan diisikan ke `function.parameters` **[belum diuji]**.
+- **`GalatModel`** membawa status HTTP dari server. `bisaDicobaLagi` benar untuk 408, 429, dan 5xx. Jaringan putus dan batas waktu dicatat sebagai 503. Jawaban yang tidak bisa dipakai dicatat sebagai 502.
+- **Kunci API** dihapus dari `cause` galat, dan isi jawaban server yang ikut dicatat paling banyak 300 karakter.
+- **`meta`** mengambil `prompt_tokens` dan `completion_tokens` dari `usage`. Token pikiran ditagih sebagai token keluar, tetapi untuk model Gemini 9router menjumlahkannya ke `prompt_tokens` dan mencatatnya di `completion_tokens_details.reasoning_tokens` (dibaca dari `open-sse/handlers/chatCore/nonStreamingHandler.js`, 24 Desember 2026) **[belum diuji]**. Jadi `token_keluar` model Gemini lebih kecil dari yang ditagih.
+- **`temperature` dan `top_p`** tidak dikirim, karena sebagian model mengabaikannya.
 
-**Data ke Google.** Yang dikirim ke Gemini hanya data toko simulasi dan foto contoh. Pada paket gratis Gemini, data dipakai Google untuk memperbaiki produk. Itu satu alasan lagi kenapa demo hanya memakai data sintetis.
+**Pindah model di tengah run [belum diuji].** Riwayat yang sama dikirim ke model cadangan tanpa diubah, karena 9router yang menyesuaikannya dengan tiap penyedia. Percobaan 4 di `skrip/uji-model.ts` memeriksanya.
+
+**Data ke penyedia model.** Yang dikirim hanya data toko simulasi dan foto contoh. Data itu melewati 9router, lalu penyedia yang dipilih di sana. Sebagian penyedia memakai data paket gratis untuk memperbaiki produknya, dan itu satu alasan lagi kenapa demo hanya memakai data sintetis.
 
 ## 12. Sinkronisasi
 
@@ -636,7 +643,7 @@ Penghemat biaya yang paling besar bukan pagar, melainkan pemompa: run hanya dima
 
 ## 15. Uji mutu dan tolok ukur
 
-Uji otomatis melekat pada tiap tugas di rencana per fase dan tidak pernah memanggil Gemini. Uji mutu di bawah ini memanggil Gemini sungguhan, dijalankan dengan tangan lewat skrip, dan hasilnya dicatat untuk proposal.
+Uji otomatis melekat pada tiap tugas di rencana per fase dan tidak pernah memanggil model. Uji mutu di bawah ini memanggil model sungguhan lewat 9router, dijalankan dengan tangan lewat skrip, dan hasilnya dicatat untuk proposal.
 
 **`skrip/eval-kasus.ts`: sepuluh kasus ujung ke ujung.** Tiap kasus memakai toko baru dan jawaban pemilik yang sudah ditulis di skrip.
 
@@ -663,7 +670,7 @@ Daftar centang tiap kasus, semuanya diperiksa kode dari basis data:
 
 **`skrip/eval-mandat.ts`: lima belas kalimat** di bagian 8.4. Keluarannya jumlah benar dan daftar yang salah.
 
-**`skrip/uji-model.ts` (fase 1).** Membandingkan kandidat model pada empat hal: pemanggilan fungsi dengan mode `ANY`, masukan gambar, keluaran terstruktur, dan pindah model di tengah riwayat. Juga mencatat lama dan jumlah token per giliran untuk menghitung biaya per kasus.
+**`skrip/uji-model.ts` (fase 1).** Membandingkan kandidat model pada empat hal: pemanggilan fungsi, masukan gambar, keluaran terstruktur, dan pindah model di tengah riwayat (hanya bila kandidatnya dua atau lebih). Kandidatnya argumen perintah, atau `LLM_MODEL` dan `LLM_MODEL_CADANGAN`. Jawaban 429 dihitung di kolom `kena_batas`, bukan sebagai kegagalan model. Juga mencatat lama dan jumlah token per giliran untuk menghitung biaya per kasus.
 
 **`skrip/cek-kesehatan.ts` (fase 4).** Menjalankan skenario nomor 1 terhadap alamat produksi. Dijalankan sebelum merekam video dan sebelum final.
 

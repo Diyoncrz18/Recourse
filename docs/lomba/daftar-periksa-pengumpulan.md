@@ -111,7 +111,7 @@ Berkas yang tidak sesuai format dikurangi 5 poin. Video di luar rentang durasi d
 - [ ] "Coba demo" bekerja tanpa login dari jendela penyamaran.
 - [ ] Dua kode akses akun tetap bekerja dan tertulis di README serta di formulir pengumpulan.
 - [ ] Reset demo mengembalikan papan ke Rp947.000 ditemukan.
-- [ ] Saldo Gemini cukup untuk masa seleksi dan voting. Batas harian di variabel lingkungan sudah dipasang.
+- [ ] Saldo penyedia model cukup untuk masa seleksi dan voting, dan 9router hidup di alamat https publik sampai penjurian selesai. Batas harian di variabel lingkungan sudah dipasang.
 - [ ] `/putar-ulang` tampil.
 - [ ] Label "SIMULASI, bukan marketplace sungguhan" terlihat di PasarSim.
 - [ ] Paket hosting dan basis data tidak akan kedaluwarsa sebelum 20 Januari.
@@ -137,7 +137,7 @@ Sesudah batas pengumpulan, kode, arsitektur, dan fitur inti tidak boleh diubah.
 | Reset dan penambahan akun demo berdata *dummy* | |
 | Merekam video cadangan | |
 
-- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo Gemini. Bagi giliran antar anggota. Jangan dilewati: pengecekan ini juga menjaga proyek Supabase gratis supaya tidak dijeda karena sepi (`docs/recourse/01-keputusan-teknis.md` K-10).
+- [ ] Tiap pagi selama 7 sampai 19 Januari: buka alamat produksi, jalankan `cek-kesehatan`, cek saldo penyedia model, dan pastikan 9router masih menjawab. Bagi giliran antar anggota. Jangan dilewati: pengecekan ini juga menjaga proyek Supabase gratis supaya tidak dijeda karena sepi (`docs/recourse/01-keputusan-teknis.md` K-10).
 - [ ] Bila basis data Supabase terlanjur dijeda, pemilik akun membuka dashboard dan menekan **Resume project**, lalu jalankan `cek-kesehatan` lagi.
 - [ ] Bila ragu apakah suatu tindakan termasuk perawatan, tanya panitia dulu.
 

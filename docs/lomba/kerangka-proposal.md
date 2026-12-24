@@ -94,7 +94,7 @@ Bahan: rancangan bagian 6.2, 7, 8, 9. Rincian: `01-keputusan-teknis.md` bagian 3
 Empat hal yang diwajibkan guidebook, masing-masing satu subbagian:
 
 **D.1 Arsitektur sistem** (kira-kira 0,75 halaman, termasuk diagram)
-- Diagram arsitektur: peramban, aplikasi Next.js (sisi Recourse dan sisi PasarSim dengan batas modul), basis data Postgres, Gemini API. Gambar ulang dari gambar alur yang sudah ada, disederhanakan supaya terbaca di setengah halaman.
+- Diagram arsitektur: peramban, aplikasi Next.js (sisi Recourse dan sisi PasarSim dengan batas modul), basis data Postgres, 9router, dan penyedia modelnya. Gambar ulang dari gambar alur yang sudah ada, disederhanakan supaya terbaca di setengah halaman.
 - Dua kalimat tentang batas modul: Recourse hanya berbicara ke PasarSim lewat API seller dan webhook, sehingga menggantinya dengan API marketplace asli tidak mengubah agen.
 
 **D.2 Alur pengguna dan agen** (kira-kira 1 halaman, termasuk diagram)
@@ -197,7 +197,7 @@ Draf entri. Judul di bawah ini ringkasan, bukan judul asli: **ganti dengan judul
     Tersedia: https://sellercentral.amazon.com/gp/help/external/G200213130
 [10] Jurnal, "[judul persis: rekonsiliasi pencairan dana marketplace]." Diakses: [tanggal]. [Daring].
      Tersedia: https://www.jurnal.id/id/blog/rekonsiliasi-pencairan-dana-marketplace/
-[11] Google, "Function calling," Gemini API. Diakses: [tanggal]. [Daring]. Tersedia: https://aistudio.google.com/docs/function-calling
+[11] OpenAI, "Function calling," OpenAI API. Diakses: [tanggal]. [Daring]. Tersedia: https://developers.openai.com/api/docs/guides/function-calling
 ```
 
 Catatan per entri:

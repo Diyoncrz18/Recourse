@@ -254,7 +254,7 @@ Catatan jujur: tidak ada pemeriksaan terjadwal. Di simulasi waktu hanya maju lew
 | `ambil_aturan_klaim(jasa_kirim, jenis)` | tabel aturan internal, tiap baris punya sumber dan tanggal | biasa |
 | `hitung_tenggat`, `hitung_nilai_klaim` | kode sendiri, deterministik | biasa |
 | `cari_bukti(pesanan)` | pustaka bukti milik seller | biasa |
-| `periksa_foto(berkas, pertanyaan)` | Gemini, masukan gambar | biasa |
+| `periksa_foto(berkas, pertanyaan)` | Model, masukan gambar | biasa |
 | `minta_bukti(daftar, alasan)` | internal | menjeda run |
 | `susun_klaim` | internal | biasa |
 | `cek_status_klaim` | API pasar simulasi | biasa |
@@ -384,7 +384,7 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
                 +-------------- PostgreSQL --------+
                 |   (tabel aplikasi dan tabel sim_ terpisah)
                 v
-           Gemini API (LLM dan gambar)
+           9router, lalu penyedia model (LLM dan gambar)
 ```
 
 **Tech stack** [asumsi, lihat bagian 14]
@@ -394,14 +394,14 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
 | Bahasa | TypeScript | Satu bahasa untuk UI, API, agen, dan simulator |
 | Aplikasi | Next.js (App Router), React, Tailwind CSS | Satu repo, satu deploy |
 | Basis data | PostgreSQL di Supabase | Ada paket gratis. Batas dan alasannya di `recourse/01-keputusan-teknis.md` K-10 |
-| LLM | Gemini API lewat SDK resmi `@google/genai` | Function calling dan masukan gambar, selaras dengan penyelenggara |
+| LLM | 9router dengan format OpenAI Chat Completions, tanpa SDK (diganti 24 Desember 2026) | Function calling dan masukan gambar. Model bisa diganti lewat URL, kunci API, dan nama model saja (`recourse/01-keputusan-teknis.md` K-06) |
 | Validasi | Zod | Skema alat, mandat, dan webhook |
 | Uji | Vitest | Ringan |
 | Hosting | Vercel | Disebut di guidebook |
 
 Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal mewajibkan daftar versi.
 
-**Model.** ID model diisi lewat variabel lingkungan, kandidatnya `gemini-3.8-flash` atau `gemini-4-hydrogen` sebagai utama dan `gemini-3.5-flash-lite` sebagai cadangan menurut dokumentasi Google per 9 Desember 2026. Pemilihan akhirnya lewat uji pada kasus benih di minggu pertama.
+**Model.** Nama model diisi lewat variabel lingkungan, persis seperti yang tertulis di 9router. Model terpilih: [ISI: model dari hasil uji]. Pemilihannya lewat uji pada kasus benih di minggu pertama.
 
 **Tabel utama aplikasi:** `toko`, `kasus`, `run`, `langkah`, `persetujuan`, `mandat`, `catatan_aksi`, `aturan_klaim`, `bukti`.
 **Tabel simulator:** `sim_toko`, `sim_pesanan`, `sim_pencairan`, `sim_pelacakan`, `sim_retur`, `sim_klaim`, `sim_jam`.
@@ -409,7 +409,7 @@ Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal
 ## 10. Keandalan, biaya, dan keamanan
 
 **Keandalan**
-- Satu-satunya layanan luar adalah Gemini. Bila model utama kena batas kuota atau galat, pindah ke model cadangan.
+- Satu-satunya layanan luar adalah model, yang dipanggil lewat 9router. 9router dijalankan sendiri, dan untuk produksi harus punya alamat https publik. Bila model utama kena batas kuota atau galat, pindah ke model cadangan.
 - Data benih dibuat oleh skrip dengan angka acak yang dikunci, sehingga demo selalu sama.
 - Tombol "reset demo" mengembalikan toko, kasus, mandat, dan jam simulasi ke keadaan awal.
 - Skrip cek kesehatan menjalankan satu kasus ujung ke ujung. Dijalankan sebelum merekam video dan sebelum final.
@@ -417,10 +417,10 @@ Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal
 **Biaya**
 - Detektor tidak memakai LLM, jadi ribuan pesanan tidak menambah biaya.
 - Satu kasus butuh kira-kira 8 s.d. 12 panggilan LLM. Perkiraan kasar saya 2 s.d. 3 sen dolar per kasus dengan model flash-lite.
-- Kuota gratis Gemini tidak cukup untuk demo publik dan datanya dipakai Google untuk memperbaiki produk. Saran: aktifkan tagihan (Tier 1, isi saldo minimal US$5). US$10 cukup untuk kira-kira 300 s.d. 400 kasus.
+- Kuota gratis tidak cukup untuk demo publik, dan sebagian penyedia memakai datanya untuk memperbaiki produk. Saran: isi saldo berbayar. Perkiraan 9 Desember 2026 dihitung untuk Gemini flash-lite: US$10 cukup untuk kira-kira 300 s.d. 400 kasus. Angka ini dan biaya per kasus di atas dihitung ulang sesudah model dipilih lewat uji model.
 - Pagar biaya: batas kasus per pengunjung per hari, batas anggaran harian global, dan batas langkah per run.
 - Bila anggaran harian habis, pengunjung tetap bisa menonton putar ulang sebuah kasus asli.
-- Akun Gemini, Vercel, dan Supabase dibuat atas nama anggota tim.
+- Akun penyedia model, Vercel, dan Supabase dibuat atas nama anggota tim.
 - **Bila tim tidak mau membayar:** jawaban LLM direkam sekali lalu dipakai ulang selama pengembangan, dan halaman publik hanya menampilkan putar ulang. Demo langsung untuk juri tetap memakai kuota gratis dan berisiko gagal.
 
 **Akses publik dan voting**
@@ -518,7 +518,7 @@ Demo ini memperlihatkan tiga hal dalam satu take: agen bekerja sendiri di dalam 
 | 1 | Tim bisa TypeScript, jadi pakai Next.js | Bagian 9 saja. Alternatif: FastAPI dan React |
 | 2 | Marketplace disimulasikan, tidak ada sambungan ke API asli | Bila ada anggota yang sudah punya akses mitra Shopee atau TikTok Shop, sebagian alat bisa memakai data asli |
 | 3 | Hanya paket hilang dan retur. Jenis ketiga (selisih berat) dipotong pada 16 Desember (#22) | Bila selisih berat dibangun sesudah lomba, angka aturannya diganti dulu dengan yang resmi (`recourse/02-model-data.md` bagian 6.1) |
-| 4 | Tim bersedia keluar sekitar US$5 s.d. 10 untuk Gemini berbayar | Tanpa ini, demo publik berisiko mati karena kuota |
+| 4 | Tim bersedia mengisi saldo penyedia model. Perkiraan awal US$5 s.d. 10 dihitung untuk Gemini, dan dihitung ulang sesudah uji model | Tanpa ini, demo publik berisiko mati karena kuota |
 | 5 | PasarSim satu deploy dengan aplikasi utama | Bisa dipisah menjadi dua deploy bila ingin terlihat lebih mandiri, dengan tambahan kerja |
 | 6 | Antarmuka berbahasa Indonesia | Guidebook tidak mengatur bahasa UI |
 | 7 | Nama kerja "PasarSim". Nama produk sudah ditetapkan: Recourse | Hanya nama |
