@@ -13,6 +13,8 @@ test('model utama dibaca dari LLM_MODEL, dan ditandai belum-diisi selama kosong'
   expect(modelUtama()).toBe('belum-diisi');
   vi.stubEnv('LLM_MODEL', 'gc/model-uji');
   expect(modelUtama()).toBe('gc/model-uji');
+  vi.stubEnv('LLM_MODEL', ' gc/model-uji\n');
+  expect(modelUtama()).toBe('gc/model-uji');
 });
 
 test('lingkungan bisa dibuat tanpa variabel model, dan model baru menuntutnya saat dipakai', () => {

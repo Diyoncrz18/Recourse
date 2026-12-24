@@ -28,7 +28,7 @@ export const rahasiaWebhook = () => process.env.WEBHOOK_SECRET ?? '';
 export const produksi = () => process.env.NODE_ENV === 'production';
 
 // Penanda di kolom run.model selama LLM_MODEL kosong. Papan tetap bisa dibuka tanpa model.
-export const modelUtama = () => process.env.LLM_MODEL || 'belum-diisi';
+export const modelUtama = () => process.env.LLM_MODEL?.trim() || 'belum-diisi';
 
 export type Lingkungan = { db: Db; pasar: KlienPasar; model: KlienModel; sekarang: () => Date };
 
