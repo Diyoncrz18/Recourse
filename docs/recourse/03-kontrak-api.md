@@ -485,7 +485,7 @@ Bila langkah 4 sampai 6 gagal, toko simulasi dari langkah 3 dihapus lagi supaya 
 | `RUN_MASIH_HIDUP`, `KASUS_SUDAH_SELESAI`, `MENUNGGU_PASAR` | 409 | Recourse | "Jalankan ulang" tidak berlaku |
 | `KLAIM_SUDAH_DIPUTUSKAN` | 409 | Recourse, PasarSim | Klaim tidak lagi `menunggu` |
 | `PASAR_TIDAK_MENJAWAB` | 502 | Recourse | PasarSim gagal dihubungi atau menjawab galat server |
-| `MODEL_TIDAK_MENJAWAB` | 502 | Recourse | Gemini gagal dihubungi di luar loop agen |
+| `MODEL_TIDAK_MENJAWAB` | 502 | Recourse | Model gagal dihubungi di luar loop agen |
 | `TANDA_TANGAN_SALAH` | 401 | Recourse | Tanda tangan webhook tidak cocok |
 | `KUNCI_SALAH`, `KUNCI_ADMIN_SALAH` | 401 | PasarSim | Kunci API atau kunci admin salah |
 | `PESANAN_TIDAK_DITEMUKAN` | 404 | PasarSim, Recourse | Nomor pesanan bukan milik toko |

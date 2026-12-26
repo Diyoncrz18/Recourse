@@ -2,10 +2,11 @@ import { expect, test } from 'vitest';
 import { alatDitolakPemilik, bangunRiwayat, panggilanTertunda, pertanyaanTerbuka, type LangkahRingkas } from '@/inti/riwayat';
 
 const dasar = { isi: null, indeks_panggilan: null, id_panggilan: null, nama_alat: null, hasil: null, status_hasil: null, meta: null };
-const pengantar: LangkahRingkas = { ...dasar, nomor: 1, jenis: 'pengantar', giliran: 0, isi: { role: 'user', parts: [{ text: 'KASUS' }] } };
-const model1: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, meta: { model: 'utama' }, isi: { role: 'model', parts: [
-  { functionCall: { id: 'a', name: 'ambil_detail_pesanan', args: { nomor_pesanan: 'A1128' } }, thoughtSignature: 'ttd-1' },
-  { functionCall: { id: 'b', name: 'lacak_resi', args: { nomor_pesanan: 'A1128' } } }] } };
+const panggil = (id: string, name: string, args: unknown) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
+const pengantar: LangkahRingkas = { ...dasar, nomor: 1, jenis: 'pengantar', giliran: 0, isi: { role: 'user', content: 'KASUS' } };
+const model1: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, meta: { model: 'utama' }, isi: {
+  role: 'assistant', content: null, reasoning_details: [{ id: 'r1' }],
+  tool_calls: [panggil('a', 'ambil_detail_pesanan', { nomor_pesanan: 'A1128' }), panggil('b', 'lacak_resi', { nomor_pesanan: 'A1128' })] } };
 const jawab = (nomor: number, giliran: number, indeks: number, id: string, nama: string, hasil: Record<string, unknown>, status = 'ok'): LangkahRingkas =>
   ({ ...dasar, nomor, jenis: 'hasil_alat', giliran, indeks_panggilan: indeks, id_panggilan: id, nama_alat: nama, hasil, status_hasil: status as never });
 
@@ -23,22 +24,29 @@ test('hanya pengantar: tidak ada yang tertunda', () => {
   expect(panggilanTertunda([pengantar])).toEqual([]);
 });
 
-test('riwayat berselang-seling, dan jawaban satu giliran digabung dalam satu Content', () => {
+test('riwayat: pesan asisten dikirim balik utuh, dan tiap jawaban alat menjadi satu pesan urut indeks', () => {
   const r = bangunRiwayat([pengantar, model1, jawab(4, 1, 1, 'b', 'lacak_resi', { y: 2 }), jawab(3, 1, 0, 'a', 'ambil_detail_pesanan', { x: 1 })]);
-  expect(r).toEqual([pengantar.isi, model1.isi, { role: 'user', parts: [
-    { functionResponse: { id: 'a', name: 'ambil_detail_pesanan', response: { x: 1 } } },
-    { functionResponse: { id: 'b', name: 'lacak_resi', response: { y: 2 } } }] }]);
+  expect(r).toEqual([pengantar.isi, model1.isi,
+    { role: 'tool', tool_call_id: 'a', content: '{"x":1}' },
+    { role: 'tool', tool_call_id: 'b', content: '{"y":2}' }]);
 });
 
-test('dua giliran: jawaban dipasangkan per giliran, dan indeks hanya menghitung functionCall', () => {
-  const model2: LangkahRingkas = { ...dasar, nomor: 5, jenis: 'model', giliran: 2, isi: { role: 'model', parts: [
-    { text: 'Cek pencairan dulu.' }, { functionCall: { id: 'c', name: 'ambil_pencairan', args: {} } }] } };
+test('dua giliran: jawaban dipasangkan per giliran, dan teks asisten tidak dihitung sebagai pemanggilan', () => {
+  const model2: LangkahRingkas = { ...dasar, nomor: 5, jenis: 'model', giliran: 2, isi: {
+    role: 'assistant', content: 'Cek pencairan dulu.', tool_calls: [panggil('c', 'ambil_pencairan', {})] } };
   const giliran1 = [jawab(3, 1, 0, 'a', 'ambil_detail_pesanan', { x: 1 }), jawab(4, 1, 1, 'b', 'lacak_resi', { y: 2 })];
   expect(panggilanTertunda([model2, ...giliran1, model1, pengantar])).toEqual(
     [{ giliran: 2, indeks: 0, id: 'c', nama: 'ambil_pencairan', argumen: {} }]);
   const r = bangunRiwayat([jawab(6, 2, 0, 'c', 'ambil_pencairan', { z: 3 }), model2, ...giliran1, model1, pengantar]);
-  expect(r.map((k) => k.role)).toEqual(['user', 'model', 'user', 'model', 'user']);
-  expect(r[4]).toEqual({ role: 'user', parts: [{ functionResponse: { id: 'c', name: 'ambil_pencairan', response: { z: 3 } } }] });
+  expect(r.map((p) => p.role)).toEqual(['user', 'assistant', 'tool', 'tool', 'assistant', 'tool']);
+  expect(r[5]).toEqual({ role: 'tool', tool_call_id: 'c', content: '{"z":3}' });
+});
+
+test('id jawaban diambil dari pesan asisten, dan jawaban tanpa hasil menjadi objek kosong', () => {
+  const giliran1 = [jawab(3, 1, 0, 'lain', 'ambil_detail_pesanan', { x: 1 }), { ...jawab(4, 1, 1, 'b', 'lacak_resi', {}), hasil: null }];
+  expect(bangunRiwayat([pengantar, model1, ...giliran1]).slice(2)).toEqual([
+    { role: 'tool', tool_call_id: 'a', content: '{"x":1}' },
+    { role: 'tool', tool_call_id: 'b', content: '{}' }]);
 });
 
 test('catatan tidak masuk riwayat', () => {
@@ -48,14 +56,6 @@ test('catatan tidak masuk riwayat', () => {
 
 test('membangun riwayat saat masih ada yang tertunda melempar galat', () => {
   expect(() => bangunRiwayat([pengantar, model1])).toThrow();
-});
-
-test('gantiTandaTangan mengganti tanda tangan pada functionCall tanpa mengubah langkah aslinya', () => {
-  const lengkap = [pengantar, model1, jawab(3, 1, 0, 'a', 'x', {}), jawab(4, 1, 1, 'b', 'y', {})];
-  const r = bangunRiwayat(lengkap, { gantiTandaTangan: true });
-  expect((r[1].parts![0] as { thoughtSignature: string }).thoughtSignature).toBe('skip_thought_signature_validator');
-  expect(r[1].parts![1]).not.toHaveProperty('thoughtSignature');
-  expect((model1.isi as { parts: { thoughtSignature: string }[] }).parts[0].thoughtSignature).toBe('ttd-1');
 });
 
 test('pertanyaan pemilik terbuka sampai dijawab dengan jawab_pemilik', () => {
@@ -72,13 +72,4 @@ test('alat yang pernah ditolak pemilik tercatat', () => {
   expect(alatDitolakPemilik([pengantar])).toEqual([]);
   const lain = jawab(4, 1, 1, 'b', 'lacak_resi', { ok: true });
   expect(alatDitolakPemilik([pengantar, tolak, lain, { ...tolak, nomor: 6, giliran: 2 }])).toEqual(['ajukan_klaim']);
-});
-
-test('pemanggilan tanpa id: tertunda dengan id null, dan jawabannya tanpa id', () => {
-  const tanpaId: LangkahRingkas = { ...dasar, nomor: 2, jenis: 'model', giliran: 1, isi: { role: 'model', parts: [
-    { functionCall: { name: 'lacak_resi', args: {} } }] } };
-  expect(panggilanTertunda([pengantar, tanpaId])[0].id).toBeNull();
-  const hasil: LangkahRingkas = { ...jawab(3, 1, 0, 'x', 'lacak_resi', { y: 2 }), id_panggilan: null };
-  expect(bangunRiwayat([pengantar, tanpaId, hasil])[2]).toEqual(
-    { role: 'user', parts: [{ functionResponse: { name: 'lacak_resi', response: { y: 2 } } }] });
 });

@@ -162,7 +162,7 @@ Rinciannya di `04-spesifikasi-agen.md`. Yang paling sering terlewat saat menulis
 - **Satu alat satu berkas** di `src/agen/alat/`, didaftarkan di `KATALOG` (`src/agen/katalog-alat.ts`) bersama skema Zod argumennya.
 - **Lima alat berpagar** (`ajukan_klaim`, `terima_kompensasi_sebagian`, `tutup_kasus_tanpa_hasil`, `ajukan_banding`, `tanggapi_retur`) selalu dijalankan lewat gerbang. Hanya keputusan gerbang yang membuka jalan ke PasarSim.
 - **Prompt hanya di `src/agen/prompt.ts`.**
-- **Uji tidak pernah memanggil Gemini.** Uji memakai `tests/bantuan/model-tiruan.ts`. Pemanggilan model sungguhan hanya di skrip `skrip/eval-*.ts`.
+- **Uji tidak pernah memanggil model.** Uji memakai `tests/bantuan/model-tiruan.ts`. Pemanggilan model sungguhan hanya di skrip `skrip/uji-model.ts` dan `skrip/eval-*.ts`.
 
 ## 11. Keamanan
 

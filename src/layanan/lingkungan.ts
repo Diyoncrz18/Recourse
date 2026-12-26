@@ -6,10 +6,14 @@ import { buatKlienPasar } from '@/layanan/pasar-klien';
 import type { KlienPasar } from '@/layanan/pasar-klien';
 
 // Baca konfigurasi saat dipakai agar build dan uji tidak memerlukan rahasia produksi.
+function wajibDiisi(nama: string) {
+  const nilai = process.env[nama];
+  if (!nilai) throw new Error(`${nama} belum diisi.`);
+  return nilai;
+}
+
 export function alamatAplikasi() {
-  const alamat = process.env.APP_URL;
-  if (!alamat) throw new Error('APP_URL belum diisi.');
-  return alamat.replace(/\/+$/, '');
+  return wajibDiisi('APP_URL').replace(/\/+$/, '');
 }
 
 export function alamatPasar() {
@@ -23,14 +27,8 @@ export const kunciAdminPasar = () => process.env.PASARSIM_ADMIN_KEY;
 export const rahasiaWebhook = () => process.env.WEBHOOK_SECRET ?? '';
 export const produksi = () => process.env.NODE_ENV === 'production';
 
-// Cadangan sampai hasil uji model (#15) mengisi variabelnya. Papan tetap bisa dibuka tanpa Gemini.
-export const modelUtama = () => process.env.GEMINI_MODEL_UTAMA || 'gemini-4-hydrogen';
-
-function kunciGemini() {
-  const kunci = process.env.GEMINI_API_KEY;
-  if (!kunci) throw new Error('GEMINI_API_KEY belum diisi.');
-  return kunci;
-}
+// Penanda di kolom run.model selama LLM_MODEL kosong. Papan tetap bisa dibuka tanpa model.
+export const modelUtama = () => process.env.LLM_MODEL?.trim() || 'belum-diisi';
 
 export type Lingkungan = { db: Db; pasar: KlienPasar; model: KlienModel; sekarang: () => Date };
 
@@ -38,8 +36,8 @@ export function buatLingkungan(toko: Pick<BarisToko, 'sim_kunci_api'>): Lingkung
   return {
     db,
     pasar: buatKlienPasar(alamatPasar(), toko.sim_kunci_api),
-    // Dibuat saat dipakai, supaya sinkronisasi dan papan tidak membutuhkan kunci Gemini.
-    get model() { return buatKlienModel(kunciGemini()); },
+    // Dibuat saat dipakai, supaya sinkronisasi dan papan tidak membutuhkan kunci model.
+    get model() { return buatKlienModel({ url: wajibDiisi('LLM_URL'), kunci: wajibDiisi('LLM_API_KEY') }); },
     sekarang: () => new Date(),
   };
 }

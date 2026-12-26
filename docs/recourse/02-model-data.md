@@ -151,13 +151,13 @@ Hanya ditambah, tidak pernah diubah atau dihapus oleh kode aplikasi.
 | `nomor` | integer, wajib | Urutan dalam run, mulai 1 |
 | `jenis` | text, wajib | `JENIS_LANGKAH` |
 | `giliran` | integer, wajib | 0 untuk `pengantar`. Untuk `model` dan `hasil_alat`: nomor giliran model yang bersangkutan |
-| `isi` | jsonb, boleh kosong | Untuk `pengantar` dan `model`: objek `Content` Gemini mentah, disimpan utuh |
+| `isi` | jsonb, boleh kosong | Untuk `pengantar` dan `model`: pesan berformat OpenAI (`src/bersama/pesan-model.ts`), disimpan utuh |
 | `indeks_panggilan` | integer, boleh kosong | Untuk `hasil_alat` dan `catatan` gerbang: urutan pemanggilan di dalam giliran model, mulai 0 |
-| `id_panggilan` | text, boleh kosong | `functionCall.id` dari Gemini |
+| `id_panggilan` | text, boleh kosong | `tool_calls[].id` di pesan asisten. Bila penyedianya tidak mengirim id, klien yang mengisinya |
 | `nama_alat` | text, boleh kosong | |
 | `argumen` | jsonb, boleh kosong | Argumen akhir yang benar-benar dijalankan, sesudah perubahan pemilik bila ada |
 | `status_hasil` | text, boleh kosong | `STATUS_HASIL` |
-| `hasil` | jsonb, boleh kosong | Isi `functionResponse.response` |
+| `hasil` | jsonb, boleh kosong | Jawaban alat. Dikirim ke model sebagai isi pesan `tool` |
 | `gerbang` | jsonb, boleh kosong | Keputusan gerbang untuk alat berpagar. Diisi pada langkah `catatan` yang ditulis saat gerbang memutuskan |
 | `meta` | jsonb, boleh kosong | Model, token, durasi |
 | `dibuat_pada` | timestamptz [nyata], bawaan `now()` | |

@@ -23,7 +23,7 @@
 - `src/inti/` tetap murni. Aturan batas modul fase 1 tetap berlaku dan ujinya tetap hijau.
 - Urutan tulis aksi berpagar: panggil PasarSim dulu (idempoten), lalu satu transaksi yang diawali transisi bersyarat (`UPDATE ... WHERE status = <lama>`).
 - Teks dari pihak luar selalu berada di kunci `teks_pihak_luar` saat dikembalikan ke model.
-- Uji tidak memanggil Gemini. Berkas uji yang memakai basis data memasang `vi.mock('@/db/klien', ...)` dan `kosongkan(db)` di `beforeEach`.
+- Uji tidak memanggil model. Berkas uji yang memakai basis data memasang `vi.mock('@/db/klien', ...)` dan `kosongkan(db)` di `beforeEach`.
 - Teks antarmuka berbahasa Indonesia tanpa tanda pisah panjang. Commit *conventional* berbahasa Indonesia tanpa trailer alat AI.
 
 ## Review Focus
@@ -57,18 +57,15 @@
 ### Task 1: Model cadangan dan bantuan uji alur
 
 **Files:**
-- Modify: `src/agen/majukan-run.ts`, `src/inti/riwayat.ts`
+- Modify: `src/agen/majukan-run.ts`
 - Create: `tests/bantuan/alur.ts`
-- Test: `tests/agen/model-cadangan.test.ts`, `tests/inti/riwayat.test.ts` (tambah)
+- Test: `tests/agen/model-cadangan.test.ts`
 
 **Interfaces:**
-- Consumes: `majukanRun`, `GalatModel`, `GANTI_TANDA_TANGAN`, `bangunRiwayat`, `tulisLangkah`, `tokoDemoUji`, `sinkronkanToko` (fase 1)
+- Consumes: `majukanRun`, `GalatModel`, `bangunRiwayat`, `tulisLangkah`, `tokoDemoUji`, `sinkronkanToko` (fase 1)
 - Produces:
 
 ```ts
-// src/inti/riwayat.ts
-export function perluGantiTandaTangan(langkah: LangkahRingkas[], modelRun: string, aktif: boolean): boolean;
-
 // tests/bantuan/alur.ts
 export const RENCANA: Naskah[number];      // [{ nama: 'buat_rencana', argumen: { langkah: ['Cek pesanan', 'Ajukan klaim'] } }]
 export const galat503: () => GalatModel;   // status 503, bisaDicobaLagi true
@@ -89,7 +86,7 @@ export type KasusUji = {
 export function kasusUji(nomor: string, naskah?: Naskah): Promise<KasusUji>;
 ```
 
-`kasusUji` memanggil `tokoDemoUji(naskah)`, lalu `sinkronkanToko`, lalu mencari kasus bernomor itu. Untuk pesanan yang belum hilang (`A1148`, `A1149`, `A1150`) ia memanggil `panel.hilangkan` lebih dulu. Fungsi di `panel` memanggil fungsi `src/sim/` langsung tanpa webhook, jadi uji memanggil `sinkron()` sendiri. Uji menyetel `GEMINI_MODEL_UTAMA = 'utama-uji'` dan `GEMINI_MODEL_CADANGAN = 'cadangan-uji'`.
+`kasusUji` memanggil `tokoDemoUji(naskah)`, lalu `sinkronkanToko`, lalu mencari kasus bernomor itu. Untuk pesanan yang belum hilang (`A1148`, `A1149`, `A1150`) ia memanggil `panel.hilangkan` lebih dulu. Fungsi di `panel` memanggil fungsi `src/sim/` langsung tanpa webhook, jadi uji memanggil `sinkron()` sendiri. Uji menyetel `LLM_MODEL = 'utama-uji'` dan `LLM_MODEL_CADANGAN = 'cadangan-uji'`.
 
 - [ ] **Step 1: Tulis `tests/bantuan/alur.ts`** sesuai bagian Interfaces. `putuskan` dan `kartu` boleh melempar "belum ada" sampai Task 5.
 
@@ -115,22 +112,12 @@ test('model cadangan yang ikut gagal menghentikan run pada galat ketiga', async 
 });
 ```
 
-Tambahkan ke `tests/inti/riwayat.test.ts` (memakai `pengantar` dan `model1` yang sudah ada, `model1.meta.model` bernilai `'utama'`):
-
-```ts
-test('tanda tangan diganti hanya bila fiturnya aktif dan ada giliran dari model lain', () => {
-  expect(perluGantiTandaTangan([pengantar, model1], 'utama', true)).toBe(false);
-  expect(perluGantiTandaTangan([pengantar, model1], 'cadangan', true)).toBe(true);
-  expect(perluGantiTandaTangan([pengantar, model1], 'cadangan', false)).toBe(false);
-});
-```
-
 - [ ] **Step 3: Jalankan, pastikan gagal**
 
-Run: `npx vitest run tests/agen/model-cadangan.test.ts tests/inti/riwayat.test.ts`
-Expected: FAIL karena run masih memakai model utama dan `perluGantiTandaTangan` belum ada.
+Run: `npx vitest run tests/agen/model-cadangan.test.ts`
+Expected: FAIL karena run masih memakai model utama.
 
-- [ ] **Step 4: Ubah `majukanRun`** sesuai tabel "Galat model" di `04-spesifikasi-agen.md` bagian 5, dan panggil `bangunRiwayat(langkah, { gantiTandaTangan: perluGantiTandaTangan(langkah, run.model, GANTI_TANDA_TANGAN) })`.
+- [ ] **Step 4: Ubah `majukanRun`** sesuai tabel "Galat model" di `04-spesifikasi-agen.md` bagian 5. Riwayat yang sama dikirim ke model cadangan tanpa diubah (bagian 11).
 
 - [ ] **Step 5: Jalankan, pastikan lulus**
 
@@ -1228,7 +1215,7 @@ test('setelah dihentikan pemilik, run baru membawa status kasus dan penolakan te
   const r = await ulang(idA1128);
   expect(r.status).toBe(201);
   expect((await r.json()).run.status).toBe('berjalan');
-  const pengantar = ((await langkahRunTerbaru(idA1128))[0].isi as { parts: { text: string }[] }).parts[0].text;
+  const pengantar = ((await langkahRunTerbaru(idA1128))[0].isi as { content: string }).content;
   expect(pengantar).toContain('Status kasus: terbuka.');
   expect(pengantar).toContain('Pemilik menolak ajukan_klaim dengan alasan: Tetap tidak.');
 });
