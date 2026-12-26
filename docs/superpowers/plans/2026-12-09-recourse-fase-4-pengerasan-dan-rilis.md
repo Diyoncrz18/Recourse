@@ -531,7 +531,7 @@ git commit -m "test(eval): sepuluh skenario ujung ke ujung, daftar centang, dan 
 | Project header | Nama, satu kalimat, tautan *deployment*, tautan video, label simulasi |
 | Key features | Lima fitur utama dari rancangan bagian 1, tiap fitur satu kalimat |
 | Tech stack | Tabel dari `01-keputusan-teknis.md` bagian 4, dengan versi |
-| System prerequisites | Node.js 24, akun Supabase, 9router dan kunci API-nya |
+| System prerequisites | Node.js 24, akun Supabase, kunci Gemini API |
 | Environment variables | Tiga belas variabel dari `.env.example`, tiap variabel satu baris guna, tanpa nilai rahasia |
 | Getting started | Perintah dari klon sampai `npm run dev`, termasuk migrasi dan pembuatan akun tetap |
 | Usage example | Alur tiga menit yang sama dengan video, sebagai langkah bernomor |

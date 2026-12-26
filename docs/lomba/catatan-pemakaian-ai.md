@@ -15,7 +15,7 @@ Deklarasi yang ditulis dari ingatan pada 5 Januari hampir pasti tidak lengkap. C
 2. AI boleh ikut menulis kode, termasuk kode inti: loop agen, pelaksana alat, gerbang, mandat, detektor, validator teks, dan sinkronisasi (tugas bertanda **[inti]** di rencana tiap fase). Bagian inti yang ikut ditulis AI disebut di kolom "Yang dihasilkan AI" pada log bagian 4, supaya deklarasi tidak kurang dari kenyataan.
 3. Tidak ada kode yang masuk repo tanpa dibaca dan dimengerti orang yang meng-commit. Ukurannya: ia bisa menjelaskan tiap baris kepada juri tanpa melihat catatan.
 4. Pesan commit tidak memuat trailer alat AI. Pemakaian AI dinyatakan di catatan ini dan di deklarasi, bukan disembunyikan.
-5. Agen AI di dalam produk (panggilan ke model lewat 9router saat aplikasi berjalan) adalah fitur, bukan alat bantu pengerjaan. Ia tetap disebut di deklarasi supaya tidak ada yang merasa disembunyikan.
+5. Agen AI di dalam produk (panggilan ke Gemini API saat aplikasi berjalan) adalah fitur, bukan alat bantu pengerjaan. Ia tetap disebut di deklarasi supaya tidak ada yang merasa disembunyikan.
 
 Dasar butir 2 adalah jawaban tertulis panitia di bagian 3. Butir 3 tetap berlaku untuk kode yang ikut ditulis AI.
 
@@ -106,6 +106,8 @@ Satu baris per sesi kerja. Kolom "Peran AI" memakai kata dari guidebook bila coc
 | 23 Des 2026 | Dion | Claude Opus 5.6 (Anthropic) lewat Claude Code | Penulisan kode, pengujian, desain antarmuka, dokumentasi | Issue #19 (rencana fase 1 Task 13) dalam sesi pelaksana: seluruh kode dan ujinya ditulis AI. Isinya cookie panel, tautan masuk, kejadian paket hilang, tiga endpoint panel, dan halaman Peta jalur dari artboard yang dipilih Dion. Label "Terlambat", pilihan awal, isi kabar, dan tambahan `03` bagian C.1 disetujui Dion sebelum ditulis. AI juga menjalankan alurnya di browser dengan PostgreSQL 18 lokal | [ISI: dibaca Dion] | `src/app/(pasarsim)/`, `src/app/sim/panel/`, `src/komponen/pasarsim/`, `src/sim/kejadian.ts`, `src/sim/otentikasi.ts`, `src/sim/repo-sim.ts` |
 | 24 Des 2026 | Dion | Claude Opus 5.6 (Anthropic) lewat Claude Code | Debugging, pengujian, dokumentasi | Mencari sebab produksi menjawab 503 (proyek Supabase dijeda, dipulihkan Dion), menyusun dan menggabungkan rilis PR #86 atas persetujuan Dion, lalu mencoba "Coba demo", "Hilangkan paket", dan "Periksa sekarang" di produksi lewat browser. "Coba demo" gagal sampai Dion memperbaiki variabel di Vercel. #17 dan #19 ditutup sesudah hasilnya cocok dengan rencana. Atas izin Dion, AI juga mengisi variabel repo `URL_PRODUKSI` supaya pantauan produksi berjalan. Tidak ada kode yang berubah | [ISI: dibaca Dion] | PR #86, #17, #19, #75 |
 | 24 Des 2026 | Dion | Claude Opus 5.6 (Anthropic) lewat Claude Code | Penulisan kode (issue `inti`), pengujian, dokumentasi | Issue #15: sambungan model dipindah dari SDK Gemini ke 9router (rencana 9router Task 1 sampai 4), dikerjakan sesi pelaksana. Seluruh kode dan ujinya ditulis AI. Isinya bentuk pesan OpenAI, riwayat, klien model lewat `fetch`, tiga variabel `LLM_*`, dan skrip uji model. Skripnya dijalankan terhadap server tiruan lokal, belum terhadap model sungguhan. AI juga membaca dokumentasi OpenAI dan menyesuaikan dokumen teknis, rencana fase, dan dokumen lomba | [ISI: dibaca Dion, bisa dijelaskan per baris] | `src/agen/model.ts`, `src/bersama/pesan-model.ts`, `src/inti/riwayat.ts`, `src/layanan/lingkungan.ts`, `skrip/uji-model.ts`, `docs/superpowers/plans/2026-12-24-recourse-9router.md` |
+| 25 Des 2026 | Dion | Claude Opus 5.6 (Anthropic) lewat Claude Code | Pengujian, dokumentasi | Issue #15: menjalankan `skrip/uji-model.ts` terhadap model Gemini sungguhan langsung ke Google, dengan gambar label karangan yang dibuat AI lewat kode, lalu menulis hasil, lama jawaban, dan perkiraan biayanya. Tidak ada kode aplikasi yang berubah | Dion memilih Gemini dan menyiapkan 9router di VPS. [ISI: dibaca Dion] | `docs/recourse/hasil-uji-model.md` |
+| 26 Des 2026 | Dion | Claude Opus 5.6 (Anthropic) lewat Claude Code | Penulisan kode (issue `inti`), pengujian, dokumentasi | Issue #15: melepas header khusus 9router dari klien model, menguji calon model cadangan, mencari sebab salah hitung di percobaan mandat beserta cara menghindarinya, lalu menyesuaikan dokumen teknis, rencana, dan dokumen lomba | Dion memutuskan memanggil Gemini langsung, tanpa 9router. [ISI: dibaca Dion, bisa dijelaskan per baris] | `src/agen/model.ts`, `docs/recourse/hasil-uji-model.md`, `docs/recourse/01-keputusan-teknis.md` K-06 |
 | | | | | | | |
 
 Catatan untuk baris 9 Desember: nama model yang persis bisa dilihat di aplikasi yang dipakai. Tulis apa yang tertera di sana.
@@ -141,15 +143,15 @@ Sesuaikan dengan isi log sebelum dipakai. Jangan menulis lebih sedikit daripada 
 
 Pakai templat resmi panitia. Kalimat deklarasinya kira-kira:
 
-> Dalam pengerjaan karya ini kami memakai alat kecerdasan buatan sebagai berikut: [NAMA ALAT DAN MODEL] untuk brainstorming ide, penyusunan dokumen perancangan dan rencana kerja, [debugging], dan [refactoring]. [Sebutkan bila ada pemakaian lain, sesuai log.] Seluruh keluaran alat tersebut kami tinjau, sunting, dan pahami. Logika inti, arsitektur sistem, dan rancangan antarmuka utama [ditulis dan] diputuskan oleh anggota tim. Aplikasi kami juga memanggil model [ISI: model dari hasil uji] lewat 9router saat berjalan, sebagai bagian dari fitur agen. Catatan pemakaian yang lebih rinci tersedia di repositori pada `docs/lomba/catatan-pemakaian-ai.md`.
+> Dalam pengerjaan karya ini kami memakai alat kecerdasan buatan sebagai berikut: [NAMA ALAT DAN MODEL] untuk brainstorming ide, penyusunan dokumen perancangan dan rencana kerja, [debugging], dan [refactoring]. [Sebutkan bila ada pemakaian lain, sesuai log.] Seluruh keluaran alat tersebut kami tinjau, sunting, dan pahami. Logika inti, arsitektur sistem, dan rancangan antarmuka utama [ditulis dan] diputuskan oleh anggota tim. Aplikasi kami juga memanggil model `gemini-3.5-flash-lite` (cadangan `gemini-3.1-flash-lite`) lewat Gemini API saat berjalan, sebagai bagian dari fitur agen. Catatan pemakaian yang lebih rinci tersedia di repositori pada `docs/lomba/catatan-pemakaian-ai.md`.
 
 ### Untuk proposal (bagian G atau catatan kaki di bagian D)
 
-> Deklarasi pemakaian AI. Dokumen perancangan dan rencana kerja disusun dengan bantuan [NAMA ALAT], lalu ditinjau dan disunting tim. [Kalimat tentang kode, sesuai log.] Model [ISI: model dari hasil uji] dipakai di dalam produk sebagai penggerak agen, lewat 9router.
+> Deklarasi pemakaian AI. Dokumen perancangan dan rencana kerja disusun dengan bantuan [NAMA ALAT], lalu ditinjau dan disunting tim. [Kalimat tentang kode, sesuai log.] Model `gemini-3.5-flash-lite` (cadangan `gemini-3.1-flash-lite`) dipakai di dalam produk sebagai penggerak agen, lewat Gemini API.
 
 ### Untuk README (bagian license and acknowledgments)
 
-> **Pemakaian AI.** Proyek ini memakai [NAMA ALAT] untuk brainstorming, dokumentasi, [debugging, dan refactoring]. Rinciannya ada di `docs/lomba/catatan-pemakaian-ai.md`. Saat berjalan, aplikasi memanggil model [ISI: model dari hasil uji] lewat 9router untuk agen kasus, penerjemah mandat, dan pemeriksaan foto.
+> **Pemakaian AI.** Proyek ini memakai [NAMA ALAT] untuk brainstorming, dokumentasi, [debugging, dan refactoring]. Rinciannya ada di `docs/lomba/catatan-pemakaian-ai.md`. Saat berjalan, aplikasi memanggil model `gemini-3.5-flash-lite` (cadangan `gemini-3.1-flash-lite`) lewat Gemini API untuk agen kasus, penerjemah mandat, dan pemeriksaan foto.
 
 ### Untuk pitch deck (satu slide, wajib bila lolos final)
 
@@ -158,7 +160,7 @@ Guidebook mewajibkan pitch deck memuat daftar library beserta lisensinya dan dek
 | Di slide | Isi |
 |---|---|
 | Alat bantu pengerjaan | [NAMA ALAT]: brainstorming, dokumentasi, [debugging, refactoring] |
-| AI di dalam produk | [ISI: model dari hasil uji] lewat 9router: agen kasus, penerjemah mandat, pemeriksaan foto |
+| AI di dalam produk | `gemini-3.5-flash-lite` (cadangan `gemini-3.1-flash-lite`) lewat Gemini API: agen kasus, penerjemah mandat, pemeriksaan foto |
 | Yang ditulis tim | Loop agen, gerbang, mandat, detektor, simulator, antarmuka |
 | Library | Tabel dari `docs/lomba/daftar-library.md` |
 

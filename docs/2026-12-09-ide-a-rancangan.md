@@ -384,7 +384,7 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
                 +-------------- PostgreSQL --------+
                 |   (tabel aplikasi dan tabel sim_ terpisah)
                 v
-           9router, lalu penyedia model (LLM dan gambar)
+           Gemini API (LLM dan gambar)
 ```
 
 **Tech stack** [asumsi, lihat bagian 14]
@@ -394,14 +394,14 @@ Layanan tiruan dengan nama dan tampilan sendiri, tidak meniru merek marketplace 
 | Bahasa | TypeScript | Satu bahasa untuk UI, API, agen, dan simulator |
 | Aplikasi | Next.js (App Router), React, Tailwind CSS | Satu repo, satu deploy |
 | Basis data | PostgreSQL di Supabase | Ada paket gratis. Batas dan alasannya di `recourse/01-keputusan-teknis.md` K-10 |
-| LLM | 9router dengan format OpenAI Chat Completions, tanpa SDK (diganti 24 Desember 2026) | Function calling dan masukan gambar. Model bisa diganti lewat URL, kunci API, dan nama model saja (`recourse/01-keputusan-teknis.md` K-06) |
+| LLM | Gemini API dengan format OpenAI Chat Completions, tanpa SDK (diganti 26 Desember 2026) | Function calling dan masukan gambar. Model bisa diganti lewat URL, kunci API, dan nama model saja (`recourse/01-keputusan-teknis.md` K-06) |
 | Validasi | Zod | Skema alat, mandat, dan webhook |
 | Uji | Vitest | Ringan |
 | Hosting | Vercel | Disebut di guidebook |
 
 Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal mewajibkan daftar versi.
 
-**Model.** Nama model diisi lewat variabel lingkungan, persis seperti yang tertulis di 9router. Model terpilih: [ISI: model dari hasil uji]. Pemilihannya lewat uji pada kasus benih di minggu pertama.
+**Model.** Nama model diisi lewat variabel lingkungan, persis seperti yang tertulis di dokumentasi Gemini. Model terpilih: `gemini-3.5-flash-lite`, dengan cadangan `gemini-3.1-flash-lite` (`recourse/hasil-uji-model.md`). Pemilihannya lewat uji pada kasus benih di minggu pertama.
 
 **Tabel utama aplikasi:** `toko`, `kasus`, `run`, `langkah`, `persetujuan`, `mandat`, `catatan_aksi`, `aturan_klaim`, `bukti`.
 **Tabel simulator:** `sim_toko`, `sim_pesanan`, `sim_pencairan`, `sim_pelacakan`, `sim_retur`, `sim_klaim`, `sim_jam`.
@@ -409,7 +409,7 @@ Versi tiap pustaka dikunci di `package.json` saat proyek dibuat, karena proposal
 ## 10. Keandalan, biaya, dan keamanan
 
 **Keandalan**
-- Satu-satunya layanan luar adalah model, yang dipanggil lewat 9router. 9router dijalankan sendiri, dan untuk produksi harus punya alamat https publik. Bila model utama kena batas kuota atau galat, pindah ke model cadangan.
+- Satu-satunya layanan luar adalah model, yang dipanggil langsung ke Gemini API. Bila model utama kena batas kuota atau galat, pindah ke model cadangan.
 - Data benih dibuat oleh skrip dengan angka acak yang dikunci, sehingga demo selalu sama.
 - Tombol "reset demo" mengembalikan toko, kasus, mandat, dan jam simulasi ke keadaan awal.
 - Skrip cek kesehatan menjalankan satu kasus ujung ke ujung. Dijalankan sebelum merekam video dan sebelum final.

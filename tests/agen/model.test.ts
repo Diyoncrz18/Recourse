@@ -37,14 +37,13 @@ test('spasi dan baris baru di ujung alamat dan kunci dibuang', async () => {
   expect(galat.cause).not.toContain('sk-uji');
 });
 
-test('permintaan giliran: hanya alat yang diizinkan, wajib memanggil alat, tanpa stream dan tanpa penghemat token', async () => {
+test('permintaan giliran: hanya alat yang diizinkan, wajib memanggil alat, dan tanpa stream', async () => {
   const ambil = jawab({ choices: [{ message: isi }] });
   await buatKlienModel(k, ambil).giliran(permintaan);
   const { url, header, redirect, badan } = kirimanDari(ambil);
   expect(redirect).toBe('manual');
   expect(url).toBe('http://localhost:20128/v1/chat/completions');
   expect(header.get('authorization')).toBe('Bearer sk-uji');
-  expect(header.get('x-9router-token-saver')).toBe('off');
   expect(badan).toEqual({ model: 'm', stream: false, tool_choice: 'required', tools: [alat('buat_rencana')],
     messages: [{ role: 'system', content: 's' }, { role: 'user', content: 'KASUS' }] });
 });

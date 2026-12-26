@@ -68,10 +68,8 @@ export function buatKlienModel(konfigurasi: KonfigurasiModel, ambil: typeof fetc
         method: 'POST',
         headers: {
           Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${kunci}`,
-          // Penghemat token 9router memadatkan jawaban alat, padahal agen butuh isinya utuh.
-          'X-9Router-Token-Saver': 'off',
         },
-        // 9router menganggap stream menyala bila tidak ditulis.
+        // Ditulis tegas, karena klien ini hanya membaca jawaban utuh.
         body: JSON.stringify({ ...badan, stream: false }),
         // redirect 'manual' supaya kunci tidak terkirim ke alamat lain. Dengan 'error', Node 24 bisa mengabaikan
         // batas waktu saat jawabannya macet di tengah.
@@ -99,7 +97,7 @@ export function buatKlienModel(konfigurasi: KonfigurasiModel, ambil: typeof fetc
         tool_choice: 'required',
       });
       // Id yang kosong diisi, karena jawaban alat dipasangkan ke pemanggilannya lewat id. Argumen yang kosong
-      // menjadi '{}', karena 9router meneruskannya ke Claude sebagai teks kosong, padahal Claude meminta objek.
+      // menjadi '{}' supaya tetap JSON yang sah, saat dibaca di sini dan saat dikirim kembali sebagai riwayat.
       const pemanggilan = (pesan.tool_calls ?? []).map((p) => ({
         ...p, id: p.id || crypto.randomUUID(), type: 'function' as const,
         function: { ...p.function, arguments: p.function.arguments || '{}' },

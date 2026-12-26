@@ -1,4 +1,4 @@
-// Uji kandidat model sungguhan lewat 9router (rencana 9router Task 3 dan 5). Hasilnya disalin ke docs/recourse/hasil-uji-model.md.
+// Uji kandidat model sungguhan di alamat LLM_URL. Hasilnya disalin ke docs/recourse/hasil-uji-model.md.
 // Jalankan: npx tsx --env-file=.env.local skrip/uji-model.ts [model ...]
 // Tanpa argumen, kandidatnya LLM_MODEL dan LLM_MODEL_CADANGAN yang terisi.
 import { existsSync, readFileSync } from 'node:fs';

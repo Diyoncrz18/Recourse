@@ -4,6 +4,13 @@
 
 > **Catatan aturan lomba.** Issue #15 berlabel `inti`. AI boleh ikut menulis kodenya asal dideklarasikan (`docs/lomba/catatan-pemakaian-ai.md` bagian 3), dan Dion harus bisa menjelaskan setiap baris.
 
+> **Diubah 26 Desember 2026 atas permintaan Dion: 9router tidak dipakai, dan model dipanggil langsung ke Gemini.** Klien dari Task 1 sampai 4 tetap dipakai, karena Google menyediakan alamat berformat OpenAI. Yang dilepas hanya header `X-9Router-Token-Saver`. Isi `.env.local` dan Vercel:
+> - `LLM_URL=https://generativelanguage.googleapis.com/v1beta/openai`
+> - `LLM_API_KEY` berisi kunci dari Google AI Studio
+> - `LLM_MODEL` berisi nama model tanpa awalan `gemini/`
+>
+> Sebutan 9router di Task 1 sampai 4 adalah riwayat. Task 5 dan 6 di bawah sudah disesuaikan. Alasannya ada di `docs/recourse/01-keputusan-teknis.md` K-06.
+
 **Goal:** Semua panggilan model Recourse lewat 9router, dengan tiga masukan: URL API, kunci API, dan nama model.
 
 **Architecture:** `KlienModel` tetap menjadi satu-satunya pintu ke model, jadi loop agen di #21 tidak perlu tahu soal 9router. Isinya diganti dari SDK Google menjadi `fetch` ke `/v1/chat/completions` berformat OpenAI. Bentuk pesan yang disimpan di `langkah.isi` ikut berubah dari `Content` Gemini menjadi pesan OpenAI.
@@ -255,19 +262,15 @@ LLM_MODEL_CADANGAN=
 
 ### Task 5: Uji dengan model sungguhan (butuh Dion)
 
-- [ ] **Step 1 (Dion): Siapkan 9router.** Jalankan 9router, hubungkan penyedia, buat satu kunci khusus untuk Recourse, lalu isi `LLM_URL`, `LLM_API_KEY`, dan `LLM_MODEL` di `.env.local`. Simpan foto `public/contoh/paket-1.jpg` (fase 1 Task 10 Step 1).
+- [ ] **Step 1 (Dion): Siapkan Gemini.** Isi `LLM_URL`, `LLM_API_KEY`, dan `LLM_MODEL` di `.env.local` seperti di catatan paling atas. Simpan foto `public/contoh/paket-1.jpg` (fase 1 Task 10 Step 1).
 
 - [ ] **Step 2: Jalankan** `npx tsx --env-file=.env.local skrip/uji-model.ts`. Lulus bila percobaan 1 sampai 3 masing-masing 5 dari 5. Bila percobaan 1 gagal karena model menjawab teks, coba model lain, karena pemaksaan alat tidak diteruskan ke semua penyedia.
 
-- [ ] **Step 3: Tulis `docs/recourse/hasil-uji-model.md`**: tanggal, versi 9router, model, tabel hasil, dan perkiraan biaya per kasus (token rata-rata per giliran dikali 10 giliran dikali harga model). Untuk model Gemini, 9router memasukkan token pikiran ke `prompt_tokens`, padahal ditagih sebagai token keluar (`04` bagian 11), jadi hitung biayanya dengan `completion_tokens_details.reasoning_tokens`. Isi semua `[ISI: model dari hasil uji]` dari Task 4.
+- [x] **Step 3: Tulis `docs/recourse/hasil-uji-model.md`**: tanggal, model, tabel hasil, dan perkiraan biaya per kasus (token rata-rata per giliran dikali 10 giliran dikali harga model). Token pikiran Gemini ditagih sebagai token keluar tetapi hanya terhitung di `total_tokens` (`04` bagian 11), jadi token keluar yang ditagih adalah `total_tokens` dikurangi `prompt_tokens`. Isi semua `[ISI: model dari hasil uji]` dari Task 4.
 
-- [ ] **Step 4: Buka PR** dengan `Closes #15`, hanya atas permintaan Dion.
+- [x] **Step 4: Buka PR** dengan `Closes #15`, hanya atas permintaan Dion.
 
-### Task 6: 9router untuk produksi (butuh Dion, sebelum #21 dirilis)
+### Task 6: Gemini untuk produksi (butuh Dion, sebelum #21 dirilis)
 
-Vercel tidak bisa menjangkau `localhost`, jadi 9router harus punya alamat https publik yang hidup terus sampai penjurian selesai pada 19 Januari 2027.
-
-- [ ] **Step 1 (Dion): Pilih tempatnya.** Disarankan VPS dengan image Docker `decolua/9router`. Tunnel Cloudflare bawaan 9router dari laptop lebih murah, tetapi demo mati setiap kali laptop mati atau tidur.
-- [ ] **Step 2 (Dion): Amankan sebelum dibuka ke internet.** Ganti kata sandi dashboard (bawaannya `123456`), isi `JWT_SECRET` dan `API_KEY_SECRET` dengan nilai acak, nyalakan kewajiban kunci API, dan jangan buka dashboard ke publik.
-- [ ] **Step 3 (Dion): Pakai penyedia lewat kunci API resmi.** Akun langganan yang dihubungkan lewat OAuth umumnya hanya untuk pemakaian pribadi di aplikasi penyedianya. Memakainya untuk demo publik bisa melanggar ketentuan dan membuat akunnya diblokir di tengah penjurian.
-- [ ] **Step 4 (Dion): Isi `LLM_URL`, `LLM_API_KEY`, dan `LLM_MODEL` di Vercel Production**, lalu Redeploy.
+- [ ] **Step 1 (Dion): Putuskan saldo berbayar (#16).** Paket gratis punya kuota harian, dan Google memakai isinya untuk memperbaiki produk.
+- [ ] **Step 2 (Dion): Isi `LLM_URL`, `LLM_API_KEY`, `LLM_MODEL`, dan `LLM_MODEL_CADANGAN` di Vercel Production**, lalu Redeploy.

@@ -8,7 +8,7 @@
 
 **Architecture:** Satu proyek Next.js berisi dua sisi yang hanya berbicara lewat HTTP: Recourse (detektor, agen, dasbor) dan PasarSim (pasar tiruan dan panelnya). Keduanya memakai satu PostgreSQL dengan tabel terpisah. Aturan bisnis ditulis sebagai fungsi murni di `src/inti/` dan diuji tanpa basis data.
 
-**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, 9router untuk model (`2026-12-24-recourse-9router.md`), Vitest 5 dengan PGlite, Vercel.
+**Tech Stack:** Next.js 16.5 (App Router), TypeScript `strict`, Tailwind CSS 4, shadcn/ui, PostgreSQL di Supabase, Drizzle ORM 0.45 dengan `pg`, Zod 4, Gemini API berformat OpenAI untuk model (`2026-12-24-recourse-9router.md`), Vitest 5 dengan PGlite, Vercel.
 
 **Spec:** `docs/2026-12-09-ide-a-rancangan.md` (rancangan), dirinci oleh `docs/recourse/01-keputusan-teknis.md`, `02-model-data.md`, `03-kontrak-api.md`, dan `04-spesifikasi-agen.md`. Pelaksana membaca kelimanya. Bila rencana ini berbeda dengan dokumen itu, dokumen itu yang berlaku.
 

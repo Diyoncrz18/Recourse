@@ -383,6 +383,8 @@ Skema itu sengaja menerima `retur`, supaya model bisa mengatakan bahwa kalimatny
 3. `validasiMandat` gagal: tolak dengan pesannya.
 4. Selain itu draf sah.
 
+**Catatan untuk #37.** Model kadang salah mengurangi satu rupiah: "di bawah 150 ribu" menjadi 149000. Di uji 26 Desember 2026, kesalahan itu hilang bila model hanya menyalin angkanya dan menandai apakah batasnya termasuk, lalu kode yang menghitung batas inklusifnya (`hasil-uji-model.md` bagian 3). Skema dan draf di bawah belum diubah.
+
 Draf instruksi untuk penerjemah:
 
 ```text
@@ -563,22 +565,22 @@ function buatKlienModel(k: KonfigurasiModel, ambil?: typeof fetch): KlienModel; 
 
 Tipe `Pesan`, `PesanAsisten`, `BagianPesan`, dan `DeklarasiAlat` ada di `src/bersama/pesan-model.ts`.
 
-Keputusan pemakaian 9router (alasannya di `01-keputusan-teknis.md` K-06):
+Keputusan pemakaian model (alasannya di `01-keputusan-teknis.md` K-06):
 
 - **Alamat.** `alamatObrolan` menerima `LLM_URL` dengan atau tanpa `/v1`, garis miring di ujung, atau `/chat/completions`. Bila jalurnya kosong, `/v1` ditambahkan. Alamat yang tidak diawali `http://` atau `https://` ditolak saat klien dibuat.
-- **Setiap permintaan** menulis `stream: false` dan header `X-9Router-Token-Saver: off`. Batas waktunya 45 detik, tanpa pengulangan di dalam klien. Pengalihan alamat tidak diikuti (`redirect: 'manual'`) dan tampil sebagai statusnya, supaya kunci tidak terkirim ke tempat lain. `redirect: 'error'` tidak dipakai, karena di Node 24.12 batas waktunya bisa tidak menghentikan jawaban yang macet di tengah badan.
+- **Setiap permintaan** menulis `stream: false`. Batas waktunya 45 detik, tanpa pengulangan di dalam klien. Pengalihan alamat tidak diikuti (`redirect: 'manual'`) dan tampil sebagai statusnya, supaya kunci tidak terkirim ke tempat lain. `redirect: 'error'` tidak dipakai, karena di Node 24.12 batas waktunya bisa tidak menghentikan jawaban yang macet di tengah badan.
 - **`giliran`** mengirim prompt sistem sebagai pesan pertama, `tool_choice: 'required'`, dan hanya deklarasi alat yang ada di `alatDiizinkan`. Jawaban tanpa pemanggilan alat, dengan alat di luar daftar, atau dengan `arguments` yang terpotong menjadi `GalatModel` 502.
-- **`isi`** adalah `choices[0].message`, disimpan utuh bersama kolom yang tidak kita kenal. Yang dilengkapi klien hanya dua: `id` pemanggilan yang kosong, karena jawaban alat dipasangkan lewat id itu, dan `arguments` yang kosong menjadi `{}`, karena 9router meneruskannya ke Claude sebagai teks kosong.
+- **`isi`** adalah `choices[0].message`, disimpan utuh bersama kolom yang tidak kita kenal. Yang dilengkapi klien hanya dua: `id` pemanggilan yang kosong, karena jawaban alat dipasangkan lewat id itu, dan `arguments` yang kosong menjadi `{}` supaya tetap JSON yang sah. Kolom lain di pemanggilan, misalnya tanda tangan pikiran Gemini, ikut terkirim kembali apa adanya.
 - **`terstruktur`** mengirim skema dari `z.toJSONSchema` dua kali: di `response_format` dan di ujung prompt sistem, sesudah kalimat `PERINTAH_JSON` di `src/agen/prompt.ts`. Pagar ` ```json ` di jawaban dibuang, lalu hasilnya diperiksa dengan skema Zod yang sama. Foto dikirim sebagai `image_url` berisi URL `data:`.
-- **Deklarasi alat** dibuat dari skema Zod katalog lewat `z.toJSONSchema` dan diisikan ke `function.parameters` **[belum diuji]**.
+- **Deklarasi alat** dibuat dari skema Zod katalog lewat `z.toJSONSchema` dan diisikan ke `function.parameters`. Gemini menerimanya (`hasil-uji-model.md`).
 - **`GalatModel`** membawa status HTTP dari server. `bisaDicobaLagi` benar untuk 408, 429, dan 5xx. Jaringan putus dan batas waktu dicatat sebagai 503. Jawaban yang tidak bisa dipakai dicatat sebagai 502.
 - **Kunci API** dihapus dari `cause` galat, dan isi jawaban server yang ikut dicatat paling banyak 300 karakter.
-- **`meta`** mengambil `prompt_tokens` dan `completion_tokens` dari `usage`. Token pikiran ditagih sebagai token keluar, tetapi untuk model Gemini 9router menjumlahkannya ke `prompt_tokens` dan mencatatnya di `completion_tokens_details.reasoning_tokens` (dibaca dari `open-sse/handlers/chatCore/nonStreamingHandler.js`, 24 Desember 2026) **[belum diuji]**. Jadi `token_keluar` model Gemini lebih kecil dari yang ditagih.
+- **`meta`** mengambil `prompt_tokens` dan `completion_tokens` dari `usage`. Token pikiran ditagih sebagai token keluar, tetapi Gemini hanya menghitungnya di `total_tokens`, tidak di `completion_tokens` (terlihat di uji 25 Desember 2026). Jadi `token_keluar` model yang berpikir lebih kecil dari yang ditagih. `gemini-3.5-flash-lite` tidak memakai token pikiran di uji itu.
 - **`temperature` dan `top_p`** tidak dikirim, karena sebagian model mengabaikannya.
 
-**Pindah model di tengah run [belum diuji].** Riwayat yang sama dikirim ke model cadangan tanpa diubah, karena 9router yang menyesuaikannya dengan tiap penyedia. Percobaan 4 di `skrip/uji-model.ts` memeriksanya.
+**Pindah model di tengah run.** Riwayat yang sama dikirim ke model cadangan tanpa diubah. Percobaan 4 di `skrip/uji-model.ts` memeriksanya, dan hasilnya ada di `hasil-uji-model.md`.
 
-**Data ke penyedia model.** Yang dikirim hanya data toko simulasi dan foto contoh. Data itu melewati 9router, lalu penyedia yang dipilih di sana. Sebagian penyedia memakai data paket gratis untuk memperbaiki produknya, dan itu satu alasan lagi kenapa demo hanya memakai data sintetis.
+**Data ke penyedia model.** Yang dikirim hanya data toko simulasi dan foto contoh. Google memakai data paket gratis untuk memperbaiki produknya, dan itu satu alasan lagi kenapa demo hanya memakai data sintetis.
 
 ## 12. Sinkronisasi
 
@@ -643,7 +645,7 @@ Penghemat biaya yang paling besar bukan pagar, melainkan pemompa: run hanya dima
 
 ## 15. Uji mutu dan tolok ukur
 
-Uji otomatis melekat pada tiap tugas di rencana per fase dan tidak pernah memanggil model. Uji mutu di bawah ini memanggil model sungguhan lewat 9router, dijalankan dengan tangan lewat skrip, dan hasilnya dicatat untuk proposal.
+Uji otomatis melekat pada tiap tugas di rencana per fase dan tidak pernah memanggil model. Uji mutu di bawah ini memanggil model sungguhan, dijalankan dengan tangan lewat skrip, dan hasilnya dicatat untuk proposal.
 
 **`skrip/eval-kasus.ts`: sepuluh kasus ujung ke ujung.** Tiap kasus memakai toko baru dan jawaban pemilik yang sudah ditulis di skrip.
 
